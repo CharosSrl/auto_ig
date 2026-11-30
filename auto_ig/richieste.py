@@ -46,7 +46,7 @@ formato: {formato}        # storia | quiz | curiosita
 resa: {resa}              # 3d (modella Cintre e preset) | 2d (grafica a schede)
 cta: ""                   # vuoto = CTA del formato; viene aggiunta SEMPRE come ultima frase. UNA sola, legata al video
 mascotte: false           # modella Cintre (3D/2D): true SOLO se Antonio la chiede
-narratore: true           # la gruccia narratrice in basso a destra, con labiale (reel 2D) | false | {{lato: sinistra}}
+narratore: false          # la gruccia narratrice: true SOLO se Antonio la chiede (2026-11-29) | {{lato: sinistra}}
 
 # Video sotto la voce: scena three.js (testo | oggetto | particelle | schede2d | ...) e colori
 scena: {scena}
@@ -240,12 +240,19 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
     traccia = o["wav"]
     if au.get("musica") or au.get("sfx"):
         fm, tendenza = audio.scegli_brano(data) if au.get("musica") else (None, [])   # catalogo in auto_ig/musica
+        stile, seme = audio.stile_sintesi(data), audio_seme(folder)
+        sezioni = {}                               # stop sul rehook, drop sulla risposta (sintesi.py)
+        for x, r in zip(sentences, righe):
+            ru = r.get("ruolo") or (r.get("scheda") or {}).get("tipo") if isinstance(r, dict) else None
+            if ru in ("rehook", "risposta"):
+                sezioni.setdefault(ru, x.start)
         if au.get("musica"):
-            log(f"musica: {fm.name if fm else 'base generata a codice'}"
+            from .musica import sintesi
+            log(f"musica: {fm.name if fm else 'sintesi ' + sintesi.descrivi(stile, seme) + (' · drop sulla risposta' if 'risposta' in sezioni else '')}"
                 + (" · da aggiungere dall'app (protette, mai nel file): " + ", ".join(
                     f"{x['titolo']} - {x['autore']}" for x in tendenza if x.get("licenza") == "protetta") if tendenza else ""))
         traccia = audio.mix(o["wav"], bt, max(3.0, seconds), o["mix"], musica=bool(au.get("musica")), sfx=bool(au.get("sfx")),
-                           eventi=ev, file_musica=fm)
+                           eventi=ev, file_musica=fm, stile=stile, sezioni=sezioni, seme=seme)
     narra = ""
     if formati.narratore(data):                    # gruccia narratrice: labiale ed espressioni dall'audio vero
         narra = labiale.param(labiale.traccia(o["wav"], sentences, righe, bt, v.get("pronuncia"),
@@ -268,6 +275,12 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
     shutil.rmtree(VIDEO_DIR / "_foto", ignore_errors=True)
     set_state(folder, "generato")
     return o["mp4"]
+
+
+def audio_seme(folder: Path) -> int:
+    """Seme della base sintetizzata: dal nome della cartella, così ogni reel ha tonalità, riff e giro suoi."""
+    from .musica import sintesi
+    return sintesi.seme_da(folder.name)
 
 
 def _prepara_foto(folder: Path) -> None:
@@ -301,6 +314,13 @@ def foto(folder: Path, query: str, numero: int | None = None, nome: str = "", se
     return (download_fn or scarica_foto)(res, dest)
 
 
+def caption_pubblica(data: dict, caption: str | None = None) -> str:
+    """La caption come va pubblicata: quella della richiesta (o `caption`), censurata come il video (m*rte)."""
+    caption = caption if caption is not None else ((data.get("pubblicazione") or {}).get("caption") or "")
+    cz = censura.da_richiesta(data)
+    return cz(caption) if cz else caption
+
+
 def enqueue(folder: Path, when: str | None = None, caption: str | None = None, status: str = "draft",
             media_dir: Path = MEDIA_DIR, queue_path: Path = queue.QUEUE_FILE) -> queue.Post:
     """Copia video e copertina in media/ e li mette in coda (di default come BOZZA)."""
@@ -313,10 +333,7 @@ def enqueue(folder: Path, when: str | None = None, caption: str | None = None, s
     when = when or pub.get("quando")
     if not when:
         raise ValueError("Manca la data di pubblicazione (--quando o pubblicazione.quando)")
-    caption = caption if caption is not None else (pub.get("caption") or "")
-    cz = censura.da_richiesta(data)               # stesso stile del video: m*rte anche in caption
-    if cz:
-        caption = cz(caption)
+    caption = caption_pubblica(data, caption)
     name = f"reel-{folder.name}"
     shutil.copy2(o["mp4"], media_dir / f"{name}.mp4")
     cover = ""

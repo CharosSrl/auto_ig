@@ -4,7 +4,7 @@
 // I personaggi stanno intorno all'origine e guardano verso +z (verso la camera).
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -238,6 +238,53 @@ const COSTRUTTORI = {
     const vista = tela(THREE, 512, 420, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#9fd3ff'); gr.addColorStop(1, '#e6f4ff'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#7f93ad'; c.beginPath(); c.moveTo(0, h); c.lineTo(w * 0.3, h * 0.35); c.lineTo(w * 0.55, h * 0.7); c.lineTo(w * 0.78, h * 0.25); c.lineTo(w, h); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.moveTo(w * 0.72, h * 0.36); c.lineTo(w * 0.78, h * 0.25); c.lineTo(w * 0.84, h * 0.36); c.fill(); });
     const v = new THREE.Mesh(new THREE.PlaneGeometry(5.6, 4.6), new THREE.MeshBasicMaterial({ map: vista })); v.position.set(7, 9, -11.55); g.add(v);
     return { cielo: '#e9dcc2', interno: true };
+  },
+  // 2026-11-29 (quiz della maglietta): studio di un quiz in tv, fondo a raggi viola, pedana tonda con il bordo che si accende
+  quiz(THREE, g) {
+    pavimento(THREE, g, 90, 90, '#1e0d2e');
+    const raggi = tela(THREE, 1024, 640, (c, w, h) => {
+      c.fillStyle = '#2c0f48'; c.fillRect(0, 0, w, h);
+      const cx = w / 2, cy = h * 0.62;
+      for (let i = 0; i < 24; i++) { const a0 = (i / 24) * Math.PI * 2, a1 = a0 + Math.PI / 24; c.fillStyle = i % 2 ? '#4a1a78' : '#3a1462'; c.beginPath(); c.moveTo(cx, cy); c.arc(cx, cy, w, a0, a1); c.fill(); }
+      const gr = c.createRadialGradient(cx, cy, 10, cx, cy, w * 0.45); gr.addColorStop(0, 'rgba(255,120,210,0.55)'); gr.addColorStop(1, 'rgba(255,120,210,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#ffd23f'; c.strokeStyle = '#7a1f5c'; c.lineWidth = 14; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.font = '900 150px system-ui, "DejaVu Sans", sans-serif'; c.strokeText('QUIZ', cx, h * 0.2); c.fillText('QUIZ', cx, h * 0.2);
+    });
+    const fondo = new THREE.Mesh(new THREE.PlaneGeometry(64, 40), new THREE.MeshBasicMaterial({ map: raggi })); fondo.position.set(0, 14, -16); g.add(fondo);
+    const pedana = new THREE.Mesh(new THREE.CylinderGeometry(10, 10.4, 0.12, 64), P(THREE, '#3b1a5a', { roughness: 0.3 })); pedana.position.y = 0.0; pedana.receiveShadow = true; g.add(pedana);
+    const bordo = new THREE.Mesh(new THREE.TorusGeometry(10.2, 0.12, 8, 96), new THREE.MeshStandardMaterial({ color: '#ff7ad1', emissive: '#ff4fbf', emissiveIntensity: 1.6 })); bordo.rotation.x = Math.PI / 2; bordo.position.y = 0.08; g.add(bordo);
+    for (const s of [-1, 1]) {                                       // colonne di luci ai lati
+      const col = new THREE.Group(); col.position.set(s * 15, 0, -9); g.add(col);
+      cubo(THREE, col, 1.6, 16, 1.6, '#24103a', 0, 8, 0);
+      for (let k = 0; k < 9; k++) cubo(THREE, col, 1.7, 0.35, 1.7, k % 2 ? '#ffd23f' : '#ff7ad1', 0, 1.2 + k * 1.7, 0, { r: 0.05, ex: { emissive: k % 2 ? '#ffb000' : '#ff3fb0', emissiveIntensity: 1.2 }, ombra: false });
+    }
+    const pl = new THREE.PointLight('#ff8ad8', 40, 40, 2); pl.position.set(-8, 9, 6); g.add(pl);
+    const pl2 = new THREE.PointLight('#8ad8ff', 30, 40, 2); pl2.position.set(9, 8, 5); g.add(pl2);
+    return { cielo: '#1e0d2e', interno: true };
+  },
+  // 2026-11-29: ponte di una nave di legno sul mare, parapetto bianco, albero con la bandiera, salvagente
+  nave(THREE, g) {
+    const mare = new THREE.Mesh(new THREE.PlaneGeometry(600, 600), P(THREE, '#2f86c9', { roughness: 0.35, map: tela(THREE, 256, 256, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.strokeStyle = '#b9dcf5'; c.lineWidth = 5; for (let y = 10; y < h; y += 32) { c.beginPath(); for (let x = 0; x <= w; x += 8) c.lineTo(x, y + 5 * Math.sin(x / 18 + y)); c.stroke(); } }) }));
+    mare.material.map.wrapS = mare.material.map.wrapT = THREE.RepeatWrapping; mare.material.map.repeat.set(60, 60);
+    mare.rotation.x = -Math.PI / 2; mare.position.y = -2.5; g.add(mare);
+    pavimento(THREE, g, 40, 22, '#ffffff', 0, texParquet(THREE, '#c48f58')).position.z = 2;
+    cubo(THREE, g, 40, 2.5, 22, '#f4f1ea', 0, -1.3, 2, { r: 0 });                // la fiancata sotto il ponte
+    cubo(THREE, g, 40.2, 0.5, 22.2, '#1f2f5a', 0, -2.2, 2, { r: 0 });
+    for (let x = -19; x <= 19; x += 2.4) cubo(THREE, g, 0.22, 2.2, 0.22, '#ffffff', x, 1.1, -8.8, { r: 0.05 });   // parapetto
+    cubo(THREE, g, 40, 0.3, 0.4, '#ffffff', 0, 2.25, -8.8, { r: 0.1 }); cubo(THREE, g, 40, 0.16, 0.2, '#ffffff', 0, 1.2, -8.8, { r: 0.05 });
+    const salv = tela(THREE, 256, 32, (c, w, h) => { for (let i = 0; i < 8; i++) { c.fillStyle = i % 2 ? '#ffffff' : '#e0332b'; c.fillRect((i * w) / 8, 0, w / 8 + 1, h); } });
+    for (const x of [-9, 7]) { const sg = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.3, 14, 32), P(THREE, '#ffffff', { map: salv })); sg.position.set(x, 1.4, -8.5); sg.castShadow = true; g.add(sg); }
+    const albero = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 22, 14), P(THREE, '#9a6a3c')); albero.position.set(-13, 11, -5); albero.castShadow = true; g.add(albero);
+    cubo(THREE, g, 9, 0.3, 0.3, '#9a6a3c', -13, 16, -5, { r: 0.1 });
+    const bandiera = new THREE.Mesh(new THREE.PlaneGeometry(3, 2, 8, 2), P(THREE, '#ffffff', { side: THREE.DoubleSide, map: tela(THREE, 256, 170, (c, w, h) => { c.fillStyle = '#1f2f5a'; c.fillRect(0, 0, w, h); c.fillStyle = '#ffffff'; c.fillRect(0, h * 0.4, w, h * 0.2); c.fillRect(w * 0.3, 0, w * 0.16, h); }) }));
+    bandiera.position.set(-11.4, 20.6, -5); g.add(bandiera);
+    const cab = new THREE.Group(); cab.position.set(10, 0, -5); g.add(cab);
+    cubo(THREE, cab, 8, 5.5, 5, '#fbfaf7', 0, 2.75, 0); cubo(THREE, cab, 8.4, 0.5, 5.4, '#1f2f5a', 0, 5.6, 0);
+    cubo(THREE, cab, 1.6, 3, 1.6, '#e0332b', 1.5, 7.3, 0); cubo(THREE, cab, 1.7, 0.6, 1.7, '#1d1d1f', 1.5, 8.9, 0);
+    for (const x of [-2.6, -0.6, 1.4]) { const o = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.2, 20), P(THREE, '#1f2a3f', { roughness: 0.15 })); o.rotation.x = Math.PI / 2; o.position.set(x, 3.6, 2.55); cab.add(o); const b = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.09, 8, 20), P(THREE, '#d9b25a', { metalness: 0.6, roughness: 0.3 })); b.position.set(x, 3.6, 2.62); cab.add(b); }
+    const r = rnd(31);
+    for (let i = 0; i < 6; i++) { const n = new THREE.Group(); n.position.set(-50 + i * 20, 22 + r() * 8, -80); g.add(n); for (let k = 0; k < 3; k++) cubo(THREE, n, 6 - k, 2.2, 3, '#ffffff', k * 3 - 3, k === 1 ? 1 : 0, 0, { r: 0.9, ombra: false }); }
+    return { cielo: '#9fd6ff', nebbia: ['#cfe9ff', 80, 300] };
   },
   // il mondo visto al microscopio: fondo scuro con un alone e bollicine che galleggiano
   macro(THREE, g) {

@@ -13,6 +13,36 @@ function rounded(THREE, w, h, d, r) {               // parallelepipedo con angol
   g.translate(0, 0, -d / 2); return g;
 }
 
+// Capi da scansionare (telefonoCintre.scansione) e disegno piatto di un capo singolo su canvas
+const CAPI_SCAN = [
+  { tipo: 'maglia', colore: '#e8c4c0' }, { tipo: 'gonna', colore: BORDEAUX }, { tipo: 'pantaloni', colore: '#3b5b8c' },
+  { tipo: 'giacca', colore: '#2b2d42' }, { tipo: 'scarpe', colore: '#1b1b1b' }, { tipo: 'maglia', colore: '#f4f1ea' },
+];
+function disegnaCapo(ctx, { tipo, colore }, x, y, s) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s / 400, s / 400);
+  ctx.fillStyle = colore; ctx.strokeStyle = 'rgba(0,0,0,0.35)'; ctx.lineWidth = 6; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  if (tipo === 'maglia' || tipo === 'giacca') {
+    ctx.moveTo(-70, -170); ctx.quadraticCurveTo(0, -130, 70, -170); ctx.lineTo(190, -110); ctx.lineTo(210, 60); ctx.lineTo(140, 70);
+    ctx.lineTo(130, -40); ctx.lineTo(130, 180); ctx.lineTo(-130, 180); ctx.lineTo(-130, -40); ctx.lineTo(-140, 70); ctx.lineTo(-210, 60);
+    ctx.lineTo(-190, -110); ctx.closePath();
+  } else if (tipo === 'gonna') {
+    ctx.moveTo(-100, -150); ctx.lineTo(100, -150); ctx.lineTo(190, 160); ctx.quadraticCurveTo(0, 190, -190, 160); ctx.closePath();
+  } else if (tipo === 'pantaloni') {
+    ctx.moveTo(-120, -190); ctx.lineTo(120, -190); ctx.lineTo(140, 200); ctx.lineTo(30, 200); ctx.lineTo(0, -40);
+    ctx.lineTo(-30, 200); ctx.lineTo(-140, 200); ctx.closePath();
+  } else {                                                    // scarpe: décolleté di profilo
+    ctx.moveTo(-180, 40); ctx.quadraticCurveTo(-60, 10, 60, 70); ctx.lineTo(170, 70); ctx.quadraticCurveTo(200, 70, 190, 110);
+    ctx.lineTo(-150, 110); ctx.lineTo(-150, 150); ctx.lineTo(-180, 150); ctx.closePath();
+  }
+  ctx.fill(); ctx.stroke();
+  if (tipo === 'giacca') {                                    // revers e bottoni
+    ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.moveTo(-60, -160); ctx.lineTo(0, 20); ctx.lineTo(60, -160); ctx.stroke();
+    ctx.fillStyle = '#d4af37'; for (const by of [50, 110]) { ctx.beginPath(); ctx.arc(0, by, 10, 0, 7); ctx.fill(); }
+  }
+  ctx.restore();
+}
+
 // Telefono con l'app Cintre. Schermate: splash(k), app(u, len) (catalogo con filtri e outfit che scorrono)
 export function telefonoCintre(THREE, w = 0.42, h = 0.86) {
   const g = new THREE.Group();
@@ -33,6 +63,51 @@ export function telefonoCintre(THREE, w = 0.42, h = 0.86) {
       ctx.fillText('Cintre', c.width / 2, c.height * 0.6);
       ctx.font = font(30, 400); ctx.fillText('ti aiuta a vestirti', c.width / 2, c.height * 0.66);
       ctx.globalAlpha = 1; ctx.textAlign = 'left'; ct.tex.needsUpdate = true;
+    },
+    // fotocamera dell'app che scansiona i capi: mirino, capo, linea che scende, "✓ Aggiunto", contatore.
+    // capi: [{tipo: 'maglia'|'gonna'|'pantaloni'|'scarpe'|'giacca', colore}], uno ogni `passo` secondi
+    scansione(u, len, { capi = CAPI_SCAN, passo = 0.75, totale = 24 } = {}) {
+      const { ctx, c } = ct, W = c.width, H = c.height;
+      const n = Math.min(capi.length - 1, Math.floor(u / passo)), f = (u - n * passo) / passo;
+      const gr = ctx.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#3a3236'); gr.addColorStop(1, '#1f1a1c');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
+      // capo al centro del mirino (entra da destra)
+      const cx = W / 2 + Math.max(0, 1 - f / 0.25) * W * 0.8, cy = H * 0.55;
+      disegnaCapo(ctx, capi[n], cx, cy, W * 0.46);
+      // mirino con angoli
+      const mx = W * 0.12, my = H * 0.36, mw = W * 0.76, mh = H * 0.38, a = 60;
+      ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 10; ctx.lineCap = 'round';
+      for (const [x, y, dx, dy] of [[mx, my, 1, 1], [mx + mw, my, -1, 1], [mx, my + mh, 1, -1], [mx + mw, my + mh, -1, -1]]) {
+        ctx.beginPath(); ctx.moveTo(x, y + dy * a); ctx.lineTo(x, y); ctx.lineTo(x + dx * a, y); ctx.stroke();
+      }
+      // linea di scansione
+      const k = Math.min(1, Math.max(0, (f - 0.25) / 0.45));
+      if (k > 0 && k < 1) {
+        const y = my + mh * k;
+        const lg = ctx.createLinearGradient(0, y - 60, 0, y);
+        lg.addColorStop(0, 'rgba(232,196,192,0)'); lg.addColorStop(1, 'rgba(232,196,192,0.55)');
+        ctx.fillStyle = lg; ctx.fillRect(mx, y - 60, mw, 60);
+        ctx.fillStyle = CIPRIA; ctx.fillRect(mx, y - 4, mw, 8);
+      }
+      // badge "Aggiunto"
+      if (f > 0.72) {
+        const b = Math.min(1, (f - 0.72) / 0.12);
+        ctx.save(); ctx.globalAlpha = b; ctx.translate(W / 2, my + mh - 70); ctx.scale(0.8 + 0.2 * b, 0.8 + 0.2 * b);
+        ctx.fillStyle = '#2e9e5b'; roundRect(ctx, -170, -40, 340, 80, 40); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = font(40, 700); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('✓ Aggiunto', 0, 2); ctx.restore();
+      }
+      // barra in alto e contatore in basso
+      ctx.fillStyle = BORDEAUX; ctx.fillRect(0, 0, W, 150);
+      gruccia(ctx, 70, 85, 70, CIPRIA, 8);
+      ctx.fillStyle = CIPRIA; ctx.font = fontLogo(56); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('Cintre', 125, 82);
+      ctx.fillStyle = '#ffffff'; ctx.font = font(34, 600); ctx.textAlign = 'center';
+      ctx.fillText('Scansiona i tuoi vestiti', W / 2, 205);
+      const quanti = Math.min(totale, Math.round((n + (f > 0.72 ? 1 : 0)) * totale / capi.length));
+      ctx.fillStyle = 'rgba(255,255,255,0.14)'; roundRect(ctx, 60, 260, W - 120, 90, 45); ctx.fill();            // in alto: sotto ci sono i sottotitoli
+      ctx.fillStyle = '#ffffff'; ctx.font = font(38, 700);
+      ctx.fillText(`${quanti} capi nel tuo armadio`, W / 2, 306);
+      ctx.textAlign = 'left'; ct.tex.needsUpdate = true;
     },
     // opzioni: stili (chip), outfits (card), ricerca (testo che si scrive al posto dei chip),
     // evidenzia (0..1: la prima card viene scelta, con bordo e "Perfetto per te")

@@ -58,7 +58,9 @@ def risolvi(righe: list, sentences: list) -> list[str]:
                 continue
             cerca = _norm(str(n["parola"]))
             quale = int(n.get("volta", 1))                    # la seconda volta che la dice: "volta": 2
-            trovate = [t for w, t in parole if w == cerca] or [t for w, t in parole if cerca and w.startswith(cerca)]
+            # "acqua" trova anche "l'acqua", "dell'acqua", "un'amica" (elisione: whisper le dà attaccate)
+            trovate = ([t for w, t in parole if cerca in (w, w.rsplit("'", 1)[-1])]
+                       or [t for w, t in parole if cerca and w.rsplit("'", 1)[-1].startswith(cerca)])
             if len(trovate) >= quale:
                 n["al"] = round(max(0.0, trovate[quale - 1] - t0 + float(n.get("dopo", 0))), 3)
             else:

@@ -89,8 +89,8 @@ Regole:
 
 ## Il narratore: la gruccia di Cintre (Antonio, 2026-11-21)
 
-La mascotte è una gruccia di legno con gancio dorato, occhioni e labbra bordeaux. Parla in basso a destra in tutti
-i reel 2D.
+La mascotte è una gruccia di legno con gancio dorato, occhioni e labbra bordeaux. Parla in basso a destra.
+**Dal 2026-11-29 è spenta di default**: c'è solo se Antonio la chiede esplicitamente (`narratore: true`).
 - Codice: `preset/narratore.js` (disegno e animazione) e `auto_ig/labiale.py` (traccia dall'audio).
 - Foglio modello: `scenes/foglio_narratore.html`.
 

@@ -1,0 +1,32 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>foglio_genitori</title>
+<style>html,body{margin:0;background:#111;display:flex;justify-content:center;align-items:center;min-height:100vh}</style>
+</head><body>
+<script type="module">
+// Foglio genitori: mamma, modella Cintre e papà affiancati. Parametri: gesto (dei genitori), umore, zoom.
+import { start } from './common.js';
+import { creaModella } from '../preset/modella.js';
+import { creaGenitore } from '../preset/genitori.js';
+import { applicaQualita } from '../preset/qualita.js';
+
+start({ gesto: 'fermo', umore: 'neutra', zoom: '0', durata: '6' }, (THREE, p, renderer) => {
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color('#f3e6e0');
+  const camera = new THREE.PerspectiveCamera(30, 1080 / 1920, 0.1, 100);
+  const luci = applicaQualita(THREE, renderer, scene, p.qualita || 'alta');
+  const pav = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshStandardMaterial({ color: '#e8d6cf' }));
+  pav.rotation.x = -Math.PI / 2; scene.add(pav); luci.ombre(pav);
+  const mamma = creaGenitore(THREE, { ruolo: 'mamma' });
+  const lei = creaModella(THREE, { outfit: { tipo: 'gonna', top: '#e8c4c0', bottom: '#6d1a36', scarpe: '#6d1a36' } });
+  const papa = creaGenitore(THREE, { ruolo: 'papa' });
+  [mamma, lei, papa].forEach((m, k) => { m.root.position.x = (k - 1) * 1.3; scene.add(m.root); });
+  return { scene, camera, update(t) {
+    for (const g of [mamma, papa]) { g.setMood(p.umore); (g.gesti[p.gesto] || g.pose[p.gesto] || g.pose.fermo)(t); g.tick(t); }
+    lei.setMood(p.umore); lei.pose.fermo(t); lei.tick(t);
+    if (p.zoom === '2' || p.zoom === '3') { const x = p.zoom === '2' ? -1.3 : 1.3; camera.position.set(x, 3.15, 3.2); camera.lookAt(x, 3.05, 0); }
+    else if (p.zoom === '1') { camera.position.set(0, 3.2, 5.2); camera.lookAt(0, 3.1, 0); }
+    else { camera.position.set(0, 2.0, 13.5); camera.lookAt(0, 1.85, 0); }
+  } };
+});
+</script>
+</body></html>

@@ -32,6 +32,8 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
   - `microscopio` (`accendi`);
   - `ganci` (`aggancia`, `tira`);
   - `scarpaVelcro` (apri, chiudi);
+  - `crocs`, lo zoccolo gigante (salta, gira, suola, acqua: gocce dai buchi e pozza);
+  - `rivista`, una copertina inventata senza logo (`titolo`, `timbro`; fai: timbro, trema);
   - `tavolo`, `lampada`.
 - **Camera** (`camere: [{parola, tipo, chi, dist, angolo, alto}]`): primoPiano, mezzoBusto, figura, gruppo, quinta,
   campoLargo, dalBasso, orbita, carrello, dettaglio. `chi` può essere un avatar o l'`id` di un oggetto.
@@ -39,6 +41,16 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
 
 **Se la storia nomina una cosa che non esiste, la si costruisce** in `preset/blocchi/oggetti3d.js`, con la skill
 `illustrazione-2d`: forma prima, luce da una parte, colori pieni. Poi la si prova con una striscia di fotogrammi.
+
+**L'oggetto protagonista è dettagliato, non a blocchi** (Antonio, 2026-11-30: "stile i Roblox devono essere solamente
+le persone e l'ambientazione, ma se si parla di un oggetto, quell'oggetto deve essere preciso, perfetto").
+- A blocchi restano solo avatar e set. L'oggetto di cui parla la storia si modella fedele al vero: superfici curve
+  (loft, lathe, estrusioni con bevel, tubi), proporzioni giuste e tutti i dettagli che lo fanno riconoscere al primo
+  sguardo (nelle Crocs: buchi veri, bordo arrotolato, cinturino coi rivetti, battistrada, plantare coi nodini).
+- Materiale credibile: la gomma opaca non è la plastica lucida, il cotone non è il legno.
+- Niente loghi o marchi veri: la forma sì, il logo no.
+- Prima del reel si guarda da più lati nel laboratorio `auto_ig/video/laboratorio/oggetti3d.html?tipo=crocs`, con
+  una critica onesta: se a colpo d'occhio sembra un giocattolo a mattoncini, si rifà.
 
 ## Controllo prima di consegnare
 Si fa una striscia di fotogrammi ogni 0,6-0,8 s e si controlla:

@@ -22,6 +22,9 @@
       {% if has_video(f) %}
         <video src="{{ url_for('richiesta_file', name=f.name, kind='video.mp4') }}" controls style="width:100%;max-height:420px;background:#000"></video>
       {% else %}<p class="piccolo">Video non ancora generato.</p>{% endif %}
+      {% if has_video(f) %}
+      <form method="post" action="{{ url_for('richiesta_telegram', name=f.name) }}"><button>📲 Manda su Telegram</button></form>
+      {% endif %}
       <details><summary class="piccolo">Copione</summary><ol class="piccolo">{% for l in d.copione %}<li>{{ l.testo if l is mapping else l }}</li>{% endfor %}{% if d.formato %}<li><i>CTA finale automatica</i></li>{% endif %}</ol></details>
       {% if has_video(f) and d.stato != 'in_coda' %}
       <form method="post" action="{{ url_for('richiesta_coda', name=f.name) }}">

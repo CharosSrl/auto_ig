@@ -81,6 +81,7 @@ export function creaModella(THREE, opts = {}) {
   mento.scale.set(1.05, 0.9, 1.0);
 
   // occhi
+  const cigliaMesh = [];
   const occhi = [-1, 1].map((s) => {
     const g = new THREE.Group(); g.position.set(0.085 * s, 0.185, 0.2); head.add(g);
     const bianco = mesh(g, new THREE.SphereGeometry(0.052, 18, 14), M.bianco); bianco.scale.set(1.15, 0.88, 0.45);
@@ -95,7 +96,7 @@ export function creaModella(THREE, opts = {}) {
     ciglia.rotation.z = Math.PI * 0.05; ciglia.scale.set(1.12, 0.9, 1);
     for (let k = 0; k < 3; k++) {
       const c = mesh(g, new THREE.BoxGeometry(0.005, 0.026, 0.004), M.ciglia, s * (0.04 + k * 0.011), 0.036 - k * 0.01, 0.018);
-      c.rotation.z = -s * (0.6 + k * 0.35);
+      c.rotation.z = -s * (0.6 + k * 0.35); cigliaMesh.push(c);
     }
     return { g, palp, iride };
   });
@@ -401,6 +402,9 @@ export function creaModella(THREE, opts = {}) {
     root, body, head, setMood, setOutfit, indossa, pose, tick, mesh: ombreggia, scheletro,
     get indosso() { return { ...indosso }; },
     articolazioni: { bL, bR, gL, gR },
+    // parti del viso per i preset che derivano dalla modella (es. genitori.js)
+    parti: { capelli, ciuffiCiglia: cigliaMesh, sopracciglia, labbra: M.labbra, materialeCapelli: M.capelli, contorno: M.contorno,
+             pelle: M.pelle, busto, bacino, mento, cranio, guance },
     get mood() { return moodName; },
     // compatibilità con personaggio.js
     armL: bL.spalla, armR: bR.spalla, legL: gL.anca, legR: gR.anca,

@@ -105,9 +105,11 @@ SCENE_NARRATORE = ("cartoon2d", "schede2d", "blocchi3d")
 
 
 def narratore(data: dict) -> bool:
-    """La gruccia narratrice (Antonio, 2026-11-21): in tutti i reel 2D e nei 3D a blocchi (2026-11-25: gli avatar sono
-    figuranti muti, parla solo lei), salvo `narratore: false`."""
-    return data.get("narratore") is not False and scena(data) in SCENE_NARRATORE
+    """La gruccia narratrice (Antonio, 2026-11-21). Dal 2026-11-29 è spenta di default ("puoi rimuovere la gruccia che
+    parla… metterla solamente se in modo esplicito ti chiedo di metterla"): c'è solo con `narratore: true` (o
+    `{lato: …}`), nei reel 2D e nei 3D a blocchi. Il codice resta tutto (preset/narratore.js, labiale.py)."""
+    nar = data.get("narratore")
+    return (nar is True or isinstance(nar, dict)) and scena(data) in SCENE_NARRATORE
 
 
 def cta(data: dict) -> str:

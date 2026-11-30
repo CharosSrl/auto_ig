@@ -6,8 +6,12 @@ from auto_ig import audio
 class MusicaTest(unittest.TestCase):
     """Antonio, 2026-11-21: le canzoni di sottofondo vanno ricordate nel codice (catalogo da @viewcci)."""
 
-    def test_quiz_usa_vivaldi_libero(self):
+    def test_quiz_usa_curioso_vivaldi_solo_forzato(self):
+        # Antonio, 2026-11-30: "metti Curioso per tutto, rimuovi il resto"
         f, tendenza = audio.scegli_brano({"formato": "quiz", "audio": {"musica": True}})
+        self.assertIsNone(f)
+        self.assertEqual(audio.stile_sintesi({"formato": "quiz", "audio": {"musica": True}}), "curioso")
+        f, _ = audio.scegli_brano({"formato": "quiz", "audio": {"musica": "vivaldi_estate_presto.ogg"}})
         self.assertEqual(f.name, "vivaldi_estate_presto.ogg")
         self.assertTrue(any(x["autore"] == "Antonio Vivaldi" for x in tendenza))
         x = audio.brano(f, 2.0)

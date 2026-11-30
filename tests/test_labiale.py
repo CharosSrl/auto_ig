@@ -69,12 +69,13 @@ class TracciaTest(unittest.TestCase):
 
 
 class CampoNarratoreTest(unittest.TestCase):
-    def test_di_default_nei_reel_2d(self):
+    def test_solo_se_chiesta(self):
         base = {"formato": "curiosita", "resa": "2d", "copione": []}
-        self.assertTrue(formati.narratore(base))
+        self.assertFalse(formati.narratore(base))                       # 2026-11-29: spenta se Antonio non la chiede
         self.assertFalse(formati.narratore({**base, "narratore": False}))
-        self.assertFalse(formati.narratore({**base, "resa": "3d", "scena": "armadio_infinito"}))   # 3D con la modella: niente gruccia
-        self.assertTrue(formati.narratore({**base, "resa": "3d"}))      # 3D a blocchi (2026-11-25): parla la gruccia
+        self.assertTrue(formati.narratore({**base, "narratore": True}))
+        self.assertFalse(formati.narratore({**base, "narratore": True, "resa": "3d", "scena": "armadio_infinito"}))   # 3D con la modella: niente gruccia
+        self.assertTrue(formati.narratore({**base, "narratore": True, "resa": "3d"}))      # 3D a blocchi, se chiesta
         self.assertTrue(formati.narratore({**base, "narratore": {"lato": "sinistra"}}))
 
     def test_validazione(self):

@@ -211,7 +211,7 @@ def gemini_prompt(text: str, tone: str) -> str:
             f"Leggi ad alta voce SOLO questo testo, parola per parola, senza aggiungere niente:\n{text}")
 
 
-def _gemini_post(voce_nome: str, prompt: str) -> bytes:
+def _gemini_post(voce_nome: str, prompt: str, max_vuote: int = 10) -> bytes:
     """Una chiamata alla Gemini API: ritorna il PCM 16 bit mono a 24 kHz."""
     import base64
     import requests
@@ -225,10 +225,26 @@ def _gemini_post(voce_nome: str, prompt: str) -> bytes:
                 "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voce_nome.capitalize()}}}}}
     errore = ""
     for modello in GEMINI_MODELLI:
-        for tentativo in range(6):          # 429 = troppe richieste al minuto: si aspetta quanto dice Google e si riprova
+        vuote = 0
+        for tentativo in range(20):
             r = requests.post(GEMINI_URL.format(modello), headers={"x-goog-api-key": api_key}, json=body, timeout=180)
-            if r.status_code != 429 or tentativo == 5:
+            if r.status_code == 200:
+                # il modello in anteprima a volte risponde 200 senza audio (finishReason OTHER, a caso, 2026-11-29)
+                c = (r.json().get("candidates") or [{}])[0]
+                parti = (c.get("content") or {}).get("parts") or []
+                audio = next((p["inlineData"]["data"] for p in parti if "inlineData" in p), None)
+                if audio:
+                    return base64.b64decode(audio)
+                vuote += 1
+                errore = f"Gemini-TTS {modello}: {vuote} risposte senza audio (finishReason {c.get('finishReason')})"
+                if vuote >= max_vuote:
+                    break
+                time.sleep(1.5)
+                continue
+            if r.status_code != 429:        # 404 = modello non disponibile, si prova il prossimo; altro = errore vero
+                errore = f"Gemini-TTS {modello} {r.status_code}: {r.text[:300]}"
                 break
+            # 429 = troppe richieste al minuto: si aspetta quanto dice Google e si riprova
             attesa = 30.0
             try:
                 for d in r.json()["error"].get("details", []):
@@ -239,13 +255,10 @@ def _gemini_post(voce_nome: str, prompt: str) -> bytes:
             if attesa > 150:                # non è il limite al minuto: è finita la quota del giorno
                 raise RuntimeError(f"Gemini-TTS: quota giornaliera finita, torna tra circa {attesa / 3600:.1f} ore. "
                                    "Le battute già fatte restano in cache; per provare subito usa voce.modello: chirp3-charon")
+            errore = f"Gemini-TTS {modello} 429: limite al minuto anche dopo {tentativo + 1} attese"
             print(f"avviso voce: Gemini-TTS limita le richieste al minuto, aspetto {attesa:.0f} s")
             time.sleep(attesa)
-        if r.status_code == 200:
-            parti = r.json()["candidates"][0]["content"]["parts"]
-            return base64.b64decode(next(p["inlineData"]["data"] for p in parti if "inlineData" in p))
-        errore = f"Gemini-TTS {modello} {r.status_code}: {r.text[:300]}"
-        if r.status_code != 404:
+        if not errore.startswith(f"Gemini-TTS {modello} 404"):
             break
     raise RuntimeError(errore)
 
@@ -256,7 +269,16 @@ def _gemini_synth(voce_nome: str, text: str, tone: str) -> tuple[bytes, int, int
     key = hashlib.sha1(f"{GEMINI_MODELLI[0]}|{voce_nome}|{prompt}".encode()).hexdigest()[:20]
     cached = CACHE_DIR / f"gemini-{key}.wav"
     if not cached.exists():
-        pcm = _gemini_post(voce_nome, prompt)
+        corta = len(text) <= 20                 # una parola o un conto alla rovescia, non una frase
+        try:
+            pcm = _gemini_post(voce_nome, prompt, max_vuote=4 if corta else 10)
+        except RuntimeError as e:
+            # su testi cortissimi ("Tre… due… uno…") Gemini spesso non genera audio (finishReason OTHER, 2026-11-29):
+            # solo per quelle si usa Chirp con la stessa voce, le frasi vere restano Gemini
+            if not (corta and "senza audio" in str(e)):
+                raise RuntimeError(f"{e} — frase: '{text}'") from None
+            print(f"avviso voce: Gemini non legge '{text}', uso Chirp {voce_nome} solo per questo pezzo")
+            return _chirp_synth(voce_nome, text, 1.0)
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         with wave.open(str(cached), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)

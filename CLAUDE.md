@@ -22,7 +22,7 @@ Claude prepara le bozze dei contenuti. Antonio li approva e li mette in coda dal
    - parola forte, che è facoltativa: se c'è va anche a schermo, se manca arriva un avviso da girare ad Antonio con
      il motivo;
    - suoni;
-   - voce maschile Charon a 1.0 con Gemini-TTS (`gemini-charon`, un tono per battuta; la dice la gruccia narratrice);
+   - voce maschile Charon a 1.0 con Gemini-TTS (`gemini-charon`, un tono per battuta);
    - durata sotto i 25 s.
 
    Nel resoconto ad Antonio riporta la riga "regole: …" che stampa.
@@ -94,6 +94,8 @@ Ogni battuta 3D ha la sua animazione, fatta per quella frase: azioni del cast, o
 partono sulla parola detta (`"parola": "spinose"` nella `scena3d`). `auto_ig/regia3d.py` usa i tempi veri di whisper
 e mette ogni suono nello stesso istante. Se la storia nomina un oggetto che non esiste, lo si costruisce in
 `preset/blocchi/oggetti3d.js`. `copione controlla` si ferma se una battuta 3D non ha animazioni sulle parole.
+**A blocchi solo persone e ambienti** (Antonio, 2026-11-30): l'oggetto di cui parla la storia (le Crocs…) va
+modellato dettagliato e fedele al vero, mai a cubetti; si prova in `laboratorio/oggetti3d.html` prima del reel.
 Regole ed elenco di pose, oggetti e camere: `scrittura/regole/12-regia-frase-per-frase.md`. Esempio:
 `richieste/2026-11-28-velcro-cane-3d`.
 
@@ -110,8 +112,18 @@ non salva una sagoma brutta.
 ## Musica di sottofondo (Antonio, 2026-11-21: "le canzoni che metterai sempre in bg, ricordalo pure nel codice")
 
 `richieste crea` sceglie da solo il brano dal formato, da `auto_ig/musica/catalogo.yaml` (studio del reel @viewcci
-sui suoni per tipo di video): il quiz va con *L'estate* di Vivaldi (pubblico dominio); dove non c'è un file libero
-resta la base a codice. Stampa anche le canzoni di tendenza protette: si dicono ad Antonio come suggerimento da
+sui suoni per tipo di video): **per tutti i formati, quiz compreso, c'è la sintesi `curioso`** (Antonio, 2026-11-30:
+"metti Curioso per tutto, rimuovi il resto"; Vivaldi resta nella cartella solo se forzato) in `auto_ig/musica/sintesi.py` (Antonio, 2026-11-30: "la canzoncina sotto non prende… è noiosa").
+È costruita sullo studio dei virali (`auto_ig/musica/studio.md`) e fa queste cose:
+- riff corto che si ripete;
+- spettro pieno;
+- stop sul rehook e drop sulla risposta;
+- 808 e sidechain;
+- un seme per reel;
+- 10 dB sotto la voce, abbassata soprattutto nei medi.
+
+Lo stile è uno solo, `curioso` (marimba, tuba, pizzicato, legnetti): funk, trap e synthwave sono stati tolti. Un
+nuovo stile si propone ad Antonio con campioni (`python -m auto_ig.telegram audio <file…>`) prima di metterlo. Stampa anche le canzoni di tendenza protette: si dicono ad Antonio come suggerimento da
 aggiungere dall'app, **mai scaricate né messe nel file** (Instagram silenzia il reel). `audio: {musica: <file>}`
 forza un brano della cartella.
 
@@ -119,10 +131,10 @@ forza un brano della cartella.
 
 È la mascotte: una gruccia di legno con occhioni e labbra bordeaux. Mima la voce con labiale ed espressioni, in
 basso a destra.
-- **C'è in tutti i reel 2D di default** (`narratore: true`): labiale ed espressioni li calcola da solo `richieste
-  crea`, dall'audio vero (`auto_ig/labiale.py`).
-- Si toglie solo con `narratore: false`. `narratore: {lato: sinistra}` la sposta a sinistra quando l'angolo destro
-  serve alla grafica.
+- **Dal 2026-11-29 è spenta di default** (Antonio: "puoi rimuovere la gruccia che parla… metterla solamente se in
+  modo esplicito ti chiedo di metterla"). Si mette **solo se Antonio la chiede**, con `narratore: true` o
+  `narratore: {lato: sinistra}`; allora labiale ed espressioni li calcola da solo `richieste crea`, dall'audio vero
+  (`auto_ig/labiale.py`). Il codice resta tutto.
 - La modella Cintre è un'altra cosa e resta solo su richiesta (`mascotte: true`).
 - Come è fatta e come si controlla: skill `animazione-personaggi-2d`, sezione "Il narratore".
 

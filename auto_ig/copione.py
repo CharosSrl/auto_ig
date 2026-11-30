@@ -268,7 +268,7 @@ def in_richiesta(c: dict, data: dict) -> dict:
         if b.get("evidenzia"):
             sc.setdefault("evidenzia", b["evidenzia"])
         riga = {"testo": b.get("voce", ""), "scheda": sc}
-        for k in ("ritmo", "tono"):
+        for k in ("ritmo", "tono", "ruolo"):          # ruolo: la base fa lo stop sul rehook e il drop sulla risposta
             if b.get(k) is not None:
                 riga[k] = b[k]
         righe.append(riga)

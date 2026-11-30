@@ -5,7 +5,7 @@ una volta sola e vanno sia alla scena (parametro `battute`) sia al mix (effetti 
 immagine e suono restano sincronizzati.
 
     battute(frasi, schede)                -> [(secondi, tipo), ...]  tipo: via | boom | stacco | punch | rivela | tic  (via = inizio, senza colpo)
-    mix(voce.wav, battute, durata, out)   -> wav stereo 48 kHz: voce + base (abbassata sotto la voce) + effetti
+    mix(voce.wav, battute, durata, out)   -> wav stereo 48 kHz: voce + base (sintesi o file libero, abbassata sotto la voce) + effetti
 
 Nessun file esterno: niente copyright. Ritmo della ricerca (formati.yaml → ritmo_alto): un cambio ogni ~1,5–3 s,
 a intervalli irregolari.
@@ -21,8 +21,11 @@ import numpy as np
 SR = 48000
 BPM = 116
 # Livelli (ampiezza lineare, la voce va a ~0.9 di picco)
-LIV_BASE = 0.16          # base musicale senza voce
-DUCK = 0.6               # quanto si abbassa la base mentre la voce parla (0..1)
+LIV_BASE = 0.16          # (vecchio) picco della base: resta per compatibilità, il mix usa REL_BASE_DB
+# Base rispetto alla voce (2026-11-30, studio delle musichine virali: la vecchia base era quasi muta sotto la voce).
+REL_BASE_DB = 7.5        # la base, quando la voce tace, sta 7,5 dB sotto il volume medio della voce
+DUCK_MEDI = 0.72         # mentre la voce parla: i medi (300 Hz-4 kHz, dove sta la voce) scendono di ~11 dB...
+DUCK = 0.35              # ...bassi e alti solo di ~4 dB: l'energia resta, la voce si capisce
 LIV_SFX = {"boom": 0.55, "stacco": 0.32, "punch": 0.22, "rivela": 0.3, "tic": 0.4}
 PASSO = (1.5, 2.3)       # distanza minima/massima tra due battute dentro una frase (s)
 
@@ -438,9 +441,25 @@ def scegli_brano(data: dict) -> tuple[Path | None, list[dict]]:
     scelta = (data.get("audio") or {}).get("musica")
     tipo = (cat.get("formati") or {}).get(str(data.get("formato") or ""), "informativo")
     info = (cat.get("tipi") or {}).get(tipo) or {}
+    from .musica import sintesi
+    if isinstance(scelta, str) and scelta in sintesi.STILI:      # stile di sintesi forzato: niente file
+        return None, list(info.get("tendenza") or [])
     nome = scelta if isinstance(scelta, str) else info.get("file")
     f = MUSICA / nome if nome else None
     return (f if f and f.exists() else None), list(info.get("tendenza") or [])
+
+
+def stile_sintesi(data: dict) -> str:
+    """Stile della base sintetizzata (auto_ig/musica/sintesi.py) quando non c'è un file libero: `audio.musica` può
+    nominarlo, altrimenti lo dà il catalogo per tipo di video. Dal 2026-11-30 c'è solo "curioso", per tutto."""
+    from .musica import sintesi
+    scelta = (data.get("audio") or {}).get("musica")
+    if isinstance(scelta, str) and scelta in sintesi.STILI:
+        return scelta
+    cat = catalogo()
+    tipo = (cat.get("formati") or {}).get(str(data.get("formato") or ""), "informativo")
+    st = ((cat.get("tipi") or {}).get(tipo) or {}).get("sintesi")
+    return st if st in sintesi.STILI else "curioso"
 
 
 def brano(path: Path, durata: float, inizio: float = 0.0) -> np.ndarray:
@@ -469,12 +488,15 @@ def leggi_wav(path: Path) -> np.ndarray:
 
 
 def scrivi_wav(path: Path, x: np.ndarray) -> None:
+    """Mono (n,) o stereo (n, 2) -> wav stereo 16 bit a 48 kHz."""
     pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
+    if pcm.ndim == 1:
+        pcm = np.repeat(pcm[:, None], 2, axis=1)
     with wave.open(str(path), "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(SR)
-        w.writeframes(np.repeat(pcm, 2).tobytes())
+        w.writeframes(pcm.tobytes())
 
 
 def inviluppo(x: np.ndarray, finestra: float = 0.12) -> np.ndarray:
@@ -484,21 +506,41 @@ def inviluppo(x: np.ndarray, finestra: float = 0.12) -> np.ndarray:
     return np.clip(e / (np.percentile(e, 95) + 1e-9), 0, 1)
 
 
+def _rms(x: np.ndarray) -> float:
+    return float(np.sqrt(np.mean(x ** 2))) if x.size else 0.0
+
+
 def mix(voce_wav: Path, bt: list[tuple[float, str]], durata: float, out: Path,
-        musica: bool = True, sfx: bool = True, eventi: list | None = None, file_musica: Path | None = None) -> Path:
-    """Voce + base abbassata sotto la voce + effetti sonori. Normalizzato, senza clipping.
+        musica: bool = True, sfx: bool = True, eventi: list | None = None, file_musica: Path | None = None,
+        stile: str | None = None, sezioni: dict | None = None, seme: int = 0) -> Path:
+    """Voce + base + effetti sonori, in stereo. Normalizzato, senza clipping.
+    La base è il file libero (`file_musica`) o la sintesi (`stile`, con stop e drop su `sezioni`: rehook/risposta).
+    Sotto la voce la base scende soprattutto nei medi (dove sta la voce): bassi e alti restano vivi.
     `eventi` = suoni(...) (un suono per evento a schermo); se manca, si ricavano dalle battute."""
     n = int(durata * SR)
     v = leggi_wav(voce_wav)[:n]
     v = np.pad(v, (0, n - len(v)))
     if np.abs(v).max() > 0:
         v = v / np.abs(v).max() * 0.9
-    tot = v.copy()
+    tot = np.repeat(v[:, None], 2, axis=1)
     if musica:
-        m = brano(file_musica, durata) if file_musica else base(durata)      # brano libero, o base a codice
-        m = m / (np.abs(m).max() + 1e-9) * LIV_BASE
-        coda = np.clip((durata - np.arange(n) / SR) / 1.2, 0, 1)        # dissolvenza finale
-        tot += m * (1 - DUCK * inviluppo(v)) * coda
+        if file_musica:
+            m = brano(file_musica, durata)
+            m = np.repeat(m[:, None], 2, axis=1)
+        else:
+            from .musica import sintesi
+            m = sintesi.base(durata, stile or "curioso", sezioni, seme)
+        m = np.pad(m, ((0, max(0, n - len(m))), (0, 0)))[:n]
+        env = inviluppo(v)
+        parla = env > 0.25
+        rif = _rms(v[parla]) if parla.any() else 0.3
+        m = m * (rif * 10 ** (-REL_BASE_DB / 20) / (_rms(m) + 1e-9))
+        from scipy import signal as _sg
+        medi = _sg.sosfiltfilt(_sg.butter(2, [300, 4000], "bandpass", fs=SR, output="sos"), m, axis=0)
+        resto = m - medi
+        e = env[:, None]
+        coda = np.clip((durata - np.arange(n) / SR) / 1.2, 0, 1)[:, None]        # dissolvenza finale
+        tot += (medi * (1 - DUCK_MEDI * e) + resto * (1 - DUCK * e)) * coda
     if sfx:
         cache: dict[str, np.ndarray] = {}
         fx = np.zeros(n)
@@ -517,7 +559,7 @@ def mix(voce_wav: Path, bt: list[tuple[float, str]], durata: float, out: Path,
             if 0 <= i < n:
                 m_ = min(len(s), n - i)
                 fx[i:i + m_] += s[:m_]
-        tot += fx * (1 - 0.5 * inviluppo(v))             # sotto la voce gli effetti scendono di ~6 dB
+        tot += (fx * (1 - 0.5 * inviluppo(v)))[:, None]   # sotto la voce gli effetti scendono di ~6 dB
     picco = np.abs(tot).max()
     if picco > 0.97:
         tot *= 0.97 / picco

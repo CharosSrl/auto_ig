@@ -1,0 +1,51 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>laboratorio oggetti 3D</title>
+<style>html,body{margin:0;background:#16141a;font-family:system-ui,"DejaVu Sans",sans-serif}
+#w{position:relative;display:inline-block}.et{position:absolute;color:#fff;font:600 17px system-ui;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:6px}</style>
+</head><body><div id="w"></div>
+<script type="module">
+// Laboratorio degli oggetti di scena 3D (Antonio 2026-11-30: "quell'oggetto deve essere preciso, perfetto").
+//   ?tipo=crocs   &colore=%237cc242   &fai=acqua&k=0.6 (azione e secondi dopo l'azione)   &s=420 (lato cella)
+//   Celle: 3/4 davanti, lato, dall'alto, dietro, sotto (la suola), da vicino sulla punta.
+import * as THREE from '../vendor/three.module.min.js';
+import { creaOggetto } from '../preset/blocchi/oggetti3d.js';
+
+const q = new URLSearchParams(location.search);
+const tipo = q.get('tipo') || 'crocs', S = +(q.get('s') || 420), fai = q.get('fai'), K = +(q.get('k') || 0.6);
+const viste = q.get('vista') === 'fronte' ? [['copertina', [0, 2.2, 7.5], [0, 2.0, 0]]] : [
+  ['3/4 davanti', [5.5, 3.6, 6.5], [0, 0.9, 0.3]],
+  ['lato', [8.5, 1.6, 0.2], [0, 0.8, 0.2]],
+  ['dall\'alto', [0.4, 8.5, 1.2], [0, 0.6, 0.2]],
+  ['dietro', [-3.5, 3.2, -7.5], [0, 0.9, -0.5]],
+  ['sotto', [3.5, -5.5, 2.5], [0, 0.3, 0.2]],
+  ['punta da vicino', [1.8, 2.6, 4.6], [0, 1.0, 1.4]],
+];
+const per = 3, W = per * S, H = Math.ceil(viste.length / per) * S;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setScissorTest(true);
+document.getElementById('w').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#2c2a33');
+const pav = new THREE.Mesh(new THREE.CircleGeometry(9, 48), new THREE.MeshStandardMaterial({ color: '#d9d4cc', roughness: 0.9 }));
+pav.rotation.x = -Math.PI / 2; pav.receiveShadow = true; pav.name = 'pav'; scene.add(pav);
+const sun = new THREE.DirectionalLight('#fff3e2', 2.6); sun.position.set(8, 16, 12); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.03; Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6 });
+const fill = new THREE.DirectionalLight('#dfe9ff', 0.6); fill.position.set(-8, 6, 8);
+scene.add(new THREE.HemisphereLight('#cfe6ff', '#b39b84', 1.4), sun, fill);
+
+const def = { tipo, colore: q.get('colore') || undefined, dove: [0, 0, 0], azioni: fai ? [{ al: 0, fai }] : [] };
+const o = creaOggetto(THREE, def, { avatar: () => null, oggetto: () => null }); scene.add(o.gruppo);
+o.aggiorna(fai ? K : 0, 1.0);
+
+viste.forEach(([nome, pos, guarda], i) => {
+  const cam = new THREE.PerspectiveCamera(36, 1, 0.05, 200); cam.position.set(...pos); cam.lookAt(...guarda);
+  pav.visible = nome !== 'sotto';
+  const col = i % per, rig = Math.floor(i / per), x = col * S, y = H - (rig + 1) * S;
+  renderer.setViewport(x, y, S, S); renderer.setScissor(x, y, S, S); renderer.render(scene, cam);
+  const et = document.createElement('div'); et.className = 'et'; et.textContent = nome;
+  et.style.left = (x + 8) + 'px'; et.style.top = (rig * S + 8) + 'px'; document.getElementById('w').appendChild(et);
+});
+document.title = 'pronto';
+</script></body></html>

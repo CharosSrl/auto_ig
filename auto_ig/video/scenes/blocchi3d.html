@@ -63,7 +63,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
       const prima = REGIA_PREC[i - 1];
       d.set = prima.set;
       d.cast = prima.cast.map((c, k) => ({ chi: c.chi, dove: c.a || c.dove || [k ? 2.4 : -2.2, 1.5], ry: k ? -0.3 : 0.3, posa: 'balla', espr: 'risata' }));
-      d.oggetti = (prima.oggetti || []).filter((o) => o.tipo === 'cane' || o.tipo === 'scarpaVelcro').map((o) => ({ ...o, entra: null, azioni: [], da: null, a: null, dove: o.a || o.dove }));   // il cane resta a far festa
+      d.oggetti = (prima.oggetti || []).filter((o) => ['cane', 'scarpaVelcro', 'maglietta', 'crocs'].includes(o.tipo)).map((o) => ({ ...o, entra: null, azioni: [], da: null, a: null, dove: o.a || o.dove }));   // il cane resta a far festa
       d.camera = d.cast.length > 1 ? { tipo: 'gruppo', chi: d.cast[0].chi, verso: d.cast[1].chi, dist: 24 } : { tipo: 'figura', chi: d.cast[0].chi, dist: 22 };
     }
     if (!d.cast) d.cast = [];

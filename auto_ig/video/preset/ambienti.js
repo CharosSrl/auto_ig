@@ -404,4 +404,52 @@ export function ristorante(THREE, x = 240, { commensali = 3 } = {}) {
   };
 }
 
+// Soggiorno di casa: divano, porta d'ingresso, tappeto, lampada da terra, quadro e pianta.
+// I personaggi stanno tra z = -1 e z = 1 (il divano è contro la parete a sinistra, la porta a destra).
+export function soggiorno(THREE, x = 0) {
+  const s = stanza(THREE, x, { muro: '#efe0d4', pavimento: '#b9927a' });
+  const g = s.gruppo;
+  // divano
+  const stoffa = std(THREE, '#8a9a83', 0.95), legno = std(THREE, '#6b4a35', 0.6);
+  box(THREE, g, 2.6, 0.45, 0.95, stoffa, -1.9, 0.55, -2.35);
+  box(THREE, g, 2.6, 0.85, 0.25, stoffa, -1.9, 1.05, -2.8);
+  for (const dx of [-1.38, 1.38]) box(THREE, g, 0.25, 0.75, 0.95, stoffa, -1.9 + dx, 0.7, -2.35);
+  for (const dx of [-0.6, 0.6]) box(THREE, g, 1.1, 0.16, 0.8, std(THREE, '#9fae97', 0.95), -1.9 + dx, 0.85, -2.3);
+  const cuscino = box(THREE, g, 0.5, 0.45, 0.14, std(THREE, BORDEAUX, 0.9), -2.7, 1.1, -2.55); cuscino.rotation.z = 0.2;
+  for (const [dx, dz] of [[-1.2, -0.4], [1.2, -0.4], [-1.2, 0.4], [1.2, 0.4]]) box(THREE, g, 0.07, 0.3, 0.07, legno, -1.9 + dx, 0.15, -2.35 + dz);
+  // tappeto
+  const tappeto = new THREE.Mesh(new THREE.CircleGeometry(2.3, 48), std(THREE, '#e3cdb4', 1));
+  tappeto.rotation.x = -Math.PI / 2; tappeto.position.set(-0.4, 0.006, -0.3); tappeto.scale.set(1.3, 0.75, 1); tappeto.receiveShadow = true; g.add(tappeto);
+  const bordo = new THREE.Mesh(new THREE.RingGeometry(2.15, 2.3, 48), std(THREE, BORDEAUX, 1));
+  bordo.rotation.x = -Math.PI / 2; bordo.position.set(-0.4, 0.008, -0.3); bordo.scale.set(1.3, 0.75, 1); g.add(bordo);
+  // porta d'ingresso con cornice e maniglia
+  box(THREE, g, 1.5, 3.3, 0.1, std(THREE, '#f7f1ea', 0.6), 2.6, 1.65, -2.95);
+  box(THREE, g, 1.25, 3.1, 0.12, std(THREE, '#7a5238', 0.55), 2.6, 1.55, -2.9);
+  for (const dy of [0.85, 2.25]) box(THREE, g, 0.95, 0.95, 0.03, std(THREE, '#6a4630', 0.6), 2.6, dy, -2.83);
+  const maniglia = new THREE.Mesh(new THREE.SphereGeometry(0.06, 12, 10), new THREE.MeshStandardMaterial({ color: '#d4af37', roughness: 0.3, metalness: 0.8 }));
+  maniglia.position.set(2.1, 1.55, -2.8); g.add(maniglia);
+  // lampada da terra
+  const asta = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 2.9, 8), legno); asta.position.set(-3.6, 1.45, -2.4); g.add(asta);
+  const paralume = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.4, 0.45, 24, 1, true), new THREE.MeshStandardMaterial({ color: '#fff3dc', roughness: 0.8, side: THREE.DoubleSide, emissive: '#ffe2b0', emissiveIntensity: 0.35 }));
+  paralume.position.set(-3.6, 3.0, -2.4); g.add(paralume);
+  const pl = new THREE.PointLight(0xffd6a0, 1.4, 6, 1.5); pl.position.set(-3.6, 2.9, -2.2); g.add(pl);
+  // quadro sopra il divano
+  const ct = canvasTex(THREE, 400, 280), c = ct.ctx;
+  c.fillStyle = '#f4ead8'; c.fillRect(0, 0, 400, 280);
+  c.fillStyle = CIPRIA; c.beginPath(); c.arc(140, 150, 80, 0, 7); c.fill();
+  c.fillStyle = BORDEAUX; c.fillRect(200, 60, 120, 150);
+  c.fillStyle = '#8a9a83'; c.beginPath(); c.moveTo(40, 260); c.quadraticCurveTo(200, 120, 370, 260); c.fill();
+  ct.tex.needsUpdate = true;
+  box(THREE, g, 1.7, 1.25, 0.06, std(THREE, '#3b2a20', 0.5), -1.9, 2.75, -2.95);
+  const tela = new THREE.Mesh(new THREE.PlaneGeometry(1.55, 1.1), new THREE.MeshStandardMaterial({ map: ct.tex, roughness: 0.9 }));
+  tela.position.set(-1.9, 2.75, -2.91); g.add(tela);
+  // pianta accanto alla porta
+  box(THREE, g, 0.4, 0.55, 0.4, std(THREE, '#f2f2f2', 0.5), 3.75, 0.27, -2.5);
+  for (let k = 0; k < 5; k++) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.28 - k * 0.03, 14, 10), std(THREE, k % 2 ? '#5f8a47' : '#6a994e'));
+    f.position.set(3.75 + Math.sin(k * 2.1) * 0.15, 0.85 + k * 0.28, -2.5 + Math.cos(k * 1.7) * 0.1); g.add(f);
+  }
+  return { gruppo: g, parete: s.parete, porta: { x: x + 2.6, z: -2.4 } };
+}
+
 export { BORDEAUX, CIPRIA, SCURO };

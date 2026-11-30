@@ -46,6 +46,28 @@ export const RICETTE = {
   tessitore: { pelle: 2, capelli: 'pelato', colCapelli: '#8a8a8a', occhi: 'sottili', sopracciglia: 'folte',
     sopra: { tipo: 'camicia', colore: '#f1efe8', colore2: '#2b3a67' }, sotto: { tipo: 'pantaloni', colore: '#2b2b33' },
     scarpe: { tipo: 'stivali', colore: '#1d1d1f' }, accessori: ['occhiali'] },
+  // quiz della maglietta (2026-11-29): "tu" con la t-shirt bianca, il marinaio con la divisa blu (la maglietta è
+  // sotto, non si vede) e l'attore del film con t-shirt bianca e jeans
+  tuMaglia: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'tshirt', colore: '#f7f5ef', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'jeans', colore: '#41679e' },
+    scarpe: { tipo: 'sneaker', colore: '#f7f7f7', colore2: '#e9463c' } },
+  marinaio: { pelle: 2, capelli: 'rasati', colCapelli: '#2a1a10', occhi: 'tondi', sopracciglia: 'folte', cappello: 'berretto', colCappello: '#1f2f5a',
+    sopra: { tipo: 'giacca', colore: '#1f2f5a', colore2: '#ffffff' }, sotto: { tipo: 'pantaloni', colore: '#1f2f5a' },
+    scarpe: { tipo: 'stivali', colore: '#141414' } },
+  attore: { pelle: 1, capelli: 'ciuffo', colCapelli: '#1a1210', occhi: 'furbi', sopracciglia: 'folte',
+    sopra: { tipo: 'tshirt', colore: '#f7f5ef', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'jeans', colore: '#2b3f66' },
+    scarpe: { tipo: 'stivali', colore: '#2a1b14' } },
+  // storia della maglietta (2026-11-29): lo stesso marinaio tornato a casa, senza giacca, con la t-shirt bianca in vista
+  veterano: { pelle: 2, capelli: 'rasati', colCapelli: '#2a1a10', occhi: 'tondi', sopracciglia: 'folte', cappello: 'berretto', colCappello: '#1f2f5a',
+    sopra: { tipo: 'tshirt', colore: '#f7f5ef', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'pantaloni', colore: '#1f2f5a' },
+    scarpe: { tipo: 'stivali', colore: '#141414' } },
+  // storia delle Crocs (2026-11-30): "tu" con le Crocs verdi ai piedi, e il velista sul ponte con le Crocs
+  tuCrocs: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'felpa', colore: '#9aa3ad', colore2: '#ffffff', stampa: 'logo' }, sotto: { tipo: 'jeans', colore: '#41679e' },
+    scarpe: { tipo: 'crocs', colore: '#7cc242' } },
+  velista: { pelle: 3, capelli: 'corti', colCapelli: '#3a2618', occhi: 'tondi', sopracciglia: 'folte', cappello: 'cappellino', colCappello: '#ffffff',
+    sopra: { tipo: 'tshirt', colore: '#2f6fd1', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'cargo', colore: '#e8dcc0' },
+    scarpe: { tipo: 'crocs', colore: '#7cc242' }, accessori: ['occhialiSole'] },
   conduttore: { pelle: 2, capelli: 'corti', colCapelli: '#1f140c', occhi: 'tondi', sopracciglia: 'folte',
     sopra: { tipo: 'giacca', colore: '#2b3a67', colore2: '#ffffff' }, sotto: { tipo: 'pantaloni', colore: '#2b3a67' },
     scarpe: { tipo: 'stivali', colore: '#1d1d1f' } },

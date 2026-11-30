@@ -5,11 +5,13 @@
 //   lt = secondi dall'inizio della frase, t = tempo assoluto. Ogni `al` è già il tempo VERO della parola detta
 //   (lo calcola auto_ig/regia3d.py dai tempi di whisper: nel copione si scrive {parola: "spinose"}).
 //   mondo = {avatar(chi), oggetto(id)}: per gli oggetti che seguono qualcuno (le palline spinose che si attaccano).
-// TIPI: cane, pallina, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada
-import { boxTondo, plastica, tono, rnd } from './geometria.js';
+// TIPI: cane, pallina, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada,
+//       maglietta (t-shirt sulla gruccia di Cintre), cartelli (quiz A/B/C), ciak (2026-11-29, quiz della maglietta),
+//       crocs (zoccolo gigante: salta, gira, suola, acqua), rivista (copertina + timbro) (2026-11-30)
+import { boxTondo, plastica, tono, rnd, tela } from './geometria.js';
 import { easeOut, easeInOut, easeBack } from './pose.js';
 
-export const OGGETTI = ['cane', 'pallina', 'palline', 'microscopio', 'ganci', 'scarpaVelcro', 'tavolo', 'lampada'];
+export const OGGETTI = ['cane', 'pallina', 'palline', 'microscopio', 'ganci', 'scarpaVelcro', 'tavolo', 'lampada', 'maglietta', 'cartelli', 'ciak', 'crocs', 'rivista'];
 
 const cl = (x) => Math.min(1, Math.max(0, x));
 const sin = Math.sin, PI = Math.PI;
@@ -272,6 +274,205 @@ function scarpaVelcro(THREE, d) {
   };
 }
 
+// --- la Crocs (2026-11-30, rifatta lo stesso giorno: Antonio "quell'oggetto deve essere preciso, perfetto") ---
+//   Modello fedele del Classic Clog, NON a blocchi: tomaia a superficie curva (loft a superellisse), apertura per il
+//   piede con bordo arrotolato, 13 buchi veri sulla punta + 4 per lato (forati, con il bordino), cinturino piatto sui
+//   rivetti, suola con la punta che sale e il battistrada, plantare coi nodini. Niente logo.
+//   {tipo:'crocs', colore, azioni:[{al, fai:'salta'|'gira'|'suola'|'acqua'}]}
+//   salta = saltello con schiacciamento; gira = un giro con rimbalzo; suola = si inclina e mostra la suola che non
+//   scivola, poi torna; acqua = gocce che escono dai buchi e cadono (per ~1.8 s). Sempre viva: respira piano.
+const liscio = (a, b, x) => { const t = cl((x - a) / (b - a)); return t * t * (3 - 2 * t); };
+const tabella = (tab, u) => { for (let i = 1; i < tab.length; i++) if (u <= tab[i][0]) { const [u0, v0] = tab[i - 1], [u1, v1] = tab[i]; return v0 + (v1 - v0) * (u - u0) / (u1 - u0); } return tab[tab.length - 1][1]; };
+function formaCrocs() {
+  const Z0 = -2.4, L = 5.0, N = 2.05;                                   // tallone a z=-2.4, punta a z=+2.6
+  const eH = (u) => (u < 0.16 ? Math.sqrt(Math.max(0, 1 - ((0.16 - u) / 0.16) ** 2)) : 1);   // tallone tondo
+  const eT = (u) => (u > 0.76 ? Math.sqrt(Math.max(0, 1 - ((u - 0.76) / 0.24) ** 2)) : 1);   // punta a bulbo
+  const W = (u) => 0.8 + 0.25 * liscio(0.15, 0.7, u);
+  const hw = (u) => W(u) * eH(u) * eT(u);                              // mezza larghezza della tomaia
+  const molla = (u) => 0.42 * liscio(0.62, 1.0, u) ** 1.6 + 0.07 * liscio(0.1, 0, u);   // punta (e tallone) che salgono
+  const spess = (u) => 0.42 - 0.1 * liscio(0.3, 0.9, u);
+  const ySu = (u) => molla(u) + spess(u);                              // piano della suola
+  const H = (u) => tabella([[0, 1.0], [0.3, 1.04], [0.55, 1.2], [0.8, 1.16], [1, 1.08]], u) * (0.55 + 0.45 * eH(u)) * (0.42 + 0.58 * eT(u));
+  const zOf = (u) => Z0 + L * u, uOf = (z) => (z - Z0) / L;
+  const P = (u, th, v) => { const c = Math.cos(th), s = Math.sin(th); return v.set(hw(u) * Math.sign(c) * Math.abs(c) ** (2 / N), ySu(u) - 0.04 + H(u) * Math.abs(s) ** (2 / N), zOf(u)); };
+  const quota = (x, z) => { const u = cl(uOf(z)), h = hw(u); return ySu(u) - 0.04 + H(u) * Math.max(0, 1 - (Math.abs(x) / Math.max(h, 1e-4)) ** N) ** (1 / N); };
+  const AP = { a: 0.7, zc: -0.9, b: 1.3 };                             // apertura per il piede (vista dall'alto)
+  return { Z0, L, N, eH, eT, W, hw, molla, spess, ySu, H, zOf, uOf, P, quota, AP };
+}
+function crocs(THREE, d) {
+  const g = new THREE.Group(), corpo = new THREE.Group(); g.add(corpo);
+  const F = formaCrocs(), col = d.colore || '#7cc242';
+  const gomma = new THREE.MeshStandardMaterial({ color: col, roughness: 0.5 });                         // Croslite: opaca, morbida
+  const dentro = new THREE.MeshStandardMaterial({ color: tono(col, -0.3), roughness: 0.85, side: THREE.BackSide });
+  const foro = new THREE.MeshStandardMaterial({ color: tono(col, -0.5), roughness: 0.9, side: THREE.DoubleSide });
+  const ombra = (m) => { m.castShadow = true; m.receiveShadow = true; return m; };
+
+  // tomaia: griglia (u lungo la scarpa, th attorno alla sezione), poi si tolgono apertura e buchi
+  const NU = 240, NT = 120, pos = [], v = new THREE.Vector3();
+  for (let i = 0; i <= NU; i++) for (let j = 0; j <= NT; j++) { F.P(i / NU, (j / NT) * PI, v); pos.push(v.x, v.y, v.z); }
+  const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  const id = (i, j) => i * (NT + 1) + j, tutti = [];
+  for (let i = 0; i < NU; i++) for (let j = 0; j < NT; j++) tutti.push([id(i, j), id(i + 1, j), id(i, j + 1)], [id(i + 1, j), id(i + 1, j + 1), id(i, j + 1)]);
+  geo.setIndex(tutti.flat()); geo.computeVertexNormals();
+  const nrm = geo.attributes.normal, vc = id(Math.round(NU * 0.8), NT / 2);
+  const giro = nrm.getY(vc) < 0;                                       // le normali devono guardare fuori
+  // buchi: 13 sopra (4-5-4, come il Classic) e 4 per lato; centro e normale sulla superficie
+  const buchi = [], ANG = (f, lato) => (lato < 0 ? PI - Math.acos(f ** (F.N / 2)) : Math.acos(f ** (F.N / 2)));
+  const metti = (z, th, r) => {
+    const u = F.uOf(z), c = F.P(u, th, new THREE.Vector3()), du = F.P(u + 0.002, th, new THREE.Vector3()).sub(c), dt = F.P(u, th + 0.004, new THREE.Vector3()).sub(c);
+    const n = new THREE.Vector3().crossVectors(dt, du).normalize(); if (n.dot(new THREE.Vector3(c.x, c.y - F.ySu(u) - 0.3, 0)) < 0) n.negate();
+    buchi.push({ c, n, r });
+  };
+  for (const [z, xs] of [[0.82, [-0.6, -0.2, 0.2, 0.6]], [1.28, [-0.76, -0.38, 0, 0.38, 0.76]], [1.74, [-0.58, -0.2, 0.2, 0.58]]])
+    for (const x of xs) { const u = F.uOf(z); metti(z, ANG(Math.abs(x) / F.hw(u), Math.sign(x) || 1), 0.1); }
+  for (const lato of [-1, 1]) for (const z of [0.5, 0.95, 1.4, 1.85]) { const th = Math.asin(0.62 ** (F.N / 2)); metti(z, lato > 0 ? th : PI - th, 0.085); }
+  const p = geo.attributes.position, ce = new THREE.Vector3(), { a, zc, b } = F.AP, resto = [];
+  for (const t of tutti) {
+    ce.set(0, 0, 0); for (const k of t) ce.x += p.getX(k) / 3, ce.y += p.getY(k) / 3, ce.z += p.getZ(k) / 3;
+    if ((ce.x / a) ** 2 + ((ce.z - zc) / b) ** 2 < 1 && ce.y > F.ySu(cl(F.uOf(ce.z))) + 0.15) continue;   // l'apertura
+    if (buchi.some((h) => h.c.distanceTo(ce) < h.r)) continue;                                           // i buchi
+    resto.push(giro ? [t[0], t[2], t[1]] : t);
+  }
+  if (giro) for (let k = 0; k < nrm.count; k++) nrm.setXYZ(k, -nrm.getX(k), -nrm.getY(k), -nrm.getZ(k));
+  geo.setIndex(resto.flat());
+  corpo.add(ombra(new THREE.Mesh(geo, gomma)), new THREE.Mesh(geo, dentro));
+
+  const suY = new THREE.Vector3(0, 1, 0), suZ = new THREE.Vector3(0, 0, 1);
+  const tubo = new THREE.CylinderGeometry(1, 0.9, 1, 20, 1, true), anello = new THREE.TorusGeometry(1, 0.13, 8, 28);
+  for (const h of buchi) {                                             // parete del foro + bordino arrotondato
+    const w = new THREE.Mesh(tubo, foro); w.scale.set(h.r, 0.2, h.r); w.quaternion.setFromUnitVectors(suY, h.n); w.position.copy(h.c).addScaledVector(h.n, -0.08); corpo.add(w);
+    const r = ombra(new THREE.Mesh(anello, gomma)); r.scale.setScalar(h.r + 0.01); r.scale.z = 0.6 * (h.r + 0.01); r.quaternion.setFromUnitVectors(suZ, h.n); r.position.copy(h.c); corpo.add(r);
+  }
+  // bordo arrotolato attorno all'apertura
+  const bordo = [];
+  for (let k = 0; k < 160; k++) { const f = (k / 160) * 2 * PI, x = a * Math.cos(f), z = zc + b * Math.sin(f); bordo.push(new THREE.Vector3(x, F.quota(x, z) - 0.01, z)); }
+  corpo.add(ombra(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(bordo, true), 200, 0.075, 12, true), gomma)));
+
+  // suola: sagoma un filo più larga della tomaia, estrusa e piegata con la punta che sale
+  const Zs = F.Z0 - 0.07, Ls = F.L + 0.14, uS = (z) => cl((z - Zs) / Ls);
+  const hwS = (u) => (F.W(u) + 0.07) * Math.max(0.12, F.eH(u)) * Math.max(0.12, F.eT(u));
+  const sag = new THREE.Shape(), M = 90;
+  for (let k = 0; k <= M; k++) { const u = k / M; sag[k ? 'lineTo' : 'moveTo'](hwS(u), -(Zs + Ls * u)); }
+  for (let k = M; k >= 0; k--) { const u = k / M; sag.lineTo(-hwS(u), -(Zs + Ls * u)); }
+  const sg = new THREE.ExtrudeGeometry(sag, { depth: 1, bevelEnabled: true, bevelThickness: 0.08, bevelSize: 0.06, bevelSegments: 4, curveSegments: 4 });
+  sg.rotateX(-PI / 2);
+  const sp = sg.attributes.position;
+  for (let k = 0; k < sp.count; k++) { const u = uS(sp.getZ(k)), yN = (sp.getY(k) + 0.08) / 1.16; sp.setY(k, F.molla(cl(u)) + yN * (F.spess(cl(u)) + 0.02)); }
+  sg.computeVertexNormals();
+  corpo.add(ombra(new THREE.Mesh(sg, new THREE.MeshStandardMaterial({ color: tono(col, -0.06), roughness: 0.72 }))));
+  // battistrada: tasselli sfalsati sotto la suola
+  const tass = [];
+  for (let z = Zs + 0.22; z < Zs + Ls - 0.18; z += 0.2) { const u = uS(z), r = Math.round((z - Zs) / 0.2) % 2 ? 0.1 : 0;
+    for (let x = -1.2 + r; x <= 1.2; x += 0.2) if (Math.abs(x) < hwS(u) - 0.16) tass.push([x, F.molla(u) - 0.02, z]); }
+  const tg = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.07, 0.08, 0.06, 10), new THREE.MeshStandardMaterial({ color: tono(col, -0.18), roughness: 0.9 }), tass.length);
+  const mm = new THREE.Matrix4(); tass.forEach(([x, y, z], k) => tg.setMatrixAt(k, mm.makeTranslation(x, y, z))); corpo.add(tg);
+  // plantare coi nodini massaggianti (si vede dall'apertura)
+  const pl = new THREE.Shape();
+  for (let k = 0; k <= M; k++) { const u = k / M; pl[k ? 'lineTo' : 'moveTo'](F.hw(u) * 0.9, -F.zOf(u)); }
+  for (let k = M; k >= 0; k--) { const u = k / M; pl.lineTo(-F.hw(u) * 0.9, -F.zOf(u)); }
+  const pg = new THREE.ShapeGeometry(pl, 4); pg.rotateX(-PI / 2);
+  const pp = pg.attributes.position; for (let k = 0; k < pp.count; k++) pp.setY(k, F.ySu(cl(F.uOf(pp.getZ(k)))) + 0.025);
+  pg.computeVertexNormals();
+  const planta = new THREE.Mesh(pg, new THREE.MeshStandardMaterial({ color: tono(col, -0.14), roughness: 0.8 })); planta.receiveShadow = true; corpo.add(planta);
+  const nod = [];
+  for (let z = -1.9; z < 0.5; z += 0.17) for (let x = -0.6; x <= 0.6; x += 0.17) { const xx = x + ((Math.round(z / 0.17) % 2) ? 0.085 : 0);
+    if ((xx / (a - 0.08)) ** 2 + ((z - zc) / (b - 0.08)) ** 2 < 1 && Math.abs(xx) < F.hw(F.uOf(z)) * 0.8) nod.push([xx, F.ySu(F.uOf(z)) + 0.03, z]); }
+  const ng = new THREE.InstancedMesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshStandardMaterial({ color: tono(col, -0.1), roughness: 0.7 }), nod.length);
+  nod.forEach(([x, y, z], k) => ng.setMatrixAt(k, mm.compose(new THREE.Vector3(x, y, z), new THREE.Quaternion(), new THREE.Vector3(1, 0.6, 1)))); corpo.add(ng);
+
+  // cinturino: fascia piatta che gira dietro il tallone, sui due rivetti (perno = asse dei rivetti)
+  const zr = -0.55, yr = F.ySu(F.uOf(zr)) + 0.45, perno = new THREE.Group(); perno.position.set(0, yr, zr); corpo.add(perno);
+  const via = [];
+  for (let k = 0; k <= 40; k++) { const be = (k / 40) * PI, c = Math.cos(be), s = Math.sin(be);
+    via.push(new THREE.Vector3(1.0 * Math.sign(c) * Math.abs(c) ** 0.8, -0.28 * s, -1.98 * s ** 0.8)); }
+  const fascia = new THREE.Shape(); { const w = 0.036, h = 0.17, r = 0.03;
+    fascia.moveTo(-w, -h + r); fascia.lineTo(-w, h - r); fascia.quadraticCurveTo(-w, h, -w + r, h); fascia.lineTo(w - r, h); fascia.quadraticCurveTo(w, h, w, h - r);
+    fascia.lineTo(w, -h + r); fascia.quadraticCurveTo(w, -h, w - r, -h); fascia.lineTo(-w + r, -h); fascia.quadraticCurveTo(-w, -h, -w, -h + r); }
+  perno.add(ombra(new THREE.Mesh(new THREE.ExtrudeGeometry(fascia, { steps: 80, extrudePath: new THREE.CatmullRomCurve3(via), bevelEnabled: false }), gomma)));
+  const riv = new THREE.MeshStandardMaterial({ color: tono(col, 0.08), roughness: 0.45 });
+  for (const s of [-1, 1]) {
+    const r = new THREE.Group(); r.position.set(s * 1.05, yr, zr); r.rotation.z = -s * PI / 2; corpo.add(r);
+    r.add(ombra(new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.22, 0.07, 32), riv)));
+    const an = ombra(new THREE.Mesh(new THREE.TorusGeometry(0.15, 0.025, 8, 32), riv)); an.rotation.x = PI / 2; an.position.y = 0.04; r.add(an);
+    const bo = new THREE.Mesh(new THREE.SphereGeometry(0.1, 20, 12), riv); bo.scale.y = 0.35; bo.position.y = 0.04; r.add(bo);
+  }
+
+  // l'acqua che esce dai buchi
+  const gm = plastica(THREE, '#7fd0ff', { transparent: true, opacity: 0.85, roughness: 0.1 }), gocce = [], rr = rnd(11);
+  for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.09 + rr() * 0.06, 10, 8), gm); m.scale.y = 1.4; g.add(m); gocce.push({ m, b: buchi[i % buchi.length].c, f: rr() * 0.9, v: [(rr() - 0.5) * 1.6, 0.5 + rr() * 1.2, (rr() - 0.5) * 1.2] }); }
+  const pozza = new THREE.Mesh(new THREE.CircleGeometry(1, 28), plastica(THREE, '#7fd0ff', { transparent: true, opacity: 0.55, roughness: 0.05 }));
+  pozza.rotation.x = -PI / 2; pozza.position.y = 0.03; pozza.scale.setScalar(0.001); g.add(pozza);
+  return {
+    gruppo: g, punto: new THREE.Vector3(0, 1.2, 0.3),
+    aggiorna(lt, t) {
+      const [x, y, z] = d.dove || [0, 0, 0]; g.position.set(x, y, z); g.rotation.y = d.ry ?? 0; g.scale.setScalar(d.scala || 1);
+      let dy = 0, sy = 1 + 0.015 * sin(t * 2.4), ry = 0.06 * sin(t * 0.9), rx = 0, acq = -1;
+      for (const a of d.azioni || []) {
+        const k = lt - tempo(a); if (k < 0) continue;
+        if (a.fai === 'salta' && k < 0.75) {
+          if (k < 0.1) sy *= 1 - 1.2 * k;                                        // anticipazione: si schiaccia
+          else if (k < 0.6) { const v = (k - 0.1) / 0.5; dy = 2.2 * sin(v * PI); sy *= 1 + 0.08 * sin(v * PI); }
+          else sy *= 1 - 0.12 * sin(((k - 0.6) / 0.15) * PI);                    // atterraggio
+        }
+        if (a.fai === 'gira') ry += 2 * PI * easeBack(Math.min(1, k / 0.6));
+        if (a.fai === 'suola') { const e = k < 1.3 ? easeOut(Math.min(1, k / 0.35)) : 1 - easeInOut(Math.min(1, (k - 1.3) / 0.35)); rx = -1.25 * e; dy += 1.4 * e; }
+        if (a.fai === 'acqua') acq = k;
+      }
+      corpo.position.y = dy; corpo.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy)); corpo.rotation.set(rx, ry, 0);
+      perno.rotation.x = -0.25 * sin(Math.min(1, Math.max(0, dy / 2.2)) * PI) + 0.05 * sin(t * 2);   // il cinturino arriva in ritardo
+      gocce.forEach(({ m, b, f, v }) => {
+        const k = acq - f, ciclo = acq >= 0 && acq < 1.9 ? k % 0.9 : -1;
+        m.visible = ciclo > 0 && k > 0; if (!m.visible) return;
+        const p = b.clone(); corpo.localToWorld(p); g.worldToLocal(p);
+        m.position.set(p.x + v[0] * ciclo, p.y + v[1] * ciclo - 6 * ciclo * ciclo, p.z + v[2] * ciclo);
+        if (m.position.y < 0.05) m.visible = false;
+      });
+      pozza.scale.setScalar(acq > 0 ? 0.001 + 2.4 * easeOut(Math.min(1, acq / 1.4)) : 0.001); pozza.scale.y = pozza.scale.x * 0.8;
+    },
+  };
+}
+
+// --- la rivista con la classifica delle peggiori invenzioni: copertina con lo zoccolo e il timbro rosso ---
+//   {tipo:'rivista', titolo, timbro, foto:'crocs'|false, azioni:[{al, fai:'timbro'|'trema'}]}   (nessun logo vero: copertina inventata)
+function rivista(THREE, d) {
+  const g = new THREE.Group(), lib = new THREE.Group(); g.add(lib);
+  const cop = tela(THREE, 512, 680, (c, w, h) => {
+    c.fillStyle = '#fbf7ee'; c.fillRect(0, 0, w, h);
+    c.fillStyle = '#e0332b'; c.fillRect(0, 0, w, 20); c.fillRect(0, h - 20, w, 20); c.fillRect(0, 0, 20, h); c.fillRect(w - 20, 0, 20, h);
+    c.fillStyle = '#1d1420'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = '900 64px system-ui, "DejaVu Sans", sans-serif'; c.fillText(d.testata || 'TOP 50', w / 2, 86);
+    c.font = '900 44px system-ui, "DejaVu Sans", sans-serif';
+    String(d.titolo || 'PEGGIORI INVENZIONI').toUpperCase().split(' ').forEach((p, i) => c.fillText(p, w / 2, 160 + i * 50));
+  });
+  const bianco = plastica(THREE, '#f4f1ea'), fr = new THREE.MeshStandardMaterial({ map: cop, roughness: 0.4 });
+  const tav = new THREE.Mesh(boxTondo(THREE, 3.0, 4.0, 0.22, 0.04, 2), [bianco, bianco, bianco, bianco, fr, bianco]); tav.castShadow = true; tav.position.y = 2.0; lib.add(tav);
+  const tim = tela(THREE, 512, 220, (c, w, h) => {
+    c.strokeStyle = '#e0332b'; c.lineWidth = 18; c.strokeRect(14, 14, w - 28, h - 28);
+    c.fillStyle = '#e0332b'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 96px system-ui, "DejaVu Sans", sans-serif'; c.fillText(d.timbro || 'BOCCIATE', w / 2, h / 2 + 4);
+  });
+  const stampo = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.12), new THREE.MeshBasicMaterial({ map: tim, transparent: true, depthWrite: false }));
+  // in copertina c'è la Crocs vera (lo stesso modello 3D, di lato e schiacciato come una foto: niente disegno a parte)
+  const foto = (d.foto ?? 'crocs') === 'crocs' ? crocs(THREE, { dove: [0.05, 0.75, 0.34], ry: PI / 2, scala: 0.46 }) : null;
+  if (foto) lib.add(foto.gruppo);
+  stampo.position.set(0, 1.55, 0.62); stampo.rotation.z = 0.22; stampo.visible = false; lib.add(stampo);
+  return {
+    gruppo: g, punto: new THREE.Vector3(0, 2.0, 0),
+    aggiorna(lt, t) {
+      const [x, y, z] = d.dove || [0, 0, 0]; g.position.set(x, y, z); g.rotation.y = d.ry ?? 0; g.scale.setScalar(d.scala || 1);
+      let rz = 0.03 * sin(t * 1.3), sc = 1, ts = -1;
+      for (const a of d.azioni || []) {
+        const k = lt - tempo(a); if (k < 0) continue;
+        if (a.fai === 'timbro') ts = k;
+        if (a.fai === 'trema') rz += 0.12 * Math.exp(-k * 5) * sin(k * 38);
+      }
+      stampo.visible = ts >= 0;
+      if (ts >= 0) { const s = ts < 0.14 ? 2.2 - 1.2 * (ts / 0.14) : 1 + 0.05 * Math.exp(-(ts - 0.14) * 8) * sin((ts - 0.14) * 40); stampo.scale.setScalar(s); sc = ts < 0.3 ? 1 - 0.05 * sin((ts / 0.3) * PI) : 1; }
+      if (foto) { foto.aggiorna(0, t); foto.gruppo.scale.x *= 0.3; }
+      lib.rotation.set(-0.08, 0.05 * sin(t * 0.7), rz); lib.scale.setScalar(sc); lib.position.y = 0.08 * sin(t * 1.8);
+    },
+  };
+}
+
 function tavolo(THREE, d) {
   const g = new THREE.Group(), c = d.colore || '#a8693f';
   blocco(THREE, g, d.largo || 8, 0.4, d.fondo || 4.2, c, 0, 3.4, 0, { r: 0.1 });
@@ -294,7 +495,193 @@ function pallina(THREE, d) {
   return { gruppo: g, punto: new THREE.Vector3(), aggiorna(lt, t) { const [x, y, z] = d.dove || [0, 1, 0]; g.position.set(x, y + 0.08 * sin(t * 2.2), z); m.rotation.set(t * 0.4, t * 0.6, 0); } };
 }
 
-const COSTRUISCI = { cane, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada, pallina };
+// --- la maglietta bianca (t-shirt) appesa alla gruccia di Cintre (legno + gancio dorato) ---
+//   {tipo:'maglietta', gruccia:true, colore, azioni:[{al, fai:'gira'|'sventola'|'sotto', verso:'marinaio'}]}
+//   gira = un giro su sé stessa con rimbalzo; sventola = ondeggia come al vento; sotto = vola sul petto di `verso`
+//   e ci sparisce dentro (la maglietta che si mette SOTTO la divisa). Sempre viva: galleggia e dondola piano.
+export function sagomaMaglietta(THREE) {
+  const s = new THREE.Shape();
+  s.moveTo(-0.42, 1.24);
+  s.bezierCurveTo(-0.3, 1.02, 0.3, 1.02, 0.42, 1.24);              // scollo tondo
+  s.bezierCurveTo(0.62, 1.22, 0.86, 1.18, 1.02, 1.1);              // spalla che scende
+  s.bezierCurveTo(1.28, 0.98, 1.52, 0.8, 1.7, 0.56);               // manica che si apre
+  s.bezierCurveTo(1.6, 0.42, 1.46, 0.32, 1.32, 0.26);              // orlo della manica
+  s.bezierCurveTo(1.18, 0.36, 1.04, 0.46, 0.93, 0.5);              // sotto il braccio
+  s.bezierCurveTo(0.9, 0.0, 0.9, -0.7, 0.97, -1.22);               // fianco che stringe appena
+  s.bezierCurveTo(0.4, -1.3, -0.4, -1.3, -0.97, -1.22);            // orlo morbido
+  s.bezierCurveTo(-0.9, -0.7, -0.9, 0.0, -0.93, 0.5);
+  s.bezierCurveTo(-1.04, 0.46, -1.18, 0.36, -1.32, 0.26);
+  s.bezierCurveTo(-1.46, 0.32, -1.6, 0.42, -1.7, 0.56);
+  s.bezierCurveTo(-1.52, 0.8, -1.28, 0.98, -1.02, 1.1);
+  s.bezierCurveTo(-0.86, 1.18, -0.62, 1.22, -0.42, 1.24);
+  return s;
+}
+function maglietta(THREE, d, mondo) {
+  const g = new THREE.Group(), perno = new THREE.Group(); g.add(perno);
+  const col = d.colore || '#f7f5ef', spess = 0.26;
+  const geo = new THREE.ExtrudeGeometry(sagomaMaglietta(THREE), { depth: spess, bevelEnabled: true, bevelThickness: 0.1, bevelSize: 0.08, bevelSegments: 4, curveSegments: 28 });
+  geo.translate(0, 0, -spess / 2);
+  const corpo = new THREE.Mesh(geo, plastica(THREE, col, { roughness: 0.93 })); corpo.castShadow = true; corpo.receiveShadow = true; perno.add(corpo);
+  const fronte = spess / 2 + 0.1, cuc = plastica(THREE, tono(col, -0.1), { roughness: 0.95 });
+  const linea = (pts, r = 0.035) => {                               // costina e cuciture: tubicini appena più scuri
+    const m = new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts.map(([x, y]) => new THREE.Vector3(x, y, fronte))), 32, r, 8, false), cuc);
+    perno.add(m); return m;
+  };
+  linea([[-0.42, 1.2], [-0.2, 1.07], [0, 1.04], [0.2, 1.07], [0.42, 1.2]], 0.06);           // costina del collo
+  linea([[-0.34, 1.12], [-0.16, 1.0], [0, 0.97], [0.16, 1.0], [0.34, 1.12]], 0.022);
+  for (const s of [-1, 1]) linea([[s * 1.6, 0.47], [s * 1.45, 0.38], [s * 1.3, 0.33]], 0.025); // orlo delle maniche
+  linea([[-0.92, -1.1], [-0.4, -1.17], [0.4, -1.17], [0.92, -1.1]], 0.022);                  // cucitura dell'orlo
+  for (const s of [-1, 1]) linea([[s * 0.98, 1.08], [s * 0.94, 0.8], [s * 0.93, 0.52]], 0.018); // giro manica
+  if (d.gruccia !== false) {                                         // la gruccia di Cintre: legno e gancio d'oro
+    const legno = plastica(THREE, '#b9824a', { roughness: 0.45 }), oro = plastica(THREE, '#e0b64a', { metalness: 0.7, roughness: 0.25 });
+    const arco = new THREE.CatmullRomCurve3([[-1.28, 0.98, 0], [-0.7, 1.24, 0], [0, 1.36, 0], [0.7, 1.24, 0], [1.28, 0.98, 0]].map((p) => new THREE.Vector3(...p)));
+    const a = new THREE.Mesh(new THREE.TubeGeometry(arco, 40, 0.1, 12, false), legno); a.castShadow = true; perno.add(a);
+    for (const s of [-1, 1]) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), legno); c.position.set(s * 1.28, 0.98, 0); perno.add(c); }
+    const gancio = new THREE.CatmullRomCurve3([[0, 1.36, 0], [0, 1.72, 0], [0.05, 1.98, 0], [0.24, 2.1, 0], [0.4, 2.0, 0], [0.4, 1.84, 0]].map((p) => new THREE.Vector3(...p)));
+    const h = new THREE.Mesh(new THREE.TubeGeometry(gancio, 32, 0.045, 8, false), oro); h.castShadow = true; perno.add(h);
+    perno.position.y = -0.5;                                         // il perno è sul gancio: dondola da lì
+  }
+  const tmp = new THREE.Vector3(), da = new THREE.Vector3();
+  return {
+    gruppo: g, punto: new THREE.Vector3(0, 0.2, 0),
+    aggiorna(lt, t) {
+      const [x, y, z] = d.dove || [0, 3, 0]; g.position.set(x, y, z); g.scale.setScalar(d.scala || 1);
+      let ry = (d.ry ?? 0) + 0.22 * sin(t * 0.8), rz = 0.06 * sin(t * 1.3), dy = 0.12 * sin(t * 1.7), sc = 1;
+      for (const a of d.azioni || []) {
+        const k = lt - tempo(a); if (k < 0) continue;
+        if (a.fai === 'gira') ry += 2 * PI * easeBack(k / 0.75);
+        if (a.fai === 'sventola' && k < 1.6) rz += 0.3 * Math.exp(-k * 2) * sin(k * 14);
+        if (a.fai === 'sotto' && a.verso) {
+          const av = mondo.avatar(a.verso), e = easeInOut(k / 0.55);
+          av.root.updateMatrixWorld(true); av.testaMondo(tmp); tmp.y -= 1.5; tmp.z += 0.4;
+          da.set(x, y, z); g.position.lerpVectors(da, tmp, e); g.position.y += 1.5 * sin(e * PI);
+          sc = 1 - e; ry += 3 * e;
+        }
+      }
+      perno.rotation.set(0, 0, rz); g.rotation.y = ry; g.position.y += dy * sc;
+      g.scale.multiplyScalar(Math.max(0.001, sc));
+    },
+  };
+}
+
+// --- i cartelli del quiz: tre podi A / B / C con il cartello che si gira e mostra la risposta ---
+//   {tipo:'cartelli', opzioni:['Divisa da marinaio', ...], aperti:false, passo, pedana (altezza del gradino),
+//    azioni:[{al, fai:'mostra'|'trema'|'giusta', indice}]}
+//   mostra = il cartello fa una capriola e da "?" diventa la risposta; giusta = quello giusto sale e si accende di
+//   verde, gli altri si spengono e si piegano; trema = scossa (sul conto alla rovescia).
+const COL_QUIZ = ['#e9463c', '#2f6fd1', '#f2b632'];
+function texCartello(THREE, lettera, testo, col, { giusta = false } = {}) {
+  return tela(THREE, 512, 388, (c, w, h) => {
+    c.fillStyle = giusta ? '#e9fbe9' : '#fffaf2'; c.fillRect(0, 0, w, h);
+    c.strokeStyle = giusta ? '#2fb45a' : col; c.lineWidth = 22; c.strokeRect(11, 11, w - 22, h - 22);
+    const r = testo ? 62 : 120, cx = testo ? 96 : w / 2, cy = testo ? 92 : h / 2 - 6;
+    c.fillStyle = giusta ? '#2fb45a' : col; c.beginPath(); c.arc(cx, cy, r, 0, 2 * PI); c.fill();
+    c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `900 ${r * 1.25}px system-ui, "DejaVu Sans", sans-serif`; c.fillText(giusta ? '✓' : lettera, cx, cy + r * 0.06);
+    if (!testo) { c.fillStyle = col; c.font = '900 120px system-ui, "DejaVu Sans", sans-serif'; c.fillText('?', w - 92, h - 84); return; }
+    c.fillStyle = '#1d1420'; let fs = 72; const parole = String(testo).toUpperCase().split(' ');
+    const righe = () => { const out = []; let cur = ''; for (const p of parole) { const prova = cur ? cur + ' ' + p : p; c.font = `900 ${fs}px system-ui, "DejaVu Sans", sans-serif`; if (c.measureText(prova).width > w - 70 && cur) { out.push(cur); cur = p; } else cur = prova; } out.push(cur); return out; };
+    let rr = righe(); while ((rr.length > 2 || rr.some((x) => c.measureText(x).width > w - 70)) && fs > 30) { fs -= 4; rr = righe(); }
+    rr.forEach((x, i) => c.fillText(x, w / 2, h * 0.64 + (i - (rr.length - 1) / 2) * fs * 1.08));
+  });
+}
+function cartelli(THREE, d) {
+  const g = new THREE.Group(), sp = d.passo || 4.2, op = d.opzioni || ['', '', ''];
+  if (d.pedana) blocco(THREE, g, (op.length - 1) * sp + 4.4, d.pedana, 3.0, '#24103a', 0, -d.pedana / 2, 0, { r: 0.12 });   // gradino sotto i podi
+  const podi = op.map((testo, i) => {
+    const p = new THREE.Group(); p.position.x = (i - (op.length - 1) / 2) * sp; g.add(p);
+    const col = COL_QUIZ[i % 3], lett = 'ABC'[i];
+    blocco(THREE, p, 3.0, 2.4, 2.0, '#2b2236', 0, 1.2, 0, { r: 0.18 });
+    blocco(THREE, p, 2.6, 1.7, 0.1, col, 0, 1.25, 1.02, { r: 0.04, ex: { emissive: col, emissiveIntensity: 0.25 } });
+    const lampadine = [];
+    for (let j = 0; j < 7; j++) {
+      const m = new THREE.Mesh(new THREE.SphereGeometry(0.1, 10, 8), new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffd36a', emissiveIntensity: 1 }));
+      m.position.set(-1.2 + j * 0.4, 2.5, 1.0); p.add(m); lampadine.push(m);
+    }
+    const asta = blocco(THREE, p, 0.22, 1.6, 0.22, '#c9c3cf', 0, 3.1, 0, { r: 0.06, ex: { metalness: 0.5, roughness: 0.3 } });
+    const cart = new THREE.Group(); cart.position.y = 4.9; p.add(cart);
+    const fronte = new THREE.MeshStandardMaterial({ map: texCartello(THREE, lett, '', col), roughness: 0.5 });
+    const lato = plastica(THREE, tono(col, -0.15));
+    const tav = new THREE.Mesh(boxTondo(THREE, 3.4, 2.6, 0.26, 0.08, 2), [lato, lato, lato, lato, fronte, lato]); tav.castShadow = true; cart.add(tav);
+    const tex = { domanda: fronte.map, risposta: texCartello(THREE, lett, testo, col), giusta: texCartello(THREE, lett, testo, col, { giusta: true }) };
+    return { p, cart, fronte, lato, lampadine, tex, col, asta };
+  });
+  const grigio = new THREE.Color('#77707e');
+  return {
+    gruppo: g, punto: new THREE.Vector3(0, 4.9, 0),
+    aggiorna(lt, t) {
+      const [x, y, z] = d.dove || [0, 0, 0]; g.position.set(x, y, z); g.rotation.y = d.ry ?? 0; g.scale.setScalar(d.scala || 1);
+      const az = (d.azioni || []).filter((a) => lt >= tempo(a));
+      const giusta = az.find((a) => a.fai === 'giusta');
+      podi.forEach((P, i) => {
+        const mia = (f) => az.filter((a) => a.fai === f && (a.indice ?? 0) === i);
+        const m = mia('mostra').pop();
+        let rx = 0, stato = d.aperti ? 'risposta' : 'domanda', sc = 1;
+        if (m) {
+          const k = (lt - tempo(m)) / 0.5, e = easeOut(k);
+          rx = -2 * PI * e; sc = 1 + 0.18 * sin(cl(k) * PI);
+          stato = e > 0.25 ? 'risposta' : 'domanda';
+        }
+        let rz = 0.03 * sin(t * 1.6 + i * 2), dy = 0.08 * sin(t * 2 + i), luce = 0;
+        for (const tr of mia('trema')) { const k = lt - tempo(tr); rz += 0.14 * Math.exp(-k * 6) * sin(k * 40); sc *= 1 + 0.12 * Math.exp(-k * 8); }
+        P.fronte.color.set('#ffffff'); P.lato.color.set(tono(P.col, -0.15));
+        let ry = 0, dyp = 0;
+        if (giusta) {
+          const k = lt - tempo(giusta);
+          if ((giusta.indice ?? 0) === i) {
+            stato = 'giusta'; dy += 0.9 * easeBack(k / 0.45); sc *= 1 + 0.18 * easeBack(k / 0.45); ry = 0.12 * sin(t * 3);
+            luce = 0.6 + 0.4 * sin(t * 9);
+          } else {
+            const e = easeOut(k / 0.5); rz += (i < giusta.indice ? 0.32 : -0.32) * e; dyp = -0.9 * e;
+            P.fronte.color.lerp(grigio, 0.65 * e); P.lato.color.lerp(grigio, 0.6 * e);
+          }
+        }
+        if (P.fronte.map !== P.tex[stato]) { P.fronte.map = P.tex[stato]; P.fronte.needsUpdate = true; }
+        P.cart.rotation.set(rx, ry, rz); P.cart.position.y = 4.9 + dy; P.cart.scale.setScalar(sc);
+        P.p.position.y = dyp;
+        P.lampadine.forEach((b, j) => {
+          const on = giusta ? ((giusta.indice ?? 0) === i ? 1 : 0.05) : (sin(t * 7 - j * 0.9 - i * 1.3) > 0 ? 1 : 0.25);
+          b.material.emissiveIntensity = 1.6 * on; b.material.emissive.set(giusta && (giusta.indice ?? 0) === i ? '#4dff7c' : '#ffd36a');
+        });
+        P.fronte.emissive = P.fronte.emissive || new THREE.Color(); P.fronte.emissive.set('#3dff6e'); P.fronte.emissiveIntensity = 0.35 * luce;
+      });
+    },
+  };
+}
+
+// --- il ciak del film: lavagnetta nera con l'asta a strisce che si chiude (batti) ---
+//   {tipo:'ciak', azioni:[{al, fai:'batti'}], testo:'SCENA 1'}
+function ciak(THREE, d) {
+  const g = new THREE.Group();
+  const strisce = tela(THREE, 512, 96, (c, w, h) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, w, h); c.fillStyle = '#16141a'; for (let x = -h; x < w + h; x += 128) { c.beginPath(); c.moveTo(x, h); c.lineTo(x + h, 0); c.lineTo(x + h + 64, 0); c.lineTo(x + 64, h); c.fill(); } });
+  const lav = tela(THREE, 512, 360, (c, w, h) => {
+    c.fillStyle = '#1d1b22'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f1ea'; c.lineWidth = 6;
+    c.beginPath(); c.moveTo(20, h * 0.42); c.lineTo(w - 20, h * 0.42); c.moveTo(20, h * 0.72); c.lineTo(w - 20, h * 0.72); c.moveTo(w / 2, h * 0.42); c.lineTo(w / 2, h * 0.72); c.stroke();
+    c.fillStyle = '#f4f1ea'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 92px system-ui, "DejaVu Sans", sans-serif';
+    c.fillText(d.testo || 'CNTR', w / 2, h * 0.22); c.font = '800 54px system-ui, "DejaVu Sans", sans-serif';
+    c.fillText('SCENA', w * 0.25, h * 0.57); c.fillText('CIAK', w * 0.75, h * 0.57); c.fillText('1', w * 0.25, h * 0.86); c.fillText('1', w * 0.75, h * 0.86);
+  });
+  const nero = plastica(THREE, '#1d1b22'), fr = new THREE.MeshStandardMaterial({ map: lav, roughness: 0.55 });
+  const tav = new THREE.Mesh(boxTondo(THREE, 2.6, 1.85, 0.16, 0.05, 2), [nero, nero, nero, nero, fr, nero]); tav.castShadow = true; tav.position.y = 0.92; g.add(tav);
+  const sm = new THREE.MeshStandardMaterial({ map: strisce, roughness: 0.5 });
+  const base = new THREE.Mesh(boxTondo(THREE, 2.6, 0.38, 0.18, 0.04, 2), [nero, nero, nero, nero, sm, nero]); base.position.y = 2.04; g.add(base);
+  const cerniera = new THREE.Group(); cerniera.position.set(-1.3, 2.25, 0); g.add(cerniera);
+  const asta = new THREE.Mesh(boxTondo(THREE, 2.6, 0.38, 0.18, 0.04, 2), [nero, nero, nero, nero, sm, nero]); asta.position.set(1.3, 0.2, 0); asta.castShadow = true; cerniera.add(asta);
+  return {
+    gruppo: g, punto: new THREE.Vector3(0, 1.3, 0),
+    aggiorna(lt, t) {
+      const [x, y, z] = d.dove || [0, 0, 0]; g.position.set(x, y, z); g.rotation.y = d.ry ?? 0; g.scale.setScalar(d.scala || 1);
+      let ang = 0.55 + 0.04 * sin(t * 2.2);
+      for (const a of d.azioni || []) {
+        const k = lt - tempo(a); if (k < 0 || a.fai !== 'batti') continue;
+        ang = k < 0.12 ? 0.55 * (1 - (k / 0.12) ** 2) : 0.12 * Math.exp(-(k - 0.12) * 9) * Math.abs(sin((k - 0.12) * 30));
+      }
+      cerniera.rotation.z = ang; g.rotation.z = 0.05 * sin(t * 1.1);
+    },
+  };
+}
+
+const COSTRUISCI = { cane, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada, pallina, maglietta, cartelli, ciak, crocs, rivista };
 
 // def.dove a 2 numeri = [x, z] a terra; a 3 = [x, y, z]
 export function creaOggetto(THREE, def, mondo) {

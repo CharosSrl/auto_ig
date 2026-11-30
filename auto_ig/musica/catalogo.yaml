@@ -5,21 +5,26 @@
 # REGOLA LICENZE: nel video si mette SOLO un file nostro e libero (pubblico dominio / CC0), in questa cartella.
 # Le canzoni protette (`licenza: protetta`) NON si scaricano e NON si mettono nel file: Instagram silenzia o blocca
 # il reel. Si possono usare solo aggiungendole dall'app di Instagram al momento della pubblicazione (le fa Antonio):
-# il build le stampa come suggerimento. Se un tipo non ha un file libero, resta la base generata a codice.
+# il build le stampa come suggerimento. Se un tipo non ha un file libero, si usa la SINTESI (auto_ig/musica/sintesi.py,
+# 2026-11-30: costruita sullo studio delle musichine virali, studio.md): `sintesi:` dice lo stile per quel tipo.
+# Antonio, 2026-11-30: "metti Curioso per tutto, rimuovi il resto": ogni tipo usa la sintesi `curioso`, anche il
+# quiz (Vivaldi resta nella cartella e si può ancora forzare con `audio: {musica: vivaldi_estate_presto.ogg}`).
 formati:            # formato del reel → tipo di video
   quiz: sfida
   curiosita: informativo
   storia: profondo
 
 tipi:
-  informativo:      # spiegare un fatto
+  informativo:      # spiegare un fatto (le curiosità)
+    sintesi: curioso   # Antonio, 2026-11-30: "Curioso è bellissimo per le curiosità"
     file: null       # nessuna versione libera trovata (da cercare: synthwave CC0)
     tendenza:
       - {titolo: "New Computers", autore: "Girlfriends", licenza: protetta}
       - {titolo: "Not Like Us", autore: "Kendrick Lamar", licenza: protetta}
       - {titolo: "Blade Runner 2049 (synthwave)", autore: "Synthwave Goose", licenza: protetta}
   sfida:            # quiz, "indovina", conto alla rovescia
-    file: vivaldi_estate_presto.ogg
+    sintesi: curioso
+    file: null       # era Vivaldi: dal 2026-11-30 curioso per tutto
     tendenza:
       - {titolo: "Summer (L'estate, III. Presto)", autore: "Antonio Vivaldi", licenza: libera,
          file: vivaldi_estate_presto.ogg,
@@ -28,12 +33,14 @@ tipi:
       - {titolo: "As Time Flies", autore: "Ty's Music", licenza: protetta}
       - {titolo: "Feeling Blue", autore: "Caleb A.", licenza: protetta}
   motivazione:
+    sintesi: curioso
     file: null
     tendenza:
       - {titolo: "Flashing Lights", autore: "Kanye West", licenza: protetta}
       - {titolo: "I Wanna Be Yours", autore: "Arctic Monkeys", licenza: protetta}
       - {titolo: "Experience", autore: "Ludovico Einaudi", licenza: protetta}
   profondo:         # storie, riflessioni
+    sintesi: curioso
     file: null
     tendenza:
       - {titolo: "comet", autore: "Frank Saint", licenza: protetta}

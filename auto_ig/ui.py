@@ -16,7 +16,7 @@ from pathlib import Path
 import requests
 from flask import Flask, abort, flash, redirect, render_template, request, send_from_directory, url_for
 
-from . import images, planner, queue, richieste, sync, video as vid
+from . import images, planner, queue, richieste, sync, telegram, video as vid
 from .video.__main__ import add_reel_to_queue
 from .config import MEDIA_DIR, QUEUE_FILE, Config
 from .publish_due import SAFE_DAILY_LIMIT, make_client, publish_one
@@ -80,10 +80,11 @@ def media_base_ok(cfg: Config) -> bool:
 def create_app(queue_file: Path = QUEUE_FILE, media_dir: Path = MEDIA_DIR, cfg: Config | None = None,
                search_fn=default_search, client_factory=make_client, check_url=None,
                sync_fn=sync.sync, align_fn=sync.allineamento, github_fn=sync.coda_github, render_fn=vid.render, plan_file: Path = planner.PLAN_FILE,
-               used_file: Path = planner.USED_FILE, req_dir: Path = richieste.REQ_DIR) -> Flask:
+               used_file: Path = planner.USED_FILE, req_dir: Path = richieste.REQ_DIR, telegram_fn=None) -> Flask:
     app = Flask(__name__)
     app.secret_key = os.urandom(24)
     cfg = cfg or Config.from_env()
+    telegram_fn = telegram_fn or telegram.manda
     credits_file = media_dir / "credits.json"
     results: dict[str, object] = {}          # ultima ricerca, chiave "fonte:id"
 
@@ -362,6 +363,15 @@ def create_app(queue_file: Path = QUEUE_FILE, media_dir: Path = MEDIA_DIR, cfg: 
             flash(f"Reel in coda: post {post.id}. Ricordati di sincronizzare.", "ok")
         except Exception as e:
             flash(f"Impossibile mettere in coda: {e}", "errore")
+        return redirect(url_for("video"))
+
+    @app.post("/richieste/<name>/telegram")
+    def richiesta_telegram(name):
+        try:
+            telegram_fn(req_folder(name))
+            flash(f"{name}: mandato su Telegram. Dal telefono: tieni premuto il video → Condividi.", "ok")
+        except Exception as e:
+            flash(f"Telegram: {e}", "errore")
         return redirect(url_for("video"))
 
     @app.post("/richieste/<name>/scarta")
