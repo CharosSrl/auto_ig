@@ -99,6 +99,11 @@ modellato dettagliato e fedele al vero, mai a cubetti; si prova in `laboratorio/
 **Tutto intero nella zona sicura** (Antonio, 2026-11-30: "vedo tutto troppo zoomato"): oggetti e soggetto stanno
 interi in x 12-83 %, y 13-84 %; la camera si allontana da sola (`preset/blocchi/camera.js` → `adatta`), sottotitoli 3D
 al centro. L'"avviso inquadratura" del build va sistemato prima di consegnare.
+**Luce da film e suoni veri** (Antonio, 2026-12-01: "la viralità è il nostro primo obiettivo"; studio
+`scrittura/studi/2026-12-01-roblox-luce-e-suoni.md`):
+- ogni set ha la sua ora del giorno, con post-processing (`preset/blocchi/post.js`);
+- i suoni sono veri, CC0, da `auto_ig/sfx/scarica.py`; ogni azione ha il suo suono naturale;
+- "avviso suono" del build (non si sente, copre la voce, doppione) va sistemato prima di consegnare.
 Regole ed elenco di pose, oggetti e camere: `scrittura/regole/12-regia-frase-per-frase.md`. Esempio:
 `richieste/2026-11-28-velcro-cane-3d`.
 

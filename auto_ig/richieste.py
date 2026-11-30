@@ -235,7 +235,9 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
     if formati.scena(data) == "blocchi3d":         # regia frase per frase: animazioni sulle parole vere (2026-11-28)
         for x in regia3d.risolvi(righe, sentences):
             log(f"avviso regia: {x}")
-        ev = sorted(ev + regia3d.suoni(righe, sentences), key=lambda e: e[0])
+        reg = regia3d.suoni(righe, sentences)
+        # il suono scritto nella regia vince su quello automatico dello stacco: niente doppioni (orecchie, 2026-12-01)
+        ev = sorted([e for e in ev if all(abs(e[0] - r[0]) >= 0.12 for r in reg)] + reg, key=lambda e: e[0])
     if err := regole.errore_attacco(data, sentences[0].start if sentences else 0.0, ev):
         raise ValueError(f"{folder.name}: {err}")  # voce da subito, niente boom iniziale (Antonio, 2026-11-23)
     au = data.get("audio") or {}
@@ -253,8 +255,11 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
             log(f"musica: {fm.name if fm else 'sintesi ' + sintesi.descrivi(stile, seme) + (' · drop sulla risposta' if 'risposta' in sezioni else '')}"
                 + (" · da aggiungere dall'app (protette, mai nel file): " + ", ".join(
                     f"{x['titolo']} - {x['autore']}" for x in tendenza if x.get("licenza") == "protetta") if tendenza else ""))
+        orecchie: list[str] = []                   # controllo dei suoni nel mix (2026-12-01)
         traccia = audio.mix(o["wav"], bt, max(3.0, seconds), o["mix"], musica=bool(au.get("musica")), sfx=bool(au.get("sfx")),
-                           eventi=ev, file_musica=fm, stile=stile, sezioni=sezioni, seme=seme)
+                           eventi=ev, file_musica=fm, stile=stile, sezioni=sezioni, seme=seme, avvisi=orecchie)
+        for x in orecchie:
+            log(f"avviso suono: {x}")
     narra = ""
     if formati.narratore(data):                    # gruccia narratrice: labiale ed espressioni dall'audio vero
         narra = labiale.param(labiale.traccia(o["wav"], sentences, righe, bt, v.get("pronuncia"),

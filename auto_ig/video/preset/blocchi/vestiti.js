@@ -98,6 +98,11 @@ function busto(ctx, w, h, faccia, r) {
   }
   // orlo della maglia
   ctx.fillStyle = scuro; ctx.fillRect(0, vita - 8, w, 8);
+  // cuciture (2026-12-01, studio Roblox: tessuti con le impunture): sopra l'orlo e la cucitura laterale
+  if (so.tipo !== 'piumino') {
+    cucitura(ctx, 4, vita - 15, w - 4, vita - 15, tono(c, -0.32));
+    if (faccia === 'destra' || faccia === 'sinistra') cucitura(ctx, w / 2, 6, w / 2, vita - 18, tono(c, -0.25));
+  }
   if (so.tipo === 'felpa' || so.tipo === 'maglione') { ctx.fillStyle = tono(c, -0.12); ctx.fillRect(0, vita - 26, w, 18); ctx.strokeStyle = tono(c, -0.22); ctx.lineWidth = 2; for (let x = 4; x < w; x += 8) { ctx.beginPath(); ctx.moveTo(x, vita - 26); ctx.lineTo(x, vita - 8); ctx.stroke(); } }
   if (!front && !back) return;
   // scollo
@@ -164,6 +169,7 @@ function braccio(ctx, w, h, faccia, r, lato) {
   if (so.stampa === 'righe') { ctx.fillStyle = c2; for (let y = 18; y < fine; y += 44) ctx.fillRect(0, y, w, 18); }
   rumore(ctx, w, fine, '#000', 0.05);
   ctx.fillStyle = scuro; ctx.fillRect(0, fine - (lunga ? 16 : 8), w, lunga ? 16 : 8);   // polsino / orlo
+  if (so.tipo !== 'piumino') cucitura(ctx, 3, fine - (lunga ? 24 : 14), w - 3, fine - (lunga ? 24 : 14), tono(c, -0.32));
   if (so.tipo === 'tuta') {                              // doppia riga sul lato esterno
     const esterno = (lato < 0 && faccia === 'sinistra') || (lato > 0 && faccia === 'destra');
     if (esterno) { ctx.fillStyle = c2; ctx.fillRect(w * 0.2, 0, w * 0.18, fine - 16); ctx.fillRect(w * 0.55, 0, w * 0.18, fine - 16); }

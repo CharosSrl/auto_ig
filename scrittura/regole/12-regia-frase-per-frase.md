@@ -12,8 +12,22 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
   `"parola": "spinose"`, più `"dopo": 0.2` se deve partire un attimo dopo e `"volta": 2` se la parola è ripetuta.
   `auto_ig/regia3d.py` legge i tempi veri delle parole (whisper) e ci mette `al`. Se la voce non dice quella parola,
   il build stampa "avviso regia".
-- **Ogni animazione ha il suo suono**: `"suono"` nello stesso nodo (strappo, bau, pop, swish, whoosh, tic,
-  pop_morbido, scatto, conferma). Vale la skill `regia-reel` §2.
+- **Ogni animazione ha il suo suono**: `"suono"` nello stesso nodo. Si possono usare:
+  - strappo, bau, pop, swish, whoosh, tic, pop_morbido, scatto, conferma;
+  - dal 2026-12-01 i suoni veri CC0: cassa, monete, zip, neve, passi, stoffa, tela, carta, timbro, porta, boing,
+    scratch, vetro, acqua, campanello, gonfia, vento, rullo, risveglio, impatto, salita, ding, whoosh_lungo.
+
+  Se `suono` manca, l'azione prende il suo suono naturale (`regia3d.SUONO_FAI`); `"suono": false` la lascia muta.
+  Il build avvisa con "avviso suono" se un effetto non si sente, copre la voce o ne pesta un altro: va sistemato.
+  Vale la skill `regia-reel` §2.
+- **Luce da film** (2026-12-01, studio del reel Roblox): ogni set ha la sua ora del giorno
+  (`ambienti.js` → `UMORI`):
+  - tramonto dorato in città, al parco e in nave;
+  - sole caldo dalla finestra negli interni;
+  - mattina d'inverno alla fabbrica.
+
+  Il render passa da `preset/blocchi/post.js` (bagliore, grading caldo, vignetta, grana). Neve e pulviscolo si muovono
+  e i set sono pieni di oggetti. `?post=0` ridà il render piatto di prima, solo per confronto.
 - **Almeno due cose per frase**: un'azione del personaggio o di un oggetto e uno stacco di camera (`camere`). Lo
   stacco cambia inquadratura ogni 1,5-3 s, sempre nella stessa storia (09-attenzione).
 - **Il finale richiama il fotogramma 0**: stesso oggetto, stessa inquadratura. Così il video riparte da capo.

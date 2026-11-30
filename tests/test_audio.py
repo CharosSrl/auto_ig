@@ -166,9 +166,6 @@ def yaml_dump(d):
     return yaml.safe_dump(d, allow_unicode=True)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class SuoniEventiTest(unittest.TestCase):
     """Un suono per ogni evento a schermo (skill regia-reel)."""
@@ -293,3 +290,29 @@ class SuoniInfograficheTest(unittest.TestCase):
         tacchi = audio.suoni_grafica({"tipo": "scena2d", "attori": [{"azione": "cammina", "durata": 2, "tacchi": "#c00"}]}, 0, 5)
         self.assertEqual(len(piatto), len(tacchi))
         self.assertGreater(tacchi[0][2]["semitoni"], piatto[0][2]["semitoni"])
+
+
+class OrecchieTest(unittest.TestCase):
+    """2026-12-01: le "orecchie" del mix avvisano se un suono non si sente, copre la voce o ne pesta un altro."""
+
+    def test_avvisi(self):
+        import numpy as np
+        from auto_ig import audio
+        SR = audio.SR
+        n = 3 * SR
+        voce = np.zeros(n); voce[SR: 2 * SR] = 0.5 * np.sin(np.arange(SR) * 0.05)     # parla tra 1 e 2 s
+        sotto = voce + 0.05 * np.sin(np.arange(n) * 0.01)
+        fx = np.zeros(n)
+        fx[int(0.2 * SR): int(0.4 * SR)] = 0.0005                                  # quasi muto
+        fx[int(1.2 * SR): int(1.4 * SR)] = 0.9                                     # urla sopra la voce
+        fx[int(2.5 * SR): int(2.7 * SR)] = 0.2
+        posti = [(0.2, "zip", int(0.2 * SR), int(0.2 * SR)), (1.2, "impatto", int(1.2 * SR), int(0.2 * SR)),
+                 (2.5, "pop", int(2.5 * SR), int(0.2 * SR)), (2.55, "tic", int(2.55 * SR), int(0.15 * SR))]
+        a = audio.orecchie(posti, fx, sotto, voce)
+        self.assertTrue(any("zip" in x and "non si sente" in x for x in a), a)
+        self.assertTrue(any("impatto" in x and "copre la voce" in x for x in a), a)
+        self.assertTrue(any("si pestano" in x for x in a), a)
+
+
+if __name__ == "__main__":
+    unittest.main()

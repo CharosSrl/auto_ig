@@ -69,8 +69,44 @@ def risolvi(righe: list, sentences: list) -> list[str]:
     return avvisi
 
 
+# Suono di scena di default (2026-12-01, studio "suoni veri"): ogni azione di un oggetto o entrata che nel copione
+# non ha `suono` prende il suo suono naturale dalla libreria CC0 (auto_ig/sfx). `"suono": false` la lascia muta.
+SUONO_FAI = {"salta": "boing", "gira": "whoosh_lungo", "gonfia": "gonfia", "sventola": "tela", "indossa": "stoffa",
+             "srotola": "stoffa", "monta": "tela", "timbro": "timbro", "acqua": "acqua", "suola": "swish", "abbaia": "bau",
+             "scuoti": "stoffa", "apri": "strappo", "chiudi": "strappo", "aggancia": "strappo", "tira": "strappo",
+             "accendi": "tic", "giusta": "ding", "mostra": "carta", "dondola": "tela", "trema": "swish", "sotto": "stoffa"}
+SUONO_TIPO_FAI = {("cartellino", "dondola"): "cassa", ("rivista", "trema"): "carta", ("tenda", "trema"): "tela",
+                  ("saccoAPelo", "salta"): "stoffa", ("cane", "salta"): "bau"}
+SUONO_ENTRA = {"pop": "pop", "cade": "pop_morbido", "vola": "whoosh_lungo"}
+SUONO_TIPO_ENTRA = {("rivista", "cade"): "carta", ("cartellino", "pop"): "cassa"}
+SUONO_POSA = {"salta": "boing", "strappa": "strappo"}
+LIV_DEFAULT = 0.8                                          # i suoni scritti nel copione restano un filo davanti
+
+
+def _default(riga_scena: dict) -> list[tuple[dict, str]]:
+    """(nodo, suono) per le azioni senza `suono` scritto."""
+    out = []
+    for o in riga_scena.get("oggetti") or []:
+        tipo = o.get("tipo")
+        e = o.get("entra")
+        if isinstance(e, dict) and "suono" not in e and "al" in e:
+            if n := SUONO_TIPO_ENTRA.get((tipo, e.get("come", "pop"))) or SUONO_ENTRA.get(e.get("come", "pop")):
+                out.append((e, n))
+        for a in o.get("azioni") or []:
+            if "suono" not in a and "al" in a and a.get("fai"):
+                if n := SUONO_TIPO_FAI.get((tipo, a["fai"])) or SUONO_FAI.get(a["fai"]):
+                    out.append((a, n))
+    for c in riga_scena.get("cast") or []:
+        for a in c.get("azioni") or []:
+            if "suono" not in a and "al" in a and (n := SUONO_POSA.get(a.get("posa"))):
+                out.append((a, n))
+    return out
+
+
 def suoni(righe: list, sentences: list) -> list[tuple[float, str, dict]]:
-    """Effetti sonori dei nodi con `suono` (e `al` già risolto). Le palline: un 'pop' per ognuna che si attacca."""
+    """Effetti sonori dei nodi con `suono` (e `al` già risolto), più il suono naturale delle azioni senza `suono`
+    (SUONO_FAI…). Le palline: un 'pop' per ognuna che si attacca. Un default non si mette a meno di 0,12 s da un
+    altro suono (niente doppioni)."""
     ev = []
     inizi = _inizi(sentences)
     for i, r in enumerate(righe[: len(sentences)]):
@@ -88,4 +124,8 @@ def suoni(righe: list, sentences: list) -> list[tuple[float, str, dict]]:
                     ev.append((round(t + j * passo + VOLO_PALLINE, 3), n["suono"], {"liv": 0.55, "semitoni": (j * 3) % 7}))
             else:
                 ev.append((round(t, 3), n["suono"], o))
-    return ev
+        for nodo, nome in _default(sc):
+            t = round(inizi[i] + float(nodo["al"]), 3)
+            if all(abs(t - x[0]) >= 0.12 for x in ev):
+                ev.append((t, nome, {"liv": LIV_DEFAULT}))
+    return sorted(ev, key=lambda e: e[0])

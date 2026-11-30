@@ -208,14 +208,19 @@ RIPIEGO = {"scatto": lambda: np.pad(tic(), (0, int(0.2 * SR) - len(tic()))) + 0.
            "swish": lambda: whoosh(0.15), "tastiera": lambda: _tastiera_sintetica(3.0),
            "impatto": lambda: boom(), "riser": lambda: riser(), "strappo": lambda: strappo(), "bau": lambda: bau()}
 # livelli (ampiezza di picco) per suono: la voce resta davanti (~0.9)
-LIV_SUONI = {"scatto": 0.45, "impatto": 0.5, "whoosh": 0.26, "swish": 0.12, "pop": 0.3, "tic": 0.35,
+LIV_SUONI = {"scatto": 0.45, "impatto": 0.5, "whoosh": 0.28, "swish": 0.3, "pop": 0.36, "tic": 0.35,   # swish 0.12→0.3 e pop 0.3→0.36: le "orecchie" (2026-12-01) dicevano che non si sentivano
              "riser": 0.22, "conferma": 0.24, "tastiera": 0.2, "pop_morbido": 0.25, "strappo": 0.42, "bau": 0.34}
+# libreria di suoni VERI CC0 (2026-12-01, auto_ig/sfx/scarica.py, licenze in sfx/licenze.json)
+LIV_SUONI.update({"salita": 0.24, "whoosh_lungo": 0.24, "ding": 0.26, "cassa": 0.36, "monete": 0.3, "zip": 0.36, "neve": 0.3,
+                  "passi": 0.3, "stoffa": 0.4, "tela": 0.5, "carta": 0.32, "timbro": 0.42, "porta": 0.32, "boing": 0.3,
+                  "scratch": 0.34, "vetro": 0.28, "acqua": 0.34, "campanello": 0.24, "gonfia": 0.3, "vento": 0.24,
+                  "rullo": 0.22, "risveglio": 0.24})
 
 
 def campione(nome: str, cartella: Path | None = None) -> np.ndarray:
     """Suono `nome`: il campione CC0 in auto_ig/sfx se c'è, sennò la versione sintetica."""
     p = (cartella or SFX_DIR) / f"{nome}.wav"
-    if p.exists() and nome not in ("impatto", "riser", "strappo", "bau"):
+    if p.exists() and nome != "riser":                 # il riser del conto alla rovescia resta a codice (durata variabile)
         return leggi_wav(p)
     return RIPIEGO.get(nome, RIPIEGO["whoosh"])()
 
@@ -510,9 +515,34 @@ def _rms(x: np.ndarray) -> float:
     return float(np.sqrt(np.mean(x ** 2))) if x.size else 0.0
 
 
+def orecchie(posti: list, fx: np.ndarray, sotto: np.ndarray, voce: np.ndarray) -> list[str]:
+    """Le "orecchie" del mix (studio 2026-12-01, reel sui suoni di Claude Code: "ascolta ogni suono e scarta quelli
+    finti o fuori posto"). Per ogni effetto, nei suoi primi 0,25 s:
+      - non si sente: l'effetto sta più di 14 dB sotto voce + musica;
+      - copre la voce: mentre si parla, l'effetto sta più di 2 dB sopra la voce;
+      - doppione: due effetti a meno di 0,12 s (si pestano i piedi).
+    -> righe "suono X a T s: …" da stampare come "avviso suono"."""
+    out, w = [], int(0.25 * SR)
+    db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)          # noqa: E731
+    prima = None
+    for t, nome, i, L in sorted(posti):
+        a, b = i, min(len(fx), i + min(L, w))
+        if b - a < int(0.03 * SR):
+            continue
+        e, f, vv = db(fx[a:b]), db(sotto[a:b]), db(voce[a:b])
+        if e < f - 14:
+            out.append(f"suono {nome} a {t:.2f} s non si sente ({e - f:+.0f} dB sotto voce e musica)")
+        if vv > -30 and e > vv + 2:
+            out.append(f"suono {nome} a {t:.2f} s copre la voce ({e - vv:+.0f} dB)")
+        if prima and t - prima[0] < 0.12 and nome != prima[1]:
+            out.append(f"suoni {prima[1]} e {nome} a {t:.2f} s si pestano (meno di 0,12 s)")
+        prima = (t, nome)
+    return out
+
+
 def mix(voce_wav: Path, bt: list[tuple[float, str]], durata: float, out: Path,
         musica: bool = True, sfx: bool = True, eventi: list | None = None, file_musica: Path | None = None,
-        stile: str | None = None, sezioni: dict | None = None, seme: int = 0) -> Path:
+        stile: str | None = None, sezioni: dict | None = None, seme: int = 0, avvisi: list | None = None) -> Path:
     """Voce + base + effetti sonori, in stereo. Normalizzato, senza clipping.
     La base è il file libero (`file_musica`) o la sintesi (`stile`, con stop e drop su `sezioni`: rehook/risposta).
     Sotto la voce la base scende soprattutto nei medi (dove sta la voce): bassi e alti restano vivi.
@@ -544,6 +574,8 @@ def mix(voce_wav: Path, bt: list[tuple[float, str]], durata: float, out: Path,
     if sfx:
         cache: dict[str, np.ndarray] = {}
         fx = np.zeros(n)
+        posti: list[tuple[float, str, int, int]] = []
+        env_v = inviluppo(v)
         for t, nome, o in (eventi if eventi is not None else _da_battute(bt)):
             if nome == "riser":
                 s = riser(max(0.3, float(o.get("durata", 2.5))))
@@ -555,11 +587,32 @@ def mix(voce_wav: Path, bt: list[tuple[float, str]], durata: float, out: Path,
                     s[len(s) - c:] *= np.linspace(1, 0, c)
             s = _intona(s, o.get("semitoni", 0))
             s = s / (np.abs(s).max() + 1e-9) * LIV_SUONI.get(nome, 0.25) * o.get("liv", 1.0)
-            i = int(t * SR)
+            # il momento più forte cade sull'evento (fotogramma esatto), non l'inizio del file: una pagina che
+            # si gira o un palloncino crescono piano (2026-12-01). Il riser, invece, finisce sull'evento per costruzione.
+            picco = 0 if nome == "riser" else min(int(np.argmax(np.abs(s))), int(0.6 * SR))
+            i = max(0, int(t * SR) - picco)
+            # orecchie che regolano (2026-12-01): ogni effetto sta ~9 dB sotto voce + musica di QUEL momento, così
+            # non sparisce dove la base è piena e non copre una parola dove è vuota. Guadagno tra 0,35 e 2,2.
+            if 0 <= i < n and nome != "riser":
+                w = min(len(s), int(0.25 * SR), n - i)
+                if w > int(0.03 * SR):
+                    e = float(np.sqrt(np.mean(s[:w] ** 2))) + 1e-9
+                    letto = float(np.sqrt(np.mean(tot[i:i + w, 0] ** 2)))
+                    duck = 1 - 0.5 * float(np.mean(env_v[i:i + w]))
+                    obiettivo = letto * 10 ** (-9 / 20)
+                    vv = float(np.sqrt(np.mean(v[i:i + w] ** 2)))
+                    if vv > 0.03:                                 # mentre parla: mai sopra la voce
+                        obiettivo = min(obiettivo, vv * 10 ** (-3 / 20) / duck)
+                    if letto > 1e-3:
+                        s = s * float(np.clip(obiettivo * o.get("liv", 1.0) / (e * duck), 0.35, 2.2))   # liv resta un ritocco relativo
+            posti.append((t, nome, i, len(s)))
             if 0 <= i < n:
                 m_ = min(len(s), n - i)
                 fx[i:i + m_] += s[:m_]
-        tot += (fx * (1 - 0.5 * inviluppo(v)))[:, None]   # sotto la voce gli effetti scendono di ~6 dB
+        fx = fx * (1 - 0.5 * env_v)                        # sotto la voce gli effetti scendono di ~6 dB
+        if avvisi is not None:
+            avvisi += orecchie(posti, fx, tot[:, 0], v)
+        tot += fx[:, None]
     picco = np.abs(tot).max()
     if picco > 0.97:
         tot *= 0.97 / picco

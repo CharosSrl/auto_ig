@@ -29,6 +29,7 @@ import { inquadra, scatola } from '../preset/blocchi/camera.js';
 import { mescolaPose, easeInOut } from '../preset/blocchi/pose.js';
 import { creaEffetto } from '../preset/blocchi/effetti.js';
 import { creaOggetto } from '../preset/blocchi/oggetti3d.js';
+import { creaPost } from '../preset/blocchi/post.js';
 
 const ESEMPIO = [
   { tipo: 'gancio', titolo: 'Stesse scarpe ogni giorno?', evidenzia: 'scarpe', scena3d: { set: 'cameretta', cast: [{ chi: 'tu', da: [-4, -6], a: [0, 1.5], espr: 'felice' }], camera: { tipo: 'dalBasso', chi: 'tu' } } },
@@ -82,7 +83,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
   // --- cache di set e personaggi ---
   const SET = {}, AV = {};
   const set = (nome) => {
-    if (!SET[nome]) { const sc = new THREE.Scene(); SET[nome] = { scene: sc, amb: creaAmbiente(THREE, sc, renderer, nome, {}) }; }
+    if (!SET[nome]) { const sc = new THREE.Scene(); SET[nome] = { scene: sc, amb: creaAmbiente(THREE, sc, renderer, nome, p.post === '0' ? { luce: 'piatta' } : {}) }; }
     return SET[nome];
   };
   const avatar = (chi) => {
@@ -104,6 +105,8 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
   const effetto = (tipo) => (EFF[tipo] ||= creaEffetto(THREE, tipo));
 
   const cam = new THREE.PerspectiveCamera(38, 1080 / 1920, 0.1, 500);
+  // luce da film (2026-12-01): bagliore, grading caldo, vignetta e grana; ?post=0 per il render "piatto" di prima
+  const POST = p.post === '0' ? null : creaPost(THREE, renderer);
   const tela = G.tela2d(THREE, renderer), ctx = tela.ctx;
   tela.scene.children[0].material.transparent = true;
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -116,7 +119,8 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
     update(t) {
       const i = frase(t), s = S[i], d = REGIA[i];
       const t0 = i === 0 ? 0 : inizi[i], dur = Math.max(0.6, fineDi(i) - t0), lt = t - t0, u = Math.min(1, lt / dur);
-      const { scene } = set(d.set);
+      const { scene, amb } = set(d.set);
+      amb.aggiorna(t);                              // neve e pulviscolo che si muovono (2026-12-01)
       // personaggi: in scena solo quelli del cast di questa frase
       const presenti = new Set(d.cast.map((c) => c.chi));
       for (const [chi, av] of Object.entries(AV)) if (!presenti.has(chi) && av.root.parent) av.root.parent.remove(av.root);
@@ -194,7 +198,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
       const tagliati = inquadra(THREE, cam, cs, cu, t);
       if (tagliati.length) (window.tagliati ||= []).push({ t: +t.toFixed(2), cosa: tagliati });
       // 1) scena 3D
-      renderer.autoClear = true; renderer.render(scene, cam); renderer.autoClear = false;
+      renderer.autoClear = true; if (POST) POST.render(scene, cam, t); else renderer.render(scene, cam); renderer.autoClear = false;
 
       // 2) tela 2D sopra
       tela.inizia();

@@ -99,6 +99,25 @@ Volumi: la voce resta sempre davanti. Gli effetti si sentono ma non coprono le p
 - La scena (`cartoon2d.html`) mostra quello che si sente: l'opzione rimbalza sul suo pop (parametro `pop`) e c'è un
   flash bianco sullo scatto.
 
+**Suoni veri, sul fotogramma esatto, controllati (2026-12-01).** Studio del reel @leomarighetti.mov
+("gli effetti sonori di Claude Code… erano finti e messi a caso"), in `scrittura/studi/2026-12-01-roblox-luce-e-suoni.md`:
+- **Libreria CC0 vera** in `auto_ig/sfx/`. `python -m auto_ig.sfx.scarica` cerca su Openverse (`license=cc0`),
+  controlla il file e salva la licenza in `licenze.json` e in `CREDITI.md`. Suoni disponibili:
+  - cassa, monete, zip, neve, passi, stoffa, tela, carta, timbro, porta;
+  - boing, scratch, vetro, acqua, campanello, bau, strappo, gonfia, vento, rullo, risveglio;
+  - impatto, salita, ding, whoosh_lungo.
+
+  Un suono che manca si aggiunge al `CATALOGO` di `scarica.py`, mai a codice.
+- **Suono di scena di default** (`regia3d.SUONO_FAI`): ogni azione 3D senza `suono` prende il suo suono naturale (la
+  tenda che si monta → tela, il cartellino → cassa, salta → boing). `"suono": false` la lascia muta.
+- **Fotogramma esatto**: nel mix il momento più forte del file cade sulla parola, non l'inizio del file.
+- **Le "orecchie"** (`audio.orecchie`): il build stampa "avviso suono" quando un effetto:
+  - non si sente (14 dB sotto voce e musica);
+  - copre la voce;
+  - pesta un altro effetto (meno di 0,12 s).
+
+  L'avviso va sistemato prima di consegnare, alzando o abbassando `liv` o spostando la parola.
+
 Per far rimbalzare le opzioni, la domanda dopo il gancio va detta come "A, B, o C?": i pop si agganciano alle
 lettere pronunciate. Se le lettere non ci sono, i pop cadono nel primo secondo della frase.
 

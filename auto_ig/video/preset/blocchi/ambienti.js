@@ -13,7 +13,7 @@ function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', so
   const sun = new THREE.DirectionalLight(caldo ? '#ffe6c8' : '#fff6e6', sole);
   sun.position.set(14, 26, 18); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0005;
   sun.shadow.normalBias = 0.03; sun.shadow.radius = 3;
-  Object.assign(sun.shadow.camera, { left: -26, right: 26, top: 26, bottom: -26, near: 1, far: 90 });
+  Object.assign(sun.shadow.camera, { left: -30, right: 30, top: 30, bottom: -30, near: 1, far: 110 });
   const fill = new THREE.DirectionalLight('#dfe9ff', 0.55); fill.position.set(-12, 8, 14);
   scene.add(hemi, sun, sun.target, fill);
   return { hemi, sun, fill };
@@ -110,6 +110,69 @@ function stender(THREE, g, x, z, colori, ry = 0) {                 // appendiabi
   return s;
 }
 
+// --- riempitivi (2026-12-01, studio del reel Roblox: set "vissuti", pieni di cose) ---------------------------
+function pianta(THREE, g, x, z, s = 1, seed = 3) {
+  const a = new THREE.Group(); a.position.set(x, 0, z); a.scale.setScalar(s); g.add(a);
+  const vaso = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.5, 1.2, 16), P(THREE, '#c8693f')); vaso.position.y = 0.6; vaso.castShadow = true; a.add(vaso);
+  const r = rnd(seed);
+  for (let i = 0; i < 7; i++) {
+    const f = new THREE.Mesh(new THREE.SphereGeometry(0.55, 10, 8), P(THREE, ['#3f8f4e', '#4ea35b', '#367d44'][i % 3]));
+    f.scale.set(0.6, 1.3, 0.35); const an = (i / 7) * 6.28; f.position.set(Math.cos(an) * 0.35, 1.9 + r() * 0.5, Math.sin(an) * 0.35);
+    f.rotation.set(Math.sin(an) * 0.6, an, Math.cos(an) * 0.6); f.castShadow = true; a.add(f);
+  }
+  return a;
+}
+function quadro(THREE, g, x, y, z, { w = 2.4, h = 3, ry = 0, seed = 1 } = {}) {
+  const r = rnd(seed), c1 = ['#f2b632', '#5aa7e8', '#e9463c', '#8fd6b4', '#c7a6f0'][Math.floor(r() * 5)], c2 = ['#2b3a67', '#f6f1e6', '#1d1d1f'][Math.floor(r() * 3)];
+  const tex = tela(THREE, 128, 160, (c, W, H) => { c.fillStyle = c2; c.fillRect(0, 0, W, H); c.fillStyle = c1; c.beginPath(); c.arc(W * (0.3 + r() * 0.4), H * (0.35 + r() * 0.3), W * 0.28, 0, 7); c.fill(); c.fillStyle = tono(c1, -0.3); c.fillRect(0, H * 0.72, W, H * 0.28); });
+  const q = new THREE.Group(); q.position.set(x, y, z); q.rotation.y = ry; g.add(q);
+  cubo(THREE, q, w + 0.3, h + 0.3, 0.16, '#6b4a2e', 0, 0, 0, { r: 0.04 });
+  const t = new THREE.Mesh(new THREE.PlaneGeometry(w, h), P(THREE, '#fff', { map: tex, roughness: 0.8 })); t.position.z = 0.09; q.add(t);
+  return q;
+}
+function tende(THREE, g, x, y, z, w = 4, h = 5, col = '#e9b6a0') {   // tende morbide ai lati della finestra
+  for (const s of [-1, 1]) {
+    const m = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.6, h + 0.6, 12, 1, false, 0, Math.PI), P(THREE, col, { side: THREE.DoubleSide, roughness: 0.95 }));
+    m.scale.set(1.1, 1, 0.5); m.position.set(x + s * (w / 2 + 0.5), y - 0.1, z + 0.35); m.rotation.y = Math.PI; m.castShadow = true; g.add(m);
+  }
+  cubo(THREE, g, w + 2.6, 0.16, 0.16, '#6b4a2e', x, y + h / 2 + 0.45, z + 0.4, { r: 0.05 });
+}
+function lampadaAccesa(THREE, g, x, y, z, col = '#ffcf8a') {        // abat-jour acceso: luce calda vera
+  const a = new THREE.Group(); a.position.set(x, y, z); g.add(a);
+  cubo(THREE, a, 0.8, 0.2, 0.8, '#3a2c22', 0, 0.1, 0); cubo(THREE, a, 0.12, 1.2, 0.12, '#3a2c22', 0, 0.8, 0, { r: 0.04 });
+  const par = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.75, 0.8, 18, 1, true), P(THREE, '#fff1d6', { emissive: col, emissiveIntensity: 1.6, side: THREE.DoubleSide }));
+  par.position.y = 1.6; a.add(par);
+  const l = new THREE.PointLight(col, 22, 14, 2); l.position.y = 1.5; a.add(l);
+  return a;
+}
+function libreria(THREE, g, x, z, ry = 0, seed = 5) {
+  const b = new THREE.Group(); b.position.set(x, 0, z); b.rotation.y = ry; g.add(b);
+  cubo(THREE, b, 4.4, 7, 1.4, '#8a5a3a', 0, 3.5, 0, { r: 0.05 });
+  const r = rnd(seed), cols = ['#e9463c', '#2f6fd1', '#f6d36b', '#2f8f6b', '#f6f1e6', '#7a3b6b', '#e98a3c'];
+  for (let k = 0; k < 3; k++) {
+    cubo(THREE, b, 4.0, 0.14, 1.2, '#6b4a2e', 0, 1.2 + k * 2.1, 0.12, { r: 0.02 });
+    let xx = -1.85;
+    while (xx < 1.7) { const w = 0.22 + r() * 0.18, h = 1.2 + r() * 0.55; cubo(THREE, b, w, h, 0.9, cols[Math.floor(r() * cols.length)], xx + w / 2, 1.3 + k * 2.1 + h / 2, 0.2, { r: 0.03 }); xx += w + 0.03; }
+  }
+  return b;
+}
+function cassa(THREE, g, x, z, s = 1, ry = 0, y = 0) {                 // cassa di legno con le assi
+  const c = new THREE.Group(); c.position.set(x, y, z); c.rotation.y = ry; c.scale.setScalar(s); g.add(c);
+  cubo(THREE, c, 2, 2, 2, '#b48552', 0, 1, 0, { r: 0.05 });
+  for (const yy of [0.35, 1.0, 1.65]) for (const zz of [-1.02, 1.02]) cubo(THREE, c, 2.05, 0.14, 0.06, '#8a5f36', 0, yy, zz, { r: 0.02 });
+  return c;
+}
+function barile(THREE, g, x, z, col = '#6b4a2e') {
+  const b = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 2.2, 20), P(THREE, col)); b.position.set(x, 1.1, z); b.castShadow = true; g.add(b);
+  for (const y of [0.35, 1.85]) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.87, 0.06, 6, 24), P(THREE, '#4a4d57', { metalness: 0.6, roughness: 0.4 })); c.rotation.x = Math.PI / 2; c.position.set(x, y, z); g.add(c); }
+}
+function lanterna(THREE, g, x, y, z) {
+  const a = new THREE.Group(); a.position.set(x, y, z); g.add(a);
+  cubo(THREE, a, 0.6, 0.9, 0.6, P(THREE, '#ffe2a8', { emissive: '#ffb45a', emissiveIntensity: 2.2 }), 0, 0, 0, { r: 0.05 });
+  cubo(THREE, a, 0.75, 0.12, 0.75, '#2d2f36', 0, 0.5, 0, { r: 0.03 }); cubo(THREE, a, 0.75, 0.12, 0.75, '#2d2f36', 0, -0.5, 0, { r: 0.03 });
+  const l = new THREE.PointLight('#ffb45a', 14, 10, 2); a.add(l);
+}
+
 const COSTRUTTORI = {
   citta(THREE, g, o) {
     pavimento(THREE, g, 400, 400, '#6dbb4c');
@@ -122,6 +185,12 @@ const COSTRUTTORI = {
     for (let i = -4; i <= 4; i++) casa(THREE, g, i * 11 + 5, 38, { col: col[(i + 11) % 6], h: 9 + ((i * 5 + 20) % 2) * 3, ry: Math.PI, seed: i + 30 });
     for (const x of [-14, 14]) lampione(THREE, g, x, -3.2);
     for (const x of [-24, 26]) albero(THREE, g, x, -2, 1.1, x);
+    panchina(THREE, g, -8, -3.2, 0); panchina(THREE, g, 19, -3.2, 0);
+    for (const x of [-18, -4, 9, 22]) pianta(THREE, g, x, -3.4, 1.1, x + 40);
+    for (let i = -4; i <= 4; i++) if (i % 2 === 0) {                                      // tende da sole a strisce sui negozi
+      const t = tela(THREE, 64, 32, (c, w, h) => { for (let k = 0; k < 8; k++) { c.fillStyle = k % 2 ? '#ffffff' : ['#e9463c', '#2f8f6b', '#2f6fd1'][(i + 8) % 3]; c.fillRect(k * w / 8, 0, w / 8 + 1, h); } });
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(6, 2.2), P(THREE, '#fff', { map: t, side: THREE.DoubleSide })); m.position.set(i * 11, 4.6, -24.9); m.rotation.x = -0.9; m.castShadow = true; g.add(m);
+    }
     return { cielo: '#8fd0ff', nebbia: ['#cde9ff', 60, 160] };
   },
   parco(THREE, g) {
@@ -173,6 +242,12 @@ const COSTRUTTORI = {
     const post = tela(THREE, 512, 720, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ff6b6b'); gr.addColorStop(1, '#ffd23f'); c.fillStyle = gr; c.fillRect(0, 0, w, h); c.fillStyle = '#1d1418'; c.font = '900 120px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText('VIBE', w / 2, h * 0.55); });
     cubo(THREE, g, 3.4, 4.8, 0.1, P(THREE, '#fff', { map: post }), 1.5, 9, -11.7, { r: 0 });
     finestra(THREE, g, -5, 9, -11.7, 4, 4.5);
+    tende(THREE, g, -5, 9, -11.7, 4, 4.5, '#f2c9a8');
+    quadro(THREE, g, 5.2, 10.2, -11.7, { w: 2.2, h: 2.6, seed: 2 }); quadro(THREE, g, -14.7, 9, -4, { w: 3, h: 2.2, ry: Math.PI / 2, seed: 7 });
+    pianta(THREE, g, 5.8, -9.8, 1.1, 4); pianta(THREE, g, -13.2, 6, 0.9, 9);
+    cubo(THREE, g, 2.2, 2.6, 2, '#8a5a3a', -5.4, 1.3, -9.8); lampadaAccesa(THREE, g, -5.4, 2.6, -9.8);   // comodino con l'abat-jour
+    libreria(THREE, g, 13, 2, -Math.PI / 2, 3);
+    cubo(THREE, g, 2.6, 2.2, 1.0, '#2f6fd1', 7.2, 1.1, -6.5, { r: 0.35 });                               // lo zaino buttato lì
     return { cielo: '#d8cdf5' };
   },
   negozio(THREE, g, o) {
@@ -311,10 +386,14 @@ const COSTRUTTORI = {
     cubo(THREE, f, 1.4, 6, 1.4, '#8f5a3f', 5.5, 9.5, -1.5, { r: 0.05 });
     cubo(THREE, f, 1.6, 0.4, 1.6, '#ffffff', 5.5, 12.6, -1.5, { r: 0.1 });
     for (let i = 0; i < 4; i++) { const fumo = new THREE.Mesh(new THREE.SphereGeometry(0.9 + i * 0.35, 12, 10), P(THREE, '#e9edf2', { transparent: true, opacity: 0.85 - i * 0.15 })); fumo.position.set(5.5 + i * 0.9, 13.6 + i * 1.3, -1.5); f.add(fumo); }
-    // cumuli di neve e fiocchi fermi nell'aria
+    // la vita intorno alla fabbrica: casse, barili, legna accatastata, lanterne accese, uno slittino
+    cassa(THREE, g, -7.5, -7.6, 1, 0.2); cassa(THREE, g, -9.6, -7.2, 0.9, -0.3); cassa(THREE, g, -8.5, -7.4, 0.8, 0.5, 1.95);
+    barile(THREE, g, 7.6, -7.4); barile(THREE, g, 9.4, -7.9, '#7a5534');
+    for (let k = 0; k < 9; k++) { const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 3, 10), P(THREE, '#8a5f3a')); tr.rotation.z = Math.PI / 2; tr.position.set(12.5, 0.32 + Math.floor(k / 3) * 0.6, -8.4 + (k % 3) * 0.66 + (Math.floor(k / 3) % 2) * 0.33); tr.castShadow = true; g.add(tr); }
+    lanterna(THREE, g, -3.2, 4.2, -8.3); lanterna(THREE, g, 3.2, 4.2, -8.3);
+    cubo(THREE, g, 1.6, 0.25, 3.4, '#c8322c', -12, 0.55, 3.5, { r: 0.1 }); for (const s2 of [-0.7, 0.7]) cubo(THREE, g, 0.12, 0.45, 3.8, '#3a3d44', -12 + s2, 0.22, 3.5, { r: 0.05 });
+    // cumuli di neve
     for (let i = 0; i < 14; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(1 + r() * 1.4, 14, 10), neve); c.scale.y = 0.35; c.position.set(-22 + r() * 44, 0, -8 + r() * 14); if (Math.abs(c.position.x) < 6 && c.position.z > -6) continue; c.receiveShadow = true; g.add(c); }
-    const fiocco = P(THREE, '#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.3 });
-    for (let i = 0; i < 160; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), fiocco); m.position.set(-30 + r() * 60, 0.5 + r() * 18, -25 + r() * 40); m.userData.fuoriInquadratura = true; g.add(m); }
     return { cielo: '#bcd6ee', nebbia: ['#dde9f5', 60, 170] };
   },
   // il mondo visto al microscopio: fondo scuro con un alone e bollicine che galleggiano
@@ -327,13 +406,75 @@ const COSTRUTTORI = {
   },
 };
 
+// --- ORA DEL GIORNO per set (2026-12-01, studio del reel Roblox: "luce da film") ---------------------------------
+// sole basso e caldo (ombre lunghe), cielo a gradiente, cielo freddo che riempie le ombre; `post` va a post.js.
+// sole: [colore, intensità, posizione]; cielo: [alto, orizzonte]; hemi: [cielo, terra, intensità]; fill: [colore, int.]
+const TRAMONTO = { sole: ['#ffb76a', 4.2, [-26, 13, 26]], cielo: ['#5d84c4', '#ffcf9c'], hemi: ['#7f9fd8', '#b98a5c', 0.78], fill: ['#8fa8ff', 0.4], contro: ['#ffd9a8', 1.8],
+  nebbia: '#f2c9a0', post: { caldo: 0.85, freddo: 0.45, bloom: 0.5 } };
+const INTERNO = { sole: ['#ffc27e', 3.6, [-22, 15, 22]], hemi: ['#ffe2c0', '#a87a52', 0.82], fill: ['#a9bbff', 0.36], contro: ['#ffe0b8', 1.4],
+  post: { caldo: 0.8, freddo: 0.3, bloom: 0.5 } };
+export const UMORI = {
+  citta: TRAMONTO, parco: TRAMONTO, nave: { ...TRAMONTO, nebbia: '#f6d2ab' },
+  montagna: { sole: ['#ffd9a6', 4.0, [26, 15, 12]], cielo: ['#6aa2dc', '#dcebf7'], hemi: ['#a8c6ec', '#6faf52', 0.65], fill: ['#a0bbff', 0.3], contro: ['#ffe6c4', 1.6],
+    nebbia: '#d9e9f7', post: { caldo: 0.6, freddo: 0.5 } },
+  fabbrica: { sole: ['#ffc98c', 3.6, [-26, 12, 16]], cielo: ['#6f9ad3', '#f7d6b4'], hemi: ['#9fbbe6', '#dfe6ef', 0.55], fill: ['#9bb6ff', 0.35], contro: ['#ffe1bd', 1.6],
+    nebbia: '#ead6c2', post: { caldo: 0.8, freddo: 0.7, soglia: 1.05, bloom: 0.45, esposizione: 1.05 } },
+  cameretta: INTERNO, aula: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
+  tg: { post: { caldo: 0.2, freddo: 0.3, bloom: 0.55, vignetta: 0.25 } }, quiz: { post: { caldo: 0.3, bloom: 0.6 } }, macro: { post: { caldo: 0.2, bloom: 0.6 } },
+};
+
+// particelle vive: neve che cade (fabbrica) o pulviscolo dorato che galleggia nella luce (tramonto, interni).
+// Posizioni deterministiche dal tempo t (render fotogramma per fotogramma): niente Math.random.
+function particelle(THREE, scene, { n = 500, colore = '#ffffff', size = 0.12, box = [-26, 26, 0, 20, -24, 16], cade = 1.6, deriva = 0.5, opacita = 0.95 } = {}) {
+  const r = rnd(77), pos = new Float32Array(n * 3), base = [];
+  for (let i = 0; i < n; i++) base.push([box[0] + r() * (box[1] - box[0]), box[2] + r() * (box[3] - box[2]), box[4] + r() * (box[5] - box[4]), r() * 6.28, 0.6 + r() * 0.8]);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  const tex = tela(THREE, 32, 32, (c, w) => { const gr = c.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.5, 'rgba(255,255,255,0.6)'); gr.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0, 0, w, w); });
+  const m = new THREE.Points(g, new THREE.PointsMaterial({ color: colore, size, map: tex, transparent: true, opacity: opacita, depthWrite: false, sizeAttenuation: true }));
+  m.frustumCulled = false; scene.add(m);
+  const H = box[3] - box[2];
+  return (t) => {
+    for (let i = 0; i < n; i++) {
+      const [x, y, z, f, v] = base[i];
+      pos[i * 3] = x + Math.sin(t * 0.7 * v + f) * deriva;
+      pos[i * 3 + 1] = box[2] + ((((y - box[2] - t * cade * v) % H) + H) % H);
+      pos[i * 3 + 2] = z + Math.cos(t * 0.5 * v + f) * deriva * 0.6;
+    }
+    g.attributes.position.needsUpdate = true;
+  };
+}
+
+function cieloGradiente(THREE, alto, basso) {
+  const t = tela(THREE, 8, 256, (c, w, h) => { const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, alto); gr.addColorStop(0.62, tono(alto, 0.25)); gr.addColorStop(1, basso); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
+  return t;
+}
+
 export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
   const g = new THREE.Group(); g.name = 'ambiente:' + nome; scene.add(g);
   const info = (COSTRUTTORI[nome] || COSTRUTTORI.citta)(THREE, g, o) || {};
   scene.background = new THREE.Color(info.cielo || '#9fd3ff');
   if (info.nebbia) scene.fog = new THREE.Fog(info.nebbia[0], info.nebbia[1], info.nebbia[2]);
   const L = luci(THREE, scene, renderer, { cielo: nome === 'tg' ? '#9fb8ff' : '#bfe3ff', terra: ['citta', 'parco', 'montagna'].includes(nome) ? '#7cbf5a' : nome === 'fabbrica' ? '#e8eef5' : '#c9a37a', sole: info.interno ? 1.8 : 2.6 });
+  const U = o.luce === 'piatta' ? null : UMORI[nome];
+  if (U) {
+    if (U.sole) { L.sun.color.set(U.sole[0]); L.sun.intensity = U.sole[1]; L.sun.position.set(...U.sole[2]); }
+    if (U.hemi) { L.hemi.color.set(U.hemi[0]); L.hemi.groundColor.set(U.hemi[1]); L.hemi.intensity = U.hemi[2]; }
+    if (U.fill) { L.fill.color.set(U.fill[0]); L.fill.intensity = U.fill[1]; }
+    if (U.contro) {                                  // controluce caldo da dietro: il bordo luminoso che stacca i personaggi
+      const c = new THREE.DirectionalLight(U.contro[0], U.contro[1]); c.position.set(-U.sole[2][0] * 0.4, 14, -30); scene.add(c, c.target); L.contro = c;
+    }
+    if (U.cielo) scene.background = cieloGradiente(THREE, ...U.cielo);
+    if (U.nebbia && scene.fog) scene.fog.color.set(U.nebbia);
+    scene.userData.post = U.post || {};
+  }
+  // particelle vive (2026-12-01): neve che cade davvero, pulviscolo dorato nella luce calda
+  const vive = [];
+  if (U && o.particelle !== false) {
+    if (nome === 'fabbrica') vive.push(particelle(THREE, scene, { n: 900, size: 0.16, cade: 1.4, deriva: 0.6 }));
+    else if (U === TRAMONTO || U === UMORI.nave) vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
+    else if (U.post && INTERNO.post === U.post || nome === 'negozio') vive.push(particelle(THREE, scene, { n: 220, colore: '#ffe2b0', size: 0.06, cade: -0.05, deriva: 0.7, opacita: 0.5, box: [-12, 12, 1, 12, -10, 12] }));
+  }
   const posti = { centro: [0, 2], sinistra: [-3.2, 2], destra: [3.2, 2], dietro: [0, -4], lontano: [10, -2] };
   if (nome === 'tg') Object.assign(posti, { centro: [0, -0.6], sinistra: [-3.2, -0.6], destra: [3.2, -0.6] });
-  return { gruppo: g, luci: L, posti, nome, aggiorna() {} };
+  return { gruppo: g, luci: L, posti, nome, aggiorna(t) { vive.forEach((f) => f(t)); } };
 }
