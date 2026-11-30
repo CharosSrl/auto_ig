@@ -399,8 +399,9 @@ function crocs(THREE, d) {
 
   // l'acqua che esce dai buchi
   const gm = plastica(THREE, '#7fd0ff', { transparent: true, opacity: 0.85, roughness: 0.1 }), gocce = [], rr = rnd(11);
-  for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.09 + rr() * 0.06, 10, 8), gm); m.scale.y = 1.4; g.add(m); gocce.push({ m, b: buchi[i % buchi.length].c, f: rr() * 0.9, v: [(rr() - 0.5) * 1.6, 0.5 + rr() * 1.2, (rr() - 0.5) * 1.2] }); }
+  for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.09 + rr() * 0.06, 10, 8), gm); m.scale.y = 1.4; m.userData.fuoriInquadratura = true; g.add(m); gocce.push({ m, b: buchi[i % buchi.length].c, f: rr() * 0.9, v: [(rr() - 0.5) * 1.6, 0.5 + rr() * 1.2, (rr() - 0.5) * 1.2] }); }
   const pozza = new THREE.Mesh(new THREE.CircleGeometry(1, 28), plastica(THREE, '#7fd0ff', { transparent: true, opacity: 0.55, roughness: 0.05 }));
+  pozza.userData.fuoriInquadratura = true;   // schizzi e pozza non contano per la camera (camera.js → scatola)
   pozza.rotation.x = -PI / 2; pozza.position.y = 0.03; pozza.scale.setScalar(0.001); g.add(pozza);
   return {
     gruppo: g, punto: new THREE.Vector3(0, 1.2, 0.3),

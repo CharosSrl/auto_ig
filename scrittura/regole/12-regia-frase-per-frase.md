@@ -42,6 +42,17 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
 **Se la storia nomina una cosa che non esiste, la si costruisce** in `preset/blocchi/oggetti3d.js`, con la skill
 `illustrazione-2d`: forma prima, luce da una parte, colori pieni. Poi la si prova con una striscia di fotogrammi.
 
+**Inquadratura: tutto intero nella zona sicura** (Antonio, 2026-11-30: "vedo tutto troppo zoomato, gli oggetti non
+rientrano nell'inquadratura").
+- Zona sicura di Instagram: x 12-83 % (a destra ci sono i bottoni), y 13-84 % (sotto c'è la caption). Il centro
+  dell'inquadratura è il centro di questa zona.
+- Ogni oggetto di scena visto anche in parte sta tutto dentro; il soggetto della camera pure (in `primoPiano` almeno
+  la testa intera). `dist` nelle `camere` è un desiderio: la camera si allontana da sola se taglia qualcosa, e un
+  `dettaglio` su un oggetto si mette da solo alla distanza in cui l'oggetto riempie la zona con un po' d'aria.
+- Sottotitoli 3D al centro (circa 52-60 % dell'altezza), sotto le facce: le facce stanno nel terzo alto.
+- Se il build stampa "avviso inquadratura: … tagliato", si sistema la scena (oggetto più piccolo o più vicino al
+  centro) prima di consegnare.
+
 **L'oggetto protagonista è dettagliato, non a blocchi** (Antonio, 2026-11-30: "stile i Roblox devono essere solamente
 le persone e l'ambientazione, ma se si parla di un oggetto, quell'oggetto deve essere preciso, perfetto").
 - A blocchi restano solo avatar e set. L'oggetto di cui parla la storia si modella fedele al vero: superfici curve

@@ -96,6 +96,9 @@ e mette ogni suono nello stesso istante. Se la storia nomina un oggetto che non 
 `preset/blocchi/oggetti3d.js`. `copione controlla` si ferma se una battuta 3D non ha animazioni sulle parole.
 **A blocchi solo persone e ambienti** (Antonio, 2026-11-30): l'oggetto di cui parla la storia (le Crocs…) va
 modellato dettagliato e fedele al vero, mai a cubetti; si prova in `laboratorio/oggetti3d.html` prima del reel.
+**Tutto intero nella zona sicura** (Antonio, 2026-11-30: "vedo tutto troppo zoomato"): oggetti e soggetto stanno
+interi in x 12-83 %, y 13-84 %; la camera si allontana da sola (`preset/blocchi/camera.js` → `adatta`), sottotitoli 3D
+al centro. L'"avviso inquadratura" del build va sistemato prima di consegnare.
 Regole ed elenco di pose, oggetti e camere: `scrittura/regole/12-regia-frase-per-frase.md`. Esempio:
 `richieste/2026-11-28-velcro-cane-3d`.
 

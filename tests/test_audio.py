@@ -51,6 +51,21 @@ class SottotitoliCortiTest(unittest.TestCase):
         self.assertNotIn("Uno due tre quattro", ass)
 
 
+    def test_sottotitoli_al_centro_nel_3d(self):
+        # Antonio, 2026-11-30: zona sicura; nel 3D il blocco sta al centro, nel 2D resta in basso
+        f = voce.Sentence("Uno due tre", 0, 2, voce.word_timings("Uno due tre", 0, 2))
+        stile = lambda ass: next(r for r in ass.splitlines() if r.startswith("Style: Voce")).split(",")
+        self.assertEqual(stile(voce.build_ass([f], blocco=True, margin_centro=True))[-2], str(voce.MARGINE_CENTRO))
+        self.assertEqual(stile(voce.build_ass([f], blocco=True))[-2], "440")
+
+    def test_blocchi_non_si_sovrappongono(self):
+        a = voce.Sentence("Uno due", 0, 1.0, voce.word_timings("Uno due", 0, 1.0))
+        b = voce.Sentence("Tre quattro", 1.1, 2.0, voce.word_timings("Tre quattro", 1.1, 2.0))
+        righe = [r.split(",") for r in voce.build_ass([a, b], blocco=True).splitlines() if r.startswith("Dialogue")]
+        sec = lambda x: (lambda h, m, s: int(h) * 3600 + int(m) * 60 + float(s))(*x.split(":"))
+        for r1, r2 in zip(righe, righe[1:]):
+            self.assertLessEqual(sec(r1[2]), sec(r2[1]) + 1e-6)
+
 class FormatiCartoonTest(unittest.TestCase):
     def test_rehook_e_scena(self):
         data = {"formato": "curiosita", "resa": "2d", "copione": [

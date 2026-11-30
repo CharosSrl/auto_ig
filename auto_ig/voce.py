@@ -713,9 +713,12 @@ def pagine(words: list[Word], max_riga: int = 20, max_pagina: int = 38) -> list[
     return res
 
 
+MARGINE_CENTRO = 760   # px da sotto su 1920: sottotitoli al centro nei reel 3D
+
+
 def build_ass(sentences: list[Sentence], highlight: str = "#FFD166", text_color: str = "#FFFFFF",
               font: str = "DejaVu Sans", size: int = 90, margin_bottom: int = 560, corti: bool = False,
-              censura=None, blocco: bool = False) -> str:
+              censura=None, blocco: bool = False, margin_centro: bool = False) -> str:
     """Una riga di dialogo per parola: la frase intera, con la parola detta colorata e un po' più grande.
     Il tono della frase cambia colore/grandezza; "arrabbiata" fa anche tremare la frase (±shake gradi).
     corti=True: invece della frase intera si vede solo il pezzo di 1-3 parole in corso (una riga, più grande):
@@ -730,6 +733,8 @@ def build_ass(sentences: list[Sentence], highlight: str = "#FFD166", text_color:
         size = max(size, 104)
     elif blocco:
         size, margin_bottom, outline, shadow = 76, 440, 6, 3
+    if margin_centro:   # reel 3D: blocco a ~52-60 % dell'altezza, sotto le facce (zona sicura, Antonio 2026-11-30)
+        margin_bottom = MARGINE_CENTRO
     base = ass_color(text_color)
     head = f"""[Script Info]
 ScriptType: v4.00+
@@ -746,13 +751,16 @@ Style: Voce,{font},{size},{base},{base},&H00000000,&H64000000,-1,0,0,0,100,100,0
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = []
-    for s in sentences:
+    for si, s in enumerate(sentences):
+        # l'ultimo blocco resta 0,25 s dopo la frase, ma mai sopra il blocco della frase dopo (due blocchi impilati)
+        prossima = sentences[si + 1].words[0].start if si + 1 < len(sentences) and sentences[si + 1].words else None
+        coda = s.end + 0.25 if prossima is None else max(s.end, min(s.end + 0.25, prossima))
         tn = TONES.get(s.tone, TONES[""])
         hl, sc = ass_color(tn["highlight"] or highlight), tn["scale"]
         if blocco:
             for ix, k in pagine(s.words):
                 for i in ix:
-                    end = s.words[i + 1].start if i + 1 < len(s.words) else s.end + 0.25
+                    end = s.words[i + 1].start if i + 1 < len(s.words) else coda
                     parts = []
                     for n, j in enumerate(ix):
                         t = _esc(cz(s.words[j].text))

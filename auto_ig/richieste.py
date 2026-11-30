@@ -216,8 +216,10 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
     cz = censura.da_richiesta(data)               # parole forti: m*rte a schermo, intere nella voce
     # il cartello CTA ha già la sua scritta: niente sottotitoli doppi sotto
     sub = [x for x, r in zip(sentences, righe) if not (isinstance(r, dict) and (r.get("scheda") or {}).get("tipo") == "cta")]
+    # 3D: sottotitoli al centro, sotto le facce, come nel reel sulla zona sicura (Antonio, 2026-11-30)
+    centro = {"margin_centro": True} if formati.scena(data) == "blocchi3d" else {}
     o["ass"].write_text(voce.build_ass(sub, highlight=colors["accento"], corti=data.get("sottotitoli") == "corti",
-                                       blocco=data.get("sottotitoli", "blocco") == "blocco", censura=cz))
+                                       blocco=data.get("sottotitoli", "blocco") == "blocco", censura=cz, **centro))
     o["tempi"].write_text(json.dumps(voce.timings_dict(sentences), indent=2, ensure_ascii=False))
     scene_text = data.get("testo_scena") or (data.get("titolo", "") if formati.scena(data) == "testo" else "")
     _prepara_foto(folder)

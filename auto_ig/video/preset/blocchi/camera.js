@@ -3,6 +3,16 @@
 //   TIPI: primoPiano, mezzoBusto, figura, quinta, campoLargo, dalBasso, orbita, carrello, dettaglio
 //   scossa(t, colpi)  -> offset [x, y] da sommare (colpi = tempi in s dei boom)
 // Il movimento è sempre un po' vivo: push-in lento e "mano" leggera, mai camera ferma.
+//
+// ZONA SICURA (Antonio, 2026-11-30: "vedo tutto troppo zoomato, gli oggetti non rientrano nell'inquadratura"; reference:
+// reel sulla safe zone di Instagram). Tutto quello che conta sta in x 12-83 % (a destra ci sono i bottoni) e y 13-84 %
+// (sotto c'è la caption). Il centro ottico è il centro della zona sicura (setViewOffset). `s.scatole` = Box3 da tenere
+// INTERE in zona: la camera allontana da sola (mai avvicina) finché ci stanno; `dettaglio` invece si mette alla
+// distanza giusta perché l'oggetto riempia la zona con un po' d'aria (niente più Crocs giganti tagliate).
+// `s.oggetti` = Box3 degli oggetti di scena: se uno è visto anche solo in parte, deve stare tutto dentro.
+
+export const ZONA = { x0: 0.12, x1: 0.83, y0: 0.13, y1: 0.84 };
+const W = 1080, H = 1920;
 
 export const TIPI_CAMERA = ['primoPiano', 'mezzoBusto', 'figura', 'gruppo', 'quinta', 'campoLargo', 'dalBasso', 'orbita', 'carrello', 'dettaglio'];
 
@@ -29,11 +39,11 @@ export function inquadra(THREE, cam, s, u = 0, t = 0) {
   const dirDa = (dist, alt, ang) => { const d = chi ? davanti(THREE, chi) : V(0, 0, 1); d.applyAxisAngle(V(0, 1, 0), ang); return d.multiplyScalar(dist).add(V(0, alt, 0)); };
   switch (s.tipo) {
     case 'primoPiano': {                                // testa e spalle, push-in lento
-      const dist = (s.dist || 6.2) * (1 - 0.12 * ease(u));
+      const dist = (s.dist || 7.2) * (1 - 0.12 * ease(u));
       mira = testa.clone().add(V(0, -0.35, 0)); pos = mira.clone().add(dirDa(dist, 0.25, angolo)); break;
     }
     case 'mezzoBusto': {
-      const dist = (s.dist || 9.5) * (1 - 0.08 * ease(u));
+      const dist = (s.dist || 10.5) * (1 - 0.08 * ease(u));
       mira = testa.clone().add(V(0, -1.3, 0)); pos = mira.clone().add(dirDa(dist, 0.6, angolo)); break;
     }
     case 'figura': {
@@ -71,9 +81,99 @@ export function inquadra(THREE, cam, s, u = 0, t = 0) {
     }
     default: mira = testa; pos = testa.clone().add(V(0, 0, 8));
   }
+  cam.fov = fov;
+  const cx = (ZONA.x0 + ZONA.x1) / 2, cy = (ZONA.y0 + ZONA.y1) / 2;
+  cam.setViewOffset(W, H, (0.5 - cx) * W, (0.5 - cy) * H, W, H);   // il centro ottico al centro della zona sicura
+  cam.updateProjectionMatrix();
+  const esito = adatta(THREE, cam, pos, mira, s.scatole || [], s.oggetti || [], s.tipo === 'dettaglio' && (s.scatole || []).length ? 'riempi' : 'indietro');
   const [hx, hy] = mano(t, s.mano ?? 1), [sx, sy] = scossa(t, s.colpi || []);
   pos.x += hx + sx; pos.y += hy + sy;
-  cam.fov = fov; cam.updateProjectionMatrix();
   cam.position.copy(pos); cam.lookAt(mira);
+  return esito;
   if (s.rollio) cam.rotation.z += s.rollio * Math.sin(u * Math.PI);
+}
+
+// ---------------------------------------------------------------- zona sicura
+const _v = { p: null };
+function angoli(THREE, b) {
+  if (b.angoli) return b.angoli;
+  const out = [];
+  for (let i = 0; i < 8; i++) out.push(new THREE.Vector3(i & 1 ? b.max.x : b.min.x, i & 2 ? b.max.y : b.min.y, i & 4 ? b.max.z : b.min.z));
+  return out;
+}
+
+// scatola "stretta" di un oggetto: calcolata nel SUO sistema (ruota con lui) e solo con le parti visibili; un Box3
+// del mondo su un oggetto girato è molto più grande dell'oggetto e farebbe allontanare la camera per niente.
+export function scatola(THREE, obj, nome) {
+  obj.updateMatrixWorld(true);
+  const inv = obj.matrixWorld.clone().invert(), b = new THREE.Box3(), tmp = new THREE.Box3(), m = new THREE.Matrix4();
+  obj.traverseVisible((o) => {
+    if (!o.isMesh || !o.geometry || o.userData.fuoriInquadratura) return;   // effetti (gocce, pozze) esclusi
+    if (o.isInstancedMesh) { o.computeBoundingBox(); tmp.copy(o.boundingBox); }
+    else { if (!o.geometry.boundingBox) o.geometry.computeBoundingBox(); tmp.copy(o.geometry.boundingBox); }
+    if (tmp.isEmpty()) return;
+    b.union(tmp.applyMatrix4(m.multiplyMatrices(inv, o.matrixWorld)));
+  });
+  if (b.isEmpty()) return null;
+  const angoliL = angoli(THREE, b);
+  return { nome, angoli: angoliL.map((a) => a.applyMatrix4(obj.matrixWorld)) };
+}
+
+// dove cadono gli angoli di una scatola: 'dentro' (tutta in zona sicura), 'fuori' (non si vede proprio), 'tagliata'
+function stato(THREE, cam, b, margine) {
+  let inZona = 0, davanti = 0, x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+  const p = _v.p || (_v.p = new THREE.Vector3()), c = new THREE.Vector3();
+  for (const a of angoli(THREE, b)) {
+    c.copy(a).applyMatrix4(cam.matrixWorldInverse);
+    if (c.z > -cam.near) continue;                                  // dietro la camera
+    davanti++;
+    p.copy(a).project(cam);
+    const fx = (p.x + 1) / 2, fy = (1 - p.y) / 2;
+    x0 = Math.min(x0, fx); x1 = Math.max(x1, fx); y0 = Math.min(y0, fy); y1 = Math.max(y1, fy);
+    if (fx >= ZONA.x0 + margine && fx <= ZONA.x1 - margine && fy >= ZONA.y0 + margine && fy <= ZONA.y1 - margine) inZona++;
+  }
+  if (inZona === 8) return 'dentro';
+  // si vede se il suo rettangolo sullo schermo tocca l'immagine (anche quando nessun angolo ci cade dentro)
+  const visto = davanti > 0 && x1 > 0 && x0 < 1 && y1 > 0 && y0 < 1;
+  return visto ? 'tagliata' : 'fuori';
+}
+
+// Tiene le scatole intere nella zona sicura: punta la camera al loro centro e la allontana lungo la stessa direzione
+// quanto basta ('indietro': mai più vicina di com'era; 'riempi': alla distanza giusta, per i dettagli).
+// Modifica `pos` e `mira`; ritorna i nomi di ciò che resta tagliato (dovrebbe essere vuoto).
+const LIMITE = 6;                                                   // al massimo 6 volte la distanza prevista
+export function adatta(THREE, cam, pos, mira, scatole, oggetti, modo = 'indietro') {
+  const dir = pos.clone().sub(mira), D0 = dir.length();
+  const metti = (D, m = mira) => {
+    cam.position.copy(m).addScaledVector(dir, D);
+    if (cam.position.y < 0.35) cam.position.y = 0.35;               // mai sotto il pavimento
+    cam.lookAt(m); cam.updateMatrixWorld(true);
+  };
+  if (D0 < 1e-6 || (!scatole.length && !oggetti.length)) { metti(0); cam.position.copy(pos); cam.lookAt(mira); cam.updateMatrixWorld(true); return []; }
+  dir.divideScalar(D0);
+  const margine = modo === 'riempi' ? 0.05 : 0.025;
+  const tutteDentro = (lista) => lista.every((b) => stato(THREE, cam, b, margine) === 'dentro');
+  const centro = (lista) => { const bb = new THREE.Box3(); for (const b of lista) for (const v of angoli(THREE, b)) bb.expandByPoint(v); return bb.getCenter(new THREE.Vector3()); };
+  // gli oggetti visti anche solo in parte dalla camera prevista vanno tenuti interi
+  metti(D0);
+  let tenere = [...scatole, ...oggetti.filter((b) => stato(THREE, cam, b, margine) === 'tagliata')];
+  if (modo !== 'riempi' && tutteDentro(tenere)) { pos.copy(cam.position); return []; }
+  let D = D0;
+  for (let giro = 0; giro < 3; giro++) {
+    // punta al centro di quello che va tenuto: così basta allontanarsi meno
+    const c = centro(tenere);
+    mira.copy(c);
+    const ok = (x) => { metti(x); return tutteDentro(tenere); };
+    let lo = modo === 'riempi' ? D0 * 0.2 : D0, hi = D0 * LIMITE;
+    if (!ok(hi)) { D = hi; break; }
+    if (modo !== 'riempi' && ok(lo)) { D = lo; }
+    else { for (let k = 0; k < 20; k++) { const m = (lo + hi) / 2; if (ok(m)) hi = m; else lo = m; } D = hi; }
+    metti(D);
+    const nuovi = oggetti.filter((b) => !tenere.includes(b) && stato(THREE, cam, b, margine) === 'tagliata');
+    if (!nuovi.length) break;
+    tenere = tenere.concat(nuovi); modo = 'indietro';
+  }
+  metti(D);
+  pos.copy(cam.position);
+  return tenere.filter((b) => stato(THREE, cam, b, margine) !== 'dentro').map((b) => b.nome || '?');
 }
