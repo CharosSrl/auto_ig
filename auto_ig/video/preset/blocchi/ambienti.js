@@ -4,7 +4,7 @@
 // I personaggi stanno intorno all'origine e guardano verso +z (verso la camera).
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -286,6 +286,37 @@ const COSTRUTTORI = {
     for (let i = 0; i < 6; i++) { const n = new THREE.Group(); n.position.set(-50 + i * 20, 22 + r() * 8, -80); g.add(n); for (let k = 0; k < 3; k++) cubo(THREE, n, 6 - k, 2.2, 3, '#ffffff', k * 3 - 3, k === 1 ? 1 : 0, 0, { r: 0.9, ombra: false }); }
     return { cielo: '#9fd6ff', nebbia: ['#cfe9ff', 80, 300] };
   },
+  // 2026-12-01 (reel del piumino): la piccola fabbrica in un paesino di montagna, tutto innevato
+  fabbrica(THREE, g) {
+    pavimento(THREE, g, 400, 400, '#eef3f9');
+    const r = rnd(41), neve = P(THREE, '#ffffff', { roughness: 0.85 });
+    const sent = new THREE.Mesh(new THREE.PlaneGeometry(6, 60), P(THREE, '#d7dfe8')); sent.rotation.x = -Math.PI / 2; sent.position.set(0, 0.02, -20); sent.receiveShadow = true; g.add(sent);
+    for (const [x, z, s, h] of [[-50, -80, 30, 44], [-14, -95, 38, 56], [26, -85, 30, 46], [60, -100, 34, 50], [-80, -100, 32, 44]]) {
+      const m = new THREE.Mesh(new THREE.ConeGeometry(s, h, 7), P(THREE, '#8a9bb5', { flatShading: true })); m.position.set(x, h / 2 - 1, z); g.add(m);
+      const n = new THREE.Mesh(new THREE.ConeGeometry(s * 0.55, h * 0.55, 7), P(THREE, '#ffffff', { flatShading: true })); n.position.set(x, h - 1 - h * 0.275 + 0.3, z); g.add(n);
+    }
+    const pino = (x, z, s = 1) => {
+      const a = new THREE.Group(); a.position.set(x, 0, z); a.scale.setScalar(s); g.add(a);
+      cubo(THREE, a, 0.7, 2, 0.7, '#7a4b2a', 0, 1, 0, { r: 0.1 });
+      for (let i = 0; i < 3; i++) {
+        const c = new THREE.Mesh(new THREE.ConeGeometry(2.4 - i * 0.6, 2.6, 7), P(THREE, ['#2f6d4a', '#357a52', '#3d875a'][i], { flatShading: true })); c.position.y = 2.6 + i * 1.5; c.castShadow = true; a.add(c);
+        const k = new THREE.Mesh(new THREE.ConeGeometry((2.4 - i * 0.6) * 0.62, 1.1, 7), neve); k.position.y = 3.3 + i * 1.5; a.add(k);   // neve sui rami
+      }
+    };
+    for (let i = 0; i < 14; i++) pino(-48 + i * 7 + r() * 2, -24 - r() * 16, 1 + r() * 0.8);
+    for (const [x, z] of [[-13, -4], [14, -6], [19, 2], [-18, 3]]) pino(x, z, 1.3);
+    // la fabbrica: capannone di mattoni con il tetto innevato, la ciminiera e l'insegna
+    const f = casa(THREE, g, 0, -13, { w: 16, h: 6.5, d: 9, col: '#b5734f', tetto: '#5a6470', seed: 5, scritta: 'FABBRICA' });
+    cubo(THREE, f, 17.2, 0.5, 10.2, '#ffffff', 0, 6.5 + 6.5 * 0.38 - 0.1, 0, { r: 0.2 }).scale.set(1, 1, 1);
+    cubo(THREE, f, 1.4, 6, 1.4, '#8f5a3f', 5.5, 9.5, -1.5, { r: 0.05 });
+    cubo(THREE, f, 1.6, 0.4, 1.6, '#ffffff', 5.5, 12.6, -1.5, { r: 0.1 });
+    for (let i = 0; i < 4; i++) { const fumo = new THREE.Mesh(new THREE.SphereGeometry(0.9 + i * 0.35, 12, 10), P(THREE, '#e9edf2', { transparent: true, opacity: 0.85 - i * 0.15 })); fumo.position.set(5.5 + i * 0.9, 13.6 + i * 1.3, -1.5); f.add(fumo); }
+    // cumuli di neve e fiocchi fermi nell'aria
+    for (let i = 0; i < 14; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(1 + r() * 1.4, 14, 10), neve); c.scale.y = 0.35; c.position.set(-22 + r() * 44, 0, -8 + r() * 14); if (Math.abs(c.position.x) < 6 && c.position.z > -6) continue; c.receiveShadow = true; g.add(c); }
+    const fiocco = P(THREE, '#ffffff', { emissive: '#ffffff', emissiveIntensity: 0.3 });
+    for (let i = 0; i < 160; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 4), fiocco); m.position.set(-30 + r() * 60, 0.5 + r() * 18, -25 + r() * 40); m.userData.fuoriInquadratura = true; g.add(m); }
+    return { cielo: '#bcd6ee', nebbia: ['#dde9f5', 60, 170] };
+  },
   // il mondo visto al microscopio: fondo scuro con un alone e bollicine che galleggiano
   macro(THREE, g) {
     const fondo = tela(THREE, 512, 512, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h * 0.45, 20, w / 2, h / 2, w * 0.7); gr.addColorStop(0, '#3b5f7a'); gr.addColorStop(0.6, '#16283d'); gr.addColorStop(1, '#070d18'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
@@ -301,7 +332,7 @@ export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
   const info = (COSTRUTTORI[nome] || COSTRUTTORI.citta)(THREE, g, o) || {};
   scene.background = new THREE.Color(info.cielo || '#9fd3ff');
   if (info.nebbia) scene.fog = new THREE.Fog(info.nebbia[0], info.nebbia[1], info.nebbia[2]);
-  const L = luci(THREE, scene, renderer, { cielo: nome === 'tg' ? '#9fb8ff' : '#bfe3ff', terra: ['citta', 'parco', 'montagna'].includes(nome) ? '#7cbf5a' : '#c9a37a', sole: info.interno ? 1.8 : 2.6 });
+  const L = luci(THREE, scene, renderer, { cielo: nome === 'tg' ? '#9fb8ff' : '#bfe3ff', terra: ['citta', 'parco', 'montagna'].includes(nome) ? '#7cbf5a' : nome === 'fabbrica' ? '#e8eef5' : '#c9a37a', sole: info.interno ? 1.8 : 2.6 });
   const posti = { centro: [0, 2], sinistra: [-3.2, 2], destra: [3.2, 2], dietro: [0, -4], lontano: [10, -2] };
   if (nome === 'tg') Object.assign(posti, { centro: [0, -0.6], sinistra: [-3.2, -0.6], destra: [3.2, -0.6] });
   return { gruppo: g, luci: L, posti, nome, aggiorna() {} };

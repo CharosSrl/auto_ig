@@ -12,13 +12,10 @@ import { creaOggetto } from '../preset/blocchi/oggetti3d.js';
 
 const q = new URLSearchParams(location.search);
 const tipo = q.get('tipo') || 'crocs', S = +(q.get('s') || 420), fai = q.get('fai'), K = +(q.get('k') || 0.6);
-const viste = q.get('vista') === 'fronte' ? [['copertina', [0, 2.2, 7.5], [0, 2.0, 0]]] : [
-  ['3/4 davanti', [5.5, 3.6, 6.5], [0, 0.9, 0.3]],
-  ['lato', [8.5, 1.6, 0.2], [0, 0.8, 0.2]],
-  ['dall\'alto', [0.4, 8.5, 1.2], [0, 0.6, 0.2]],
-  ['dietro', [-3.5, 3.2, -7.5], [0, 0.9, -0.5]],
-  ['sotto', [3.5, -5.5, 2.5], [0, 0.3, 0.2]],
-  ['punta da vicino', [1.8, 2.6, 4.6], [0, 1.0, 1.4]],
+// viste come direzioni: la distanza si adatta alla grandezza dell'oggetto (piumino, tenda, crocs…)
+const viste = q.get('vista') === 'fronte' ? [['fronte', [0, 0.25, 1], 1]] : [
+  ['3/4 davanti', [0.65, 0.45, 0.8], 1], ['lato', [1, 0.15, 0.02], 1], ['dall\'alto', [0.05, 1, 0.14], 1],
+  ['dietro', [-0.4, 0.4, -0.9], 1], ['sotto', [0.4, -0.65, 0.3], 1], ['da vicino', [0.5, 0.35, 0.8], 0.5],
 ];
 const per = 3, W = per * S, H = Math.ceil(viste.length / per) * S;
 const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
@@ -35,12 +32,14 @@ sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.03; Object.assign(
 const fill = new THREE.DirectionalLight('#dfe9ff', 0.6); fill.position.set(-8, 6, 8);
 scene.add(new THREE.HemisphereLight('#cfe6ff', '#b39b84', 1.4), sun, fill);
 
-const def = { tipo, colore: q.get('colore') || undefined, dove: [0, 0, 0], azioni: fai ? [{ al: 0, fai }] : [] };
+const def = { tipo, colore: q.get('colore') || undefined, dove: [0, 0, 0], ...(q.get('def') ? JSON.parse(q.get('def')) : {}), azioni: fai ? [{ al: 0, fai }] : [] };
 const o = creaOggetto(THREE, def, { avatar: () => null, oggetto: () => null }); scene.add(o.gruppo);
 o.aggiorna(fai ? K : 0, 1.0);
 
-viste.forEach(([nome, pos, guarda], i) => {
-  const cam = new THREE.PerspectiveCamera(36, 1, 0.05, 200); cam.position.set(...pos); cam.lookAt(...guarda);
+const bb = new THREE.Box3().setFromObject(o.gruppo), ctr = bb.getCenter(new THREE.Vector3()), rag = bb.getSize(new THREE.Vector3()).length() / 2;
+viste.forEach(([nome, dir, f], i) => {
+  const cam = new THREE.PerspectiveCamera(36, 1, 0.05, 400);
+  cam.position.copy(ctr).addScaledVector(new THREE.Vector3(...dir).normalize(), rag * 3.4 * f); cam.lookAt(ctr);
   pav.visible = nome !== 'sotto';
   const col = i % per, rig = Math.floor(i / per), x = col * S, y = H - (rig + 1) * S;
   renderer.setViewport(x, y, S, S); renderer.setScissor(x, y, S, S); renderer.render(scene, cam);
