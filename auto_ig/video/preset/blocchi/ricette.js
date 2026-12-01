@@ -100,6 +100,17 @@ export const RICETTE = {
   signora2: { pelle: 2, capelli: 'caschetto', colCapelli: '#6b3f22', occhi: 'assonnati',
     sopra: { tipo: 'maglione', colore: '#7fae8c', colore2: '#ffffff' }, sotto: { tipo: 'gonna', colore: '#7a4a2a' },
     scarpe: { tipo: 'anfibi', colore: '#141414' }, accessori: ['occhiali'] },
+  // storia del bomber (2026-12-03): "tu" col bomber verde salvia sulla felpa, il pilota col bomber e il casco in
+  // mano no: capelli corti, pantaloni da volo; il pilota2 è il compagno di squadriglia
+  tuBomber: { pelle: 2, capelli: 'ciuffo', colCapelli: '#2b1a10', occhi: 'furbi', sopracciglia: 'folte',
+    sopra: { tipo: 'bomber', colore: '#5d6849', colore2: '#3f4636' }, sotto: { tipo: 'cargo', colore: '#2a2d36' },
+    scarpe: { tipo: 'sneaker', colore: '#f7f7f7', colore2: '#1d1d1f' }, accessori: ['catenina'] },
+  pilota: { pelle: 1, capelli: 'rasati', colCapelli: '#5a3a22', occhi: 'tondi', sopracciglia: 'folte',
+    sopra: { tipo: 'bomber', colore: '#5d6849', colore2: '#3f4636' }, sotto: { tipo: 'cargo', colore: '#55603f' },
+    scarpe: { tipo: 'anfibi', colore: '#1d1d1f' } },
+  pilota2: { pelle: 4, capelli: 'corti', colCapelli: '#1a1210', occhi: 'sottili',
+    sopra: { tipo: 'bomber', colore: '#5d6849', colore2: '#3f4636' }, sotto: { tipo: 'cargo', colore: '#55603f' },
+    scarpe: { tipo: 'anfibi', colore: '#1d1d1f' }, accessori: ['occhialiSole'] },
   conduttore: { pelle: 2, capelli: 'corti', colCapelli: '#1f140c', occhi: 'tondi', sopracciglia: 'folte',
     sopra: { tipo: 'giacca', colore: '#2b3a67', colore2: '#ffffff' }, sotto: { tipo: 'pantaloni', colore: '#2b3a67' },
     scarpe: { tipo: 'stivali', colore: '#1d1d1f' } },

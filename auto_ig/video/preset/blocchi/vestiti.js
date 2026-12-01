@@ -1,6 +1,8 @@
 // PRESET blocchi — vestiti dipinti sulle facce dei blocchi (busto, braccia, gambe) + pezzi 3D (cappuccio, gonna).
 //   materialiVestiti(THREE, ricetta) -> { busto:[6], braccio:{s:[6], d:[6]}, gamba:{s:[6], d:[6]} }
-//   SOPRA: tshirt, canotta, felpa, camicia, giacca, tuta, maglione, piumino (2026-12-01: canali trapuntati lucidi + collo alto)        stampa: logo, cuore, stella, righe, smile, numero, fulmine
+//   SOPRA: tshirt, canotta, felpa, camicia, giacca, tuta, maglione, piumino (2026-12-01: canali trapuntati lucidi + collo alto),
+//          bomber (2026-12-03: MA-1, nylon con le pieghe, coste in vita/polsi/collo, zip, tasche a patta, taschino sulla
+//          manica; colore2 = coste; `rovescio: true` = messo al contrario, arancione fuori, senza tasche)        stampa: logo, cuore, stella, righe, smile, numero, fulmine
 //   SOTTO: jeans, pantaloni, tuta, pantaloncini, gonna, cargo
 import { FACCE, tela, tono, plastica } from './geometria.js';
 
@@ -79,7 +81,7 @@ function busto(ctx, w, h, faccia, r) {
   rumore(ctx, w, h, '#000', 0.05);
   const front = faccia === 'davanti', back = faccia === 'dietro';
   if (faccia === 'sopra') {                             // spalle: scollo visto dall'alto
-    if (so.tipo !== 'felpa' && so.tipo !== 'piumino') { ctx.fillStyle = pelle; tondoRett(ctx, w * 0.36, h * 0.18, w * 0.28, h * 0.64, 18); ctx.fill(); }
+    if (so.tipo !== 'felpa' && so.tipo !== 'piumino' && so.tipo !== 'bomber') { ctx.fillStyle = pelle; tondoRett(ctx, w * 0.36, h * 0.18, w * 0.28, h * 0.64, 18); ctx.fill(); }
     if (so.tipo === 'canotta') { ctx.fillStyle = pelle; ctx.fillRect(0, 0, w * 0.2, h); ctx.fillRect(w * 0.8, 0, w * 0.2, h); }
     return;
   }
@@ -99,7 +101,7 @@ function busto(ctx, w, h, faccia, r) {
   // orlo della maglia
   ctx.fillStyle = scuro; ctx.fillRect(0, vita - 8, w, 8);
   // cuciture (2026-12-01, studio Roblox: tessuti con le impunture): sopra l'orlo e la cucitura laterale
-  if (so.tipo !== 'piumino') {
+  if (so.tipo !== 'piumino' && so.tipo !== 'bomber') {
     cucitura(ctx, 4, vita - 15, w - 4, vita - 15, tono(c, -0.32));
     if (faccia === 'destra' || faccia === 'sinistra') cucitura(ctx, w / 2, 6, w / 2, vita - 18, tono(c, -0.25));
   }
@@ -139,6 +141,27 @@ function busto(ctx, w, h, faccia, r) {
     if (so.stampa) stampa(ctx, w / 2, h * 0.3, w * 0.14, so.stampa === 'righe' ? 'logo' : so.stampa, c, sotto2);
     return;
   }
+  if (so.tipo === 'bomber') {                          // MA-1: sbuffo sopra la fascia a coste, zip, tasche con la patta
+    const rib = c2;
+    ctx.fillStyle = rib; ctx.fillRect(0, vita - 30, w, 26);
+    ctx.strokeStyle = tono(rib, -0.25); ctx.lineWidth = 2; for (let x = 3; x < w; x += 7) { ctx.beginPath(); ctx.moveTo(x, vita - 30); ctx.lineTo(x, vita - 4); ctx.stroke(); }
+    const gr = ctx.createLinearGradient(0, vita - 62, 0, vita - 30); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.6, 'rgba(255,255,255,0.10)'); gr.addColorStop(1, 'rgba(0,0,0,0.28)');
+    ctx.fillStyle = gr; ctx.fillRect(0, vita - 62, w, 32);                    // lo sbuffo che ricade sulla fascia
+    ctx.strokeStyle = tono(c, -0.22); ctx.lineWidth = 2.5; ctx.globalAlpha = 0.55;
+    for (const [x0, y0, x1, y1] of [[0.12, 0.62, 0.3, 0.7], [0.7, 0.7, 0.88, 0.62], [0.15, 0.3, 0.32, 0.36], [0.68, 0.36, 0.86, 0.3]]) { ctx.beginPath(); ctx.moveTo(w * x0, h * y0); ctx.quadraticCurveTo(w * (x0 + x1) / 2, h * (y0 + y1) / 2 + 6, w * x1, h * y1); ctx.stroke(); }
+    ctx.globalAlpha = 1;
+    if (front) {
+      ctx.fillStyle = '#2b2d2a'; ctx.fillRect(w / 2 - 4, 0, 8, vita - 30);
+      ctx.fillStyle = '#c9ccd2'; tondoRett(ctx, w / 2 - 6, h * 0.08, 12, 18, 3); ctx.fill();
+      ctx.strokeStyle = '#c9ccd2'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(w / 2, h * 0.08 + 26, 6, 0, 7); ctx.stroke();
+      if (!so.rovescio) for (const sx of [-1, 1]) {
+        ctx.save(); ctx.translate(w / 2 + sx * w * 0.26, h * 0.6); ctx.rotate(sx * -0.38);
+        ctx.fillStyle = tono(c, -0.1); tondoRett(ctx, -w * 0.12, -10, w * 0.24, 22, 4); ctx.fill();
+        ctx.strokeStyle = tono(c, -0.35); ctx.lineWidth = 2; ctx.stroke(); ctx.fillStyle = '#c9ccd2'; ctx.beginPath(); ctx.arc(0, 4, 3.5, 0, 7); ctx.fill(); ctx.restore();
+      }
+    }
+    return;
+  }
   if (so.tipo === 'piumino' && front) {                 // zip centrale col cursore
     ctx.fillStyle = '#1a1a1c'; ctx.fillRect(w / 2 - 4, 0, 8, vita - 8);
     ctx.fillStyle = '#c9ccd2'; tondoRett(ctx, w / 2 - 7, h * 0.05, 14, 24, 3); ctx.fill();
@@ -160,7 +183,7 @@ function braccio(ctx, w, h, faccia, r, lato) {
   const so = r.sopra, c = so.colore, c2 = so.colore2 || tono(c, -0.35), pelle = r.pelleHex, scuro = tono(c, -0.28);
   ctx.fillStyle = pelle; ctx.fillRect(0, 0, w, h);
   if (faccia === 'sotto') return;
-  const lunga = ['felpa', 'camicia', 'giacca', 'tuta', 'maglione', 'piumino'].includes(so.tipo);
+  const lunga = ['felpa', 'camicia', 'giacca', 'tuta', 'maglione', 'piumino', 'bomber'].includes(so.tipo);
   const fine = so.tipo === 'canotta' ? 0 : lunga ? h * 0.82 : h * 0.36;
   if (faccia === 'sopra') { if (fine) { ctx.fillStyle = c; ctx.fillRect(0, 0, w, h); } return; }
   if (!fine) return;
@@ -175,6 +198,16 @@ function braccio(ctx, w, h, faccia, r, lato) {
     if (esterno) { ctx.fillStyle = c2; ctx.fillRect(w * 0.2, 0, w * 0.18, fine - 16); ctx.fillRect(w * 0.55, 0, w * 0.18, fine - 16); }
   }
   if (so.tipo === 'giacca' || so.tipo === 'camicia') { ctx.fillStyle = tono(c, -0.12); ctx.fillRect(0, fine - 28, w, 12); }
+  if (so.tipo === 'bomber') {                          // polsino a coste alto, pieghe a fisarmonica, taschino portapenne a sinistra
+    ctx.fillStyle = c2; ctx.fillRect(0, fine - 26, w, 26); ctx.strokeStyle = tono(c2, -0.25); ctx.lineWidth = 2; for (let x = 3; x < w; x += 7) { ctx.beginPath(); ctx.moveTo(x, fine - 26); ctx.lineTo(x, fine); ctx.stroke(); }
+    ctx.strokeStyle = tono(c, -0.25); ctx.globalAlpha = 0.5; ctx.lineWidth = 2.5; for (let y = fine - 70; y < fine - 30; y += 12) { ctx.beginPath(); ctx.moveTo(2, y); ctx.quadraticCurveTo(w / 2, y + 7, w - 2, y); ctx.stroke(); } ctx.globalAlpha = 1;
+    const esterno = (lato > 0 && faccia === 'destra') || (lato > 0 && faccia === 'davanti');
+    if (esterno && !so.rovescio) {
+      ctx.fillStyle = tono(c, -0.08); tondoRett(ctx, w * 0.2, h * 0.14, w * 0.6, h * 0.2, 5); ctx.fill(); ctx.strokeStyle = tono(c, -0.35); ctx.lineWidth = 2; ctx.stroke();
+      ctx.fillStyle = '#2b2d2a'; ctx.fillRect(w * 0.25, h * 0.15, w * 0.5, 4);
+      ctx.fillStyle = tono(c, -0.3); for (const k of [0.32, 0.5, 0.68]) ctx.fillRect(w * k - 3, h * 0.08, 6, h * 0.07);
+    }
+  }
 }
 
 // ---------- gamba ----------
@@ -224,7 +257,7 @@ function seiFacce(THREE, wu, hu, du, fn, ex = {}) {
 }
 
 export function materialiVestiti(THREE, r, M) {
-  const lucido = r.sopra.tipo === 'piumino' ? { roughness: 0.3 } : {};     // il nylon del piumino luccica
+  const lucido = r.sopra.tipo === 'piumino' ? { roughness: 0.3 } : r.sopra.tipo === 'bomber' ? { roughness: 0.42, ...(r.sopra.rovescio ? { emissive: r.sopra.colore, emissiveIntensity: 0.12 } : {}) } : {};     // il nylon del piumino luccica
   return {
     busto: seiFacce(THREE, M.busto.w, M.busto.h, M.busto.d, (c, w, h, f) => busto(c, w, h, f, r), lucido),
     braccio: { s: seiFacce(THREE, M.braccio.w, M.braccio.h, M.braccio.d, (c, w, h, f) => braccio(c, w, h, f, r, -1), lucido),
@@ -247,6 +280,11 @@ export function pezziVestiti(THREE, r, av) {
   if (r.sopra.tipo === 'piumino') {                    // collo alto imbottito intorno al collo
     const m = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.17, 14, 32), plastica(THREE, r.sopra.colore, { roughness: 0.3 }));
     m.rotation.x = Math.PI / 2; m.scale.set(1.15, 0.85, 1.6); m.position.set(0, 2.08, 0); m.castShadow = true;
+    av.busto.add(m); out.push(m);
+  }
+  if (r.sopra.tipo === 'bomber') {                     // collo a coste del MA-1
+    const m = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.13, 10, 32), plastica(THREE, r.sopra.colore2 || tono(r.sopra.colore, -0.35), { roughness: 0.95 }));
+    m.rotation.x = Math.PI / 2; m.scale.set(1.15, 0.85, 1.35); m.position.set(0, 2.06, 0); m.castShadow = true; m.userData.vestito = true;
     av.busto.add(m); out.push(m);
   }
   if (r.sotto.tipo === 'gonna') {

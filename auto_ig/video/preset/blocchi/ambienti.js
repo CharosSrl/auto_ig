@@ -4,7 +4,7 @@
 // I personaggi stanno intorno all'origine e guardano verso +z (verso la camera).
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -435,6 +435,84 @@ const COSTRUTTORI = {
     for (let i = 0; i < 12; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(1 + r() * 1.4, 14, 10), neve); c.scale.y = 0.35; c.position.set(-22 + r() * 44, 0, -8 + r() * 14); if (Math.abs(c.position.x) < 7 && c.position.z > -8) continue; c.receiveShadow = true; g.add(c); }
     return { cielo: '#b8d6f2', nebbia: ['#e2ecf7', 60, 180] };
   },
+  // bosco fitto di pini con una radura (2026-12-03, storia del bomber): il pilota caduto in mezzo agli alberi.
+  // Pini instanziati (tanti, leggeri), un ventaglio aperto verso +z così la camera da terra vede la radura,
+  // sassi, un tronco caduto, felci. Visto dall'alto il verde del bomber si perde tra gli alberi.
+  bosco(THREE, g) {
+    pavimento(THREE, g, 400, 400, '#4f7d36');
+    const radura = new THREE.Mesh(new THREE.CircleGeometry(7, 40), P(THREE, '#6f9b45')); radura.rotation.x = -Math.PI / 2; radura.position.y = 0.02; radura.receiveShadow = true; g.add(radura);
+    const r = rnd(31), pos = [];
+    for (let x = -66; x <= 66; x += 3.4) for (let z = -70; z <= 40; z += 3.4) {
+      const px = x + (r() - 0.5) * 2.6, pz = z + (r() - 0.5) * 2.6, d = Math.hypot(px, pz);
+      if (d < 7.5) continue;
+      if (pz > -3 && Math.abs(px) < 6 + (pz + 3) * 1.1) continue;                    // ventaglio aperto verso la camera
+      pos.push([px, pz, 1.1 + r() * 1.1, r() * 6.28]);
+    }
+    const dummy = new THREE.Object3D(), col = new THREE.Color();
+    const tronco = new THREE.InstancedMesh(boxTondo(THREE, 0.7, 2.2, 0.7, 0.1, 2), P(THREE, '#6b4428'), pos.length); tronco.castShadow = true; g.add(tronco);
+    const verdi = [['#24573a', '#2c6a43', '#35784b'], ['#2a5f3a', '#326f45', '#3d8250'], ['#1f4f35', '#286241', '#2f6f47']];
+    const strati = [0, 1, 2].map((i) => { const m = new THREE.InstancedMesh(new THREE.ConeGeometry(2.5 - i * 0.62, 2.8, 8), P(THREE, '#ffffff', { flatShading: true }), pos.length); m.castShadow = true; m.receiveShadow = true; g.add(m); return m; });
+    pos.forEach(([x, z, s, ry], k) => {
+      dummy.position.set(x, 1.1 * s, z); dummy.rotation.set(0, ry, 0); dummy.scale.setScalar(s); dummy.updateMatrix(); tronco.setMatrixAt(k, dummy.matrix);
+      const v = verdi[k % 3];
+      strati.forEach((m, i) => { dummy.position.set(x, (2.8 + i * 1.6) * s, z); dummy.updateMatrix(); m.setMatrixAt(k, dummy.matrix); m.setColorAt(k, col.set(v[i])); });
+    });
+    // il corridoio e il sottobosco: cespugli bassi e felci (non coprono la radura)
+    const cesp = (x, z, s) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.scale.setScalar(s); g.add(c); for (let i = 0; i < 4; i++) cubo(THREE, c, 1.6 - i * 0.2, 1.1, 1.4, ['#3f7a30', '#4a8a39', '#37702b'][i % 3], (r() - 0.5) * 1.4, 0.5 + i * 0.22, (r() - 0.5) * 0.6, { r: 0.45 }); };
+    for (let i = 0; i < 26; i++) { const z = 2 + r() * 30, sx = r() < 0.5 ? -1 : 1, x = sx * (6 + (z + 3) * 1.1 - r() * 2.5); cesp(x, z, 0.6 + r() * 0.7); }   // ai bordi del ventaglio
+    const felce = (x, z) => { const f = new THREE.Group(); f.position.set(x, 0, z); g.add(f); for (let i = 0; i < 6; i++) { const fo = new THREE.Mesh(new THREE.ConeGeometry(0.16, 1.3, 4), P(THREE, '#5c9a3c', { flatShading: true })); fo.position.set(0, 0.45, 0); fo.rotation.set(0.9, i * 1.05, 0); fo.translateY(0.35); f.add(fo); } };
+    for (let i = 0; i < 18; i++) { const a = r() * 6.28, d = 4.5 + r() * 2.8; felce(Math.cos(a) * d, Math.sin(a) * d); }
+    // sassi e un tronco caduto ai bordi della radura
+    for (const [x, z, s] of [[-5.2, -2.5, 1.1], [4.8, -3.6, 0.8], [-3.6, 3.6, 0.6], [6, 1.5, 0.7]]) { const m = new THREE.Mesh(new THREE.DodecahedronGeometry(s, 0), P(THREE, '#8b8f86', { flatShading: true })); m.position.set(x, s * 0.5, z); m.scale.y = 0.65; m.castShadow = true; m.receiveShadow = true; g.add(m); }
+    const log = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 7, 12), P(THREE, '#6b4428')); log.rotation.set(0, 0.5, Math.PI / 2); log.position.set(-2, 0.55, -5.4); log.castShadow = true; g.add(log);
+    // colline lontane
+    for (let i = 0; i < 7; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(30 + r() * 20, 16, 10), P(THREE, '#3f6b3a', { flatShading: true })); m.scale.y = 0.4; m.position.set(-120 + i * 40, -4, -140 - r() * 30); g.add(m); }
+    return { cielo: '#a9d4ff', nebbia: ['#cfe3d6', 45, 170] };
+  },
+  // base aerea al mattino (2026-12-03): piazzale di cemento coi giunti, pista con le strisce, hangar a botte,
+  // torre di controllo, manica a vento, fusti e coni. Il jet si mette come oggetto.
+  base(THREE, g) {
+    pavimento(THREE, g, 400, 400, '#8aa85a');
+    const giunti = tela(THREE, 512, 512, (c, w, h) => { c.fillStyle = '#b3b4b0'; c.fillRect(0, 0, w, h); const r2 = rnd(5); for (let i = 0; i < 3000; i++) { c.fillStyle = `rgba(0,0,0,${0.03 + r2() * 0.05})`; c.fillRect(r2() * w, r2() * h, 3, 3); } c.strokeStyle = 'rgba(60,60,60,0.45)'; c.lineWidth = 3; for (let k = 0; k <= w; k += 128) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k, h); c.moveTo(0, k); c.lineTo(w, k); c.stroke(); } });
+    giunti.wrapS = giunti.wrapT = THREE.RepeatWrapping; giunti.repeat.set(10, 7);
+    pavimento(THREE, g, 80, 56, '#ffffff', 0.02, giunti).position.z = -8;
+    // la pista: asfalto scuro con la mezzeria tratteggiata, lungo x
+    const pista = new THREE.Mesh(new THREE.PlaneGeometry(400, 16), P(THREE, '#3d4045', { roughness: 0.9 })); pista.rotation.x = -Math.PI / 2; pista.position.set(0, 0.03, -46); pista.receiveShadow = true; g.add(pista);
+    for (let x = -190; x < 190; x += 10) { const s = new THREE.Mesh(new THREE.PlaneGeometry(5, 0.5), P(THREE, '#f4f4f0')); s.rotation.x = -Math.PI / 2; s.position.set(x, 0.04, -46); g.add(s); }
+    // linea gialla di rullaggio sul piazzale
+    const gialla = new THREE.Mesh(new THREE.PlaneGeometry(0.4, 50), P(THREE, '#f2c02e')); gialla.rotation.x = -Math.PI / 2; gialla.position.set(-3, 0.05, -10); g.add(gialla);
+    // hangar a botte con le lamiere ondulate e il portone aperto
+    const ondulato = tela(THREE, 256, 64, (c, w, h) => { for (let x = 0; x < w; x += 16) { const gr = c.createLinearGradient(x, 0, x + 16, 0); gr.addColorStop(0, '#6f7c6a'); gr.addColorStop(0.5, '#a3b09c'); gr.addColorStop(1, '#6f7c6a'); c.fillStyle = gr; c.fillRect(x, 0, 16, h); } });
+    ondulato.wrapS = ondulato.wrapT = THREE.RepeatWrapping; ondulato.repeat.set(1, 14);
+    const H = new THREE.Group(); H.position.set(-20, 0, -24); g.add(H);
+    const arco = new THREE.Mesh(new THREE.CylinderGeometry(10, 10, 24, 40, 1, true, Math.PI / 2, Math.PI), P(THREE, '#ffffff', { map: ondulato, side: THREE.DoubleSide, roughness: 0.6, metalness: 0.2 }));
+    arco.rotation.x = Math.PI / 2; arco.castShadow = true; arco.receiveShadow = true; H.add(arco);
+    const retro = new THREE.Shape(); retro.absarc(0, 0, 10, 0, Math.PI, false);
+    const mr = new THREE.Mesh(new THREE.ShapeGeometry(retro, 24), P(THREE, '#8c9886', { side: THREE.DoubleSide })); mr.position.z = -12; H.add(mr);
+    const fronte = new THREE.Shape(); fronte.absarc(0, 0, 10, 0, Math.PI, false); fronte.lineTo(-10, 0);
+    const buco = new THREE.Path(); buco.moveTo(-6.5, 0); buco.lineTo(-6.5, 6.5); buco.lineTo(6.5, 6.5); buco.lineTo(6.5, 0); buco.lineTo(-6.5, 0); fronte.holes.push(buco);
+    const muro = new THREE.Mesh(new THREE.ShapeGeometry(fronte, 24), P(THREE, '#8c9886', { side: THREE.DoubleSide })); muro.position.z = 12; muro.castShadow = true; H.add(muro);
+    const dentro = new THREE.Mesh(new THREE.PlaneGeometry(13, 6.5), P(THREE, '#1c1f22')); dentro.position.set(0, 3.25, 8); H.add(dentro);
+    // torre di controllo
+    cubo(THREE, g, 4, 11, 4, '#e8e2d6', 18, 5.5, -28, { r: 0.08 });
+    cubo(THREE, g, 6.4, 0.5, 6.4, '#5a5f66', 18, 11.2, -28, { r: 0.05 });
+    cubo(THREE, g, 6, 2.6, 6, P(THREE, '#3b5f78', { roughness: 0.1, metalness: 0.3 }), 18, 12.8, -28, { r: 0.05 });
+    cubo(THREE, g, 6.6, 0.4, 6.6, '#5a5f66', 18, 14.3, -28, { r: 0.05 });
+    const ant = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3, 6), P(THREE, '#3a3d42')); ant.position.set(19.5, 16, -27); g.add(ant);
+    // manica a vento a strisce
+    const mv = new THREE.Group(); mv.position.set(10, 0, -12); g.add(mv);
+    cubo(THREE, mv, 0.15, 6, 0.15, '#d9d9d9', 0, 3, 0, { r: 0.03 });
+    for (let i = 0; i < 4; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.55 - i * 0.08, 0.47 - i * 0.08, 0.7, 14, 1, true), P(THREE, i % 2 ? '#ffffff' : '#ff6a12', { side: THREE.DoubleSide })); c.rotation.z = Math.PI / 2 - 0.15; c.position.set(0.6 + i * 0.68, 5.7 - i * 0.1, 0); mv.add(c); }
+    // fusti, casse e coni
+    for (const [x, z] of [[11.5, -4], [13.2, -4.6], [12.3, -6]]) barile(THREE, g, x, z, '#4f5d3c');
+    cassa(THREE, g, -11, -3, 0.9, 0.3); cassa(THREE, g, -12.6, -5, 0.7, -0.2);
+    for (const [x, z] of [[-6, 3], [6, 3], [-7, -14], [7, -14]]) { const k = new THREE.Mesh(new THREE.ConeGeometry(0.35, 0.9, 12), P(THREE, '#ff6a12')); k.position.set(x, 0.45, z); k.castShadow = true; g.add(k); }
+    // colline e alberi lontani
+    const r = rnd(41);
+    for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(28 + r() * 18, 16, 10), P(THREE, '#6f8f55', { flatShading: true })); m.scale.y = 0.35; m.position.set(-150 + i * 42, -3, -120 - r() * 30); g.add(m); }
+    for (let i = 0; i < 20; i++) { const a = new THREE.Group(); a.position.set(-90 + i * 9 + r() * 4, 0, -64 - r() * 10); g.add(a); cubo(THREE, a, 0.6, 2, 0.6, '#6b4428', 0, 1, 0); const c = new THREE.Mesh(new THREE.ConeGeometry(2, 5, 7), P(THREE, '#3d6b3a', { flatShading: true })); c.position.y = 4; a.add(c); }
+    return { cielo: '#a9d4ff', nebbia: ['#f0dcc4', 70, 220] };
+  },
   // il mondo visto al microscopio: fondo scuro con un alone e bollicine che galleggiano
   macro(THREE, g) {
     const fondo = tela(THREE, 512, 512, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h * 0.45, 20, w / 2, h / 2, w * 0.7); gr.addColorStop(0, '#3b5f7a'); gr.addColorStop(0.6, '#16283d'); gr.addColorStop(1, '#070d18'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
@@ -460,6 +538,11 @@ export const UMORI = {
     nebbia: '#ead6c2', post: { caldo: 0.8, freddo: 0.7, soglia: 1.05, bloom: 0.45, esposizione: 1.05 } },
   pista: { sole: ['#ffe2b8', 3.8, [24, 16, 18]], cielo: ['#4f8fdc', '#e8f1fb'], hemi: ['#a9c8f0', '#e6edf5', 0.6], fill: ['#a0bbff', 0.35], contro: ['#fff0d8', 1.5],
     nebbia: '#e6eef8', post: { caldo: 0.55, freddo: 0.6, soglia: 1.05, bloom: 0.45, esposizione: 1.02 } },
+  // bosco: pomeriggio tardo, sole basso di lato che filtra tra i pini; base: mattino dorato (2026-12-03)
+  bosco: { sole: ['#ffd49a', 4.0, [24, 14, 14]], cielo: ['#5e93d0', '#e8eccf'], hemi: ['#a9c6e8', '#4f7d36', 0.7], fill: ['#9fb8ff', 0.35], contro: ['#ffe0b0', 1.6],
+    nebbia: '#cfe0c8', post: { caldo: 0.7, freddo: 0.45, bloom: 0.45 } },
+  base: { sole: ['#ffd6a2', 4.1, [-24, 14, 22]], cielo: ['#5b8fd6', '#ffe0bc'], hemi: ['#9fbbe6', '#9c8f78', 0.72], fill: ['#a0b8ff', 0.38], contro: ['#ffe0b8', 1.7],
+    nebbia: '#f0dcc4', post: { caldo: 0.75, freddo: 0.4, bloom: 0.5 } },
   cameretta: INTERNO, aula: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
   tg: { post: { caldo: 0.2, freddo: 0.3, bloom: 0.55, vignetta: 0.25 } }, quiz: { post: { caldo: 0.3, bloom: 0.6 } }, macro: { post: { caldo: 0.2, bloom: 0.6 } },
 };
@@ -495,7 +578,7 @@ export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
   const info = (COSTRUTTORI[nome] || COSTRUTTORI.citta)(THREE, g, o) || {};
   scene.background = new THREE.Color(info.cielo || '#9fd3ff');
   if (info.nebbia) scene.fog = new THREE.Fog(info.nebbia[0], info.nebbia[1], info.nebbia[2]);
-  const L = luci(THREE, scene, renderer, { cielo: nome === 'tg' ? '#9fb8ff' : '#bfe3ff', terra: ['citta', 'parco', 'montagna'].includes(nome) ? '#7cbf5a' : ['fabbrica', 'pista'].includes(nome) ? '#e8eef5' : '#c9a37a', sole: info.interno ? 1.8 : 2.6 });
+  const L = luci(THREE, scene, renderer, { cielo: nome === 'tg' ? '#9fb8ff' : '#bfe3ff', terra: ['citta', 'parco', 'montagna', 'bosco', 'base'].includes(nome) ? '#7cbf5a' : ['fabbrica', 'pista'].includes(nome) ? '#e8eef5' : '#c9a37a', sole: info.interno ? 1.8 : 2.6 });
   const U = o.luce === 'piatta' ? null : UMORI[nome];
   if (U) {
     if (U.sole) { L.sun.color.set(U.sole[0]); L.sun.intensity = U.sole[1]; L.sun.position.set(...U.sole[2]); }
@@ -512,7 +595,7 @@ export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
   const vive = [];
   if (U && o.particelle !== false) {
     if (nome === 'fabbrica' || nome === 'pista') vive.push(particelle(THREE, scene, { n: 900, size: 0.16, cade: 1.4, deriva: 0.6 }));
-    else if (U === TRAMONTO || U === UMORI.nave) vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
+    else if (U === TRAMONTO || U === UMORI.nave || nome === 'bosco' || nome === 'base') vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
     else if (U.post && INTERNO.post === U.post || nome === 'negozio') vive.push(particelle(THREE, scene, { n: 220, colore: '#ffe2b0', size: 0.06, cade: -0.05, deriva: 0.7, opacita: 0.5, box: [-12, 12, 1, 12, -10, 12] }));
   }
   const posti = { centro: [0, 2], sinistra: [-3.2, 2], destra: [3.2, 2], dietro: [0, -4], lontano: [10, -2] };

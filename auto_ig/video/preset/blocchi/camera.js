@@ -1,6 +1,7 @@
 // PRESET blocchi — la camera che si muove (come nei reel con gli avatar): primi piani, quinte, campo largo, orbita.
 //   inquadra(THREE, cam, {tipo, chi, verso, ...}, u, t)   u = avanzamento 0..1 dentro l'inquadratura, t = tempo assoluto
-//   TIPI: primoPiano, mezzoBusto, figura, quinta, campoLargo, dalBasso, orbita, carrello, dettaglio
+//   TIPI: primoPiano, mezzoBusto, figura, quinta, campoLargo, dalBasso, orbita, carrello, dettaglio,
+//         dallAlto (2026-12-03: il drone/elicottero che guarda giù su `chi`, e sale piano; dist = quota)
 //   scossa(t, colpi)  -> offset [x, y] da sommare (colpi = tempi in s dei boom)
 // Il movimento è sempre un po' vivo: push-in lento e "mano" leggera, mai camera ferma.
 //
@@ -14,7 +15,7 @@
 export const ZONA = { x0: 0.12, x1: 0.83, y0: 0.13, y1: 0.84 };
 const W = 1080, H = 1920;
 
-export const TIPI_CAMERA = ['primoPiano', 'mezzoBusto', 'figura', 'gruppo', 'quinta', 'campoLargo', 'dalBasso', 'orbita', 'carrello', 'dettaglio'];
+export const TIPI_CAMERA = ['primoPiano', 'mezzoBusto', 'figura', 'gruppo', 'quinta', 'campoLargo', 'dalBasso', 'orbita', 'carrello', 'dettaglio', 'dallAlto'];
 
 const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
 
@@ -78,6 +79,10 @@ export function inquadra(THREE, cam, s, u = 0, t = 0) {
     case 'dettaglio': {
       const dd = (s.dist || 4) * (1 - 0.15 * ease(u)), aa = s.angolo ?? 0.1;     // angolo: giro intorno all'oggetto
       mira = s.punto.clone(); pos = mira.clone().add(V(Math.sin(aa) * dd, s.alto ?? 0.6, Math.cos(aa) * dd)); fov = s.fov || 34; break;
+    }
+    case 'dallAlto': {                                 // quasi a piombo, con un filo di inclinazione e un giro lento
+      const c = chi ? V(chi.root.position.x, 0.5, chi.root.position.z) : (s.centro || V(0, 0.5, 0)), q = (s.dist || 24) * (1 + 0.12 * ease(u)), a = (s.angolo ?? 0) + 0.25 * u;
+      mira = c.clone(); pos = c.clone().add(V(Math.sin(a) * q * 0.42, q, Math.cos(a) * q * 0.42)); fov = s.fov || 40; break;
     }
     default: mira = testa; pos = testa.clone().add(V(0, 0, 8));
   }

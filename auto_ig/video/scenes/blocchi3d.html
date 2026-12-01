@@ -11,7 +11,7 @@
 // Regia FRASE PER FRASE (Antonio, 2026-11-28: "ogni frase deve avere una animazione ad-hoc"): ogni cosa può partire
 // su una parola detta. Nel copione si scrive {parola: "spinose"}; auto_ig/regia3d.py ci mette `al` (secondi dall'inizio
 // della frase, dai tempi veri di whisper) e il suono dell'evento.
-//   cast[].azioni: [{al, posa, espr, sguardo}]   pose una dopo l'altra, 0,25 s di dissolvenza tra l'una e l'altra
+//   cast[].azioni: [{al, posa, espr, sguardo, sopra:{colore, rovescio}, cambia}]   sopra = il capo cambia (dopo `cambia` s)   pose una dopo l'altra, 0,25 s di dissolvenza tra l'una e l'altra
 //   cast[].parte: {al}                          quando parte la camminata da → a (default: subito)
 //   oggetti: [{tipo, id, dove, entra:{al, come}, azioni:[{al, fai}], ...}]   (preset/blocchi/oggetti3d.js)
 //   camere: [{tipo, chi, ..., al}]             stacchi di camera dentro la frase (chi può essere anche l'id di un oggetto)
@@ -148,12 +148,16 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
           if (w < 1 && prev !== cur && prev.posa !== cur.posa) mescolaPose(av, [[prev.posa, 1 - w, uo(prev.posa, prev.al ?? 0)], [cur.posa, w, uo(cur.posa, cur.al ?? 0)]], t);
           else av.posa(cur.posa, t, uo(cur.posa, cur.al ?? 0));
           for (const a of az) { if (a.espr) espr = a.espr; if (a.sguardo != null) sg = a.sguardo; }
+          // il capo sopra cambia (bomber rovesciato): parte `cambia` s dopo la parola, a metà della giravolta
+          const so = az.filter((a) => a.sopra && lt >= (a.al ?? 0) + (a.cambia ?? 0.35)).pop();
+          av.cambiaSopra(so ? so.sopra : {});
         } else if (c.poi && lt >= (c.poi.dopo ?? dur * 0.5)) {
           const lt2 = lt - (c.poi.dopo ?? dur * 0.5), w = Math.min(1, lt2 / 0.25);
           const p2 = c.poi.posa || posa, o2 = AZIONI_A_TEMPO.has(p2) ? { u: Math.min(1, lt2 / 1.2) } : { u: 1, energia: 0.7 };
           mescolaPose(av, [[posa, 1 - w, o], [p2, w, o2]], t);
           espr = c.poi.espr || espr;
         } else av.posa(posa, t, o);
+        if (!az.length) av.cambiaSopra({});
         av.faccia({ espr, palpebra: ammicca(t, seme), sguardo: [sg, 0] });
       });
       // effetto (germi che escono dalle scarpe di chi è indicato)

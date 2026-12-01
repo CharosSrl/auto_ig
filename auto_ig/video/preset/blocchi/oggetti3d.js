@@ -9,12 +9,14 @@
 //       maglietta (t-shirt sulla gruccia di Cintre), cartelli (quiz A/B/C), ciak (2026-11-29, quiz della maglietta),
 //       crocs (zoccolo gigante: salta, gira, suola, acqua), rivista (copertina + timbro) (2026-11-30)
 //       piumino, saccoAPelo, tenda, cartellino (2026-12-01, oggetti3d_montagna.js)
+//       bomber, jet, elicottero (2026-12-03, oggetti3d_volo.js)
 import { boxTondo, plastica, tono, rnd, tela } from './geometria.js';
 import { easeOut, easeInOut, easeBack } from './pose.js';
 import { COSTRUISCI_MONTAGNA } from './oggetti3d_montagna.js';
 import { COSTRUISCI_SCARPE } from './oggetti3d_scarpe.js';
+import { COSTRUISCI_VOLO } from './oggetti3d_volo.js';
 
-export const OGGETTI = ['cane', 'pallina', 'palline', 'microscopio', 'ganci', 'scarpaVelcro', 'tavolo', 'lampada', 'maglietta', 'cartelli', 'ciak', 'crocs', 'rivista', 'piumino', 'saccoAPelo', 'tenda', 'cartellino', 'anfibio', 'sci'];
+export const OGGETTI = ['cane', 'pallina', 'palline', 'microscopio', 'ganci', 'scarpaVelcro', 'tavolo', 'lampada', 'maglietta', 'cartelli', 'ciak', 'crocs', 'rivista', 'piumino', 'saccoAPelo', 'tenda', 'cartellino', 'anfibio', 'sci', 'bomber', 'jet', 'elicottero'];
 
 const cl = (x) => Math.min(1, Math.max(0, x));
 const sin = Math.sin, PI = Math.PI;
@@ -685,7 +687,7 @@ function ciak(THREE, d) {
   };
 }
 
-const COSTRUISCI = { cane, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada, pallina, maglietta, cartelli, ciak, crocs, rivista, ...COSTRUISCI_MONTAGNA, ...COSTRUISCI_SCARPE };
+const COSTRUISCI = { cane, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada, pallina, maglietta, cartelli, ciak, crocs, rivista, ...COSTRUISCI_MONTAGNA, ...COSTRUISCI_SCARPE, ...COSTRUISCI_VOLO };
 
 // def.dove a 2 numeri = [x, z] a terra; a 3 = [x, y, z]
 export function creaOggetto(THREE, def, mondo) {

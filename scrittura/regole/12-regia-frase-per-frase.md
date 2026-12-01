@@ -15,7 +15,8 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
 - **Ogni animazione ha il suo suono**: `"suono"` nello stesso nodo. Si possono usare:
   - strappo, bau, pop, swish, whoosh, tic, pop_morbido, scatto, conferma;
   - dal 2026-12-01 i suoni veri CC0: cassa, monete, zip, neve, passi, stoffa, tela, carta, timbro, porta, boing,
-    scratch, vetro, acqua, campanello, gonfia, vento, rullo, risveglio, impatto, salita, ding, whoosh_lungo.
+    scratch, vetro, acqua, campanello, gonfia, vento, rullo, risveglio, impatto, salita, ding, whoosh_lungo, jet,
+    elicottero (2026-12-03).
 
   Se `suono` manca, l'azione prende il suo suono naturale (`regia3d.SUONO_FAI`); `"suono": false` la lascia muta.
   Il build avvisa con "avviso suono" se un effetto non si sente, copre la voce o ne pesta un altro: va sistemato.
@@ -55,13 +56,21 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
   - `anfibio`, lo stivaletto a 8 occhielli tipo Dr. Martens: pelle lucida bordeaux, cucitura gialla, lacci col fiocco,
     linguetta a strisce, niente logo; `paio: true` per due stivali (gira, salta, calpesta, aria: la suola diventa
     trasparente e mostra le bolle d'aria); `sci` con le racchette (vola, scivola con `dist`)
-    (2026-12-02, `preset/blocchi/oggetti3d_scarpe.js`).
+    (2026-12-02, `preset/blocchi/oggetti3d_scarpe.js`);
+  - `bomber`, il MA-1 sulla gruccia: nylon verde salvia, fodera arancione, coste, zip col tiretto grande, taschino
+    portapenne, niente logo (apri, chiudi, gira, sventola, rovescia: a metà giro esce arancione; `arancione: true`);
+    `jet` (a terra col carrello, dove y = 1,78 × scala; vola, cade: picchiata col fumo e colonna di fumo, `suolo`);
+    `elicottero` (arriva, vola). Jet ed elicottero sono fuori dai conti della zona sicura
+    (2026-12-03, `preset/blocchi/oggetti3d_volo.js`).
 - **Vestiti degli avatar**: anche `sopra.tipo: piumino` (canali lucidi e collo alto); ricette tuPiumino,
-  amicaPiumino, amicoPiumino, operaio, operaia; tuPunk, amicaPunk, dottore, signora, signora2 (2026-12-02).
+  amicaPiumino, amicoPiumino, operaio, operaia; tuPunk, amicaPunk, dottore, signora, signora2 (2026-12-02);
+  `sopra.tipo: bomber` e ricette tuBomber, pilota, pilota2 (2026-12-03). Un capo può cambiare a metà frase: nell'azione
+  del cast `"sopra": {"colore": "#ff6a12", "rovescio": true}` (con `"cambia": 0.3` s dopo la parola, a metà della posa `gira`).
 - **Camera** (`camere: [{parola, tipo, chi, dist, angolo, alto}]`): primoPiano, mezzoBusto, figura, gruppo, quinta,
-  campoLargo, dalBasso, orbita, carrello, dettaglio. `chi` può essere un avatar o l'`id` di un oggetto.
+  campoLargo, dalBasso, orbita, carrello, dettaglio, dallAlto (2026-12-03: a piombo dall'alto su `chi`, `dist` = quota). `chi` può essere un avatar o l'`id` di un oggetto.
 - **Ambienti**: citta, aula, cameretta, negozio, parco, tg, montagna, laboratorio, macro, nave, fabbrica (paesino
-  di montagna innevato con la fabbrica, 2026-12-01), pista (pista da sci con slalom, skilift e baita, 2026-12-02).
+  di montagna innevato con la fabbrica, 2026-12-01), pista (pista da sci con slalom, skilift e baita, 2026-12-02), bosco (pini fitti con una radura e un ventaglio
+  aperto verso la camera) e base (base aerea: piazzale, pista, hangar, torre), 2026-12-03.
 
 **Se la storia nomina una cosa che non esiste, la si costruisce** in `preset/blocchi/oggetti3d.js`, con la skill
 `illustrazione-2d`: forma prima, luce da una parte, colori pieni. Poi la si prova con una striscia di fotogrammi.

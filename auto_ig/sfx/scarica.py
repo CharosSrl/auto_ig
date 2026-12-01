@@ -57,6 +57,8 @@ CATALOGO: dict[str, tuple[str, float, float, float, tuple[str, ...]]] = {
     "vento":      ("wind gust", 0.8, 6, 2.0, ("loop", "ambience")),
     "rullo":      ("drum roll", 1.0, 6, 2.5, ("loop", "music")),
     "risveglio":  ("magic sparkle chime", 0.3, 4, 1.4, ("loop", "music")),
+    "jet":        ("jet airplane", 1.0, 30, 2.6, ("loop", "music", "ski", "water")),
+    "elicottero": ("helicopter", 1.5, 20, 2.6, ("loop", "music", "toy")),
 }
 
 

@@ -90,6 +90,15 @@ export function creaAvatar(THREE, ricetta = {}) {
   av.mettiA = (x, z, ry = 0) => { av.base = { x, y: 0, z, ry }; root.position.set(x, 0, z); root.rotation.y = ry; return av; };
   av.posa = (nome, t, o) => applicaPosa(av, nome, t, o);
   av.testaMondo = (v = new THREE.Vector3()) => { root.updateMatrixWorld(true); return testa.getWorldPosition(v); };
+  // cambio del capo sopra a metà frase (2026-12-03: il bomber girato al contrario diventa arancione):
+  // av.cambiaSopra({colore, rovescio}) rifà solo i materiali di busto e braccia; {} torna al vestito della ricetta
+  const vestiti = { '{}': vest };
+  av._sopra = '{}';
+  av.cambiaSopra = (sopra = {}) => {
+    const k = JSON.stringify(sopra); if (k === av._sopra) return; av._sopra = k;
+    const v = vestiti[k] ||= materialiVestiti(THREE, { ...r, sopra: { ...r.sopra, ...sopra } }, M);
+    mBusto.material = v.busto; braccioS.children[0].material = v.braccio.s; braccioD.children[0].material = v.braccio.d;
+  };
   av.posa('fermo', 0);
   return av;
 }

@@ -248,5 +248,25 @@
     "url_file": "https://cdn.freesound.org/previews/471/471854_9930452-hq.mp3",
     "durata_fonte": 5.39,
     "tenuti_s": 2.0
+  },
+  "elicottero": {
+    "titolo": "Helicopter",
+    "autore": "alegemaate",
+    "pagina": "https://freesound.org/people/alegemaate/sounds/413655",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/413/413655_2531187-hq.mp3",
+    "durata_fonte": 9.986,
+    "tenuti_s": 2.6
+  },
+  "jet": {
+    "titolo": "airliner_approach_2.aif",
+    "autore": "Heigh-hoo",
+    "pagina": "https://freesound.org/people/Heigh-hoo/sounds/51491",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/51/51491_21830-hq.mp3",
+    "durata_fonte": 12.102,
+    "tenuti_s": 2.6
   }
 }
