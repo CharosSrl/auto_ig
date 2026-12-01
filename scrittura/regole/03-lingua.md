@@ -35,12 +35,15 @@ La voce di Google non ha un comando per l'enfasi: recita la punteggiatura. Quind
 - Con la riserva Chirp il copione si sintetizza **tutto in una volta** (`voce._chirp_tutto`), così l'intonazione
   scorre da una battuta all'altra: le battute devono legarsi come un discorso solo.
 
-## Un tono per battuta (Antonio, 2026-11-28: la voce Gemini con i toni "è molto meglio")
-La voce è `gemini-charon`: Gemini-TTS recita ogni battuta nel tono scritto nel campo `tono` del copione.
+## Un tono per battuta (Antonio, 2026-11-28: la voce con i toni "è molto meglio")
+Dal 2026-12-01 la voce è ElevenLabs v3 (`regole.VOCE`): ogni battuta si recita nel tono scritto nel campo `tono`
+del copione, che diventa un tag audio in testa alla frase ([curious], [angry], [frustrated], [sad]). Riserva:
+`gemini-charon`.
 `copione controlla` avvisa se una battuta non ce l'ha (la legge piatta) e si ferma su un tono che non esiste.
 - **curiosa**: le domande, il gancio a domanda, il rehook ("Ma di che colore è davvero?").
 - **normale**: il racconto e la risposta ("Una mamma lo fotografa per un matrimonio.").
 - **arrabbiata**: rimproveri e indignazione ("E litigano tutti, pure le star!").
+- **frustrata**: lamentele, sbuffi, "ogni volta la stessa storia" (Antonio, 2026-12-01).
 - **triste**: imbarazzo e momenti giù ("Quasi tutti dicevano bianco e oro… pure tu, eh?").
 - `felice` esiste, ma va usato poco.
 

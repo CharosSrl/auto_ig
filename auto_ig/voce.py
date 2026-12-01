@@ -34,6 +34,8 @@ TONES = {
     "normale": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": None, "scale": 108, "shake": 0},
     "curiosa": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": "#7CF2C8", "scale": 112, "shake": 0},
     "triste": {"speed": 0.95, "noise": None, "noise_w": None, "highlight": "#8FB8FF", "scale": 104, "shake": 0},
+    # Antonio, 2026-12-01 (ElevenLabs): "arrabbiato, frustrato, triste, curioso"
+    "frustrata": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": "#FF9F43", "scale": 110, "shake": 1},
 }
 
 
@@ -279,6 +281,84 @@ def _gemini_synth(voce_nome: str, text: str, tone: str) -> tuple[bytes, int, int
                 raise RuntimeError(f"{e} — frase: '{text}'") from None
             print(f"avviso voce: Gemini non legge '{text}', uso Chirp {voce_nome} solo per questo pezzo")
             return _chirp_synth(voce_nome, text, 1.0)
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        with wave.open(str(cached), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
+    with wave.open(str(cached), "rb") as rf:
+        pcm, rate = rf.readframes(rf.getnframes()), rf.getframerate()
+    return _trim(pcm, rate), rate, 2, 1
+
+
+# --- ElevenLabs (Antonio, 2026-12-01: "con lui dovrai creare tutti i text to speech") ---------------------------
+# modello: "elevenlabs-<nome>" (nome da ELEVEN_VOCI) oppure "elevenlabs-<voice_id>" per una voce aggiunta dalla
+# Voice Library sul sito. Eleven v3 recita il tono di ogni battuta con un tag audio in testa ([curious], [angry]…).
+# Chiave in .env: ELEVEN_LABS_API_KEY, solo nell'header xi-api-key. La chiave ha solo il permesso text_to_speech:
+# niente elenco voci, quota, effetti sonori (2026-12-01), quindi gli id delle voci stanno qui.
+ELEVEN_URL = "https://api.elevenlabs.io/v1/text-to-speech/{}?output_format=pcm_24000"
+ELEVEN_MODELLO = "eleven_v3"
+ELEVEN_VOCI = {         # voci premade (multilingue), provate in italiano il 2026-12-01: whisper le capisce tutte
+    "brian": "nPczCjzI2devNBz1zQrb", "liam": "TX3LPaxmHKxFdv7VOQHJ", "chris": "iP95p4xoKVk53GoZ742B",
+    "eric": "cjVigY5qzO86Huf0OWal", "adam": "pNInz6obpgDQGcFmaJgB", "will": "bIHbv24MWmeRgasZH58o",
+}
+ELEVEN_TAG = {"": "", "normale": "", "curiosa": "[curious]", "arrabbiata": "[angry]", "triste": "[sad]",
+              "frustrata": "[frustrated]", "felice": "[excited]"}
+ELEVEN_STABILITA = 0.5  # v3: 0 creativa, 0.5 naturale, 1 robusta (con 1 i tag di tono si sentono poco)
+
+
+def is_eleven(name: str) -> bool:
+    return str(name).startswith("elevenlabs")
+
+
+def eleven_voice_id(name: str) -> str:
+    nome = str(name).partition("-")[2]
+    if not nome:
+        raise ValueError("voce ElevenLabs senza nome: usa elevenlabs-<nome> o elevenlabs-<voice_id>")
+    return ELEVEN_VOCI.get(nome.lower(), nome)
+
+
+def eleven_testo(text: str, tone: str) -> str:
+    tag = ELEVEN_TAG.get(tone, "")
+    return f"{tag} {text}" if tag else text
+
+
+def _eleven_post(voice_id: str, text: str, post=None) -> bytes:
+    """Una chiamata text-to-speech: ritorna il PCM 16 bit mono a 24 kHz."""
+    import requests
+    from .config import load_dotenv
+    load_dotenv()
+    post = post or requests.post
+    api_key = os.environ.get("ELEVEN_LABS_API_KEY", "")
+    if not api_key:
+        raise RuntimeError("Manca ELEVEN_LABS_API_KEY nel .env (voce ElevenLabs)")
+    body = {"text": text, "model_id": ELEVEN_MODELLO, "language_code": "it",
+            "voice_settings": {"stability": ELEVEN_STABILITA}}
+    errore = ""
+    for tentativo in range(6):
+        r = post(ELEVEN_URL.format(voice_id), headers={"xi-api-key": api_key}, json=body, timeout=180)
+        if r.status_code == 200 and r.content:
+            return r.content
+        errore = f"ElevenLabs {r.status_code}: {r.text[:300]}"
+        if r.status_code == 401 and "quota_exceeded" in r.text:
+            raise RuntimeError("ElevenLabs: caratteri del mese finiti. Le battute già fatte restano in cache; "
+                               "per provare subito usa voce.modello: gemini-charon")
+        if r.status_code not in (429, 500, 502, 503, 504):      # 401/403/404/422 = errore vero, inutile riprovare
+            break
+        attesa = 5.0 * (tentativo + 1)
+        print(f"avviso voce: ElevenLabs {r.status_code}, riprovo tra {attesa:.0f} s")
+        time.sleep(attesa)
+    raise RuntimeError(errore)
+
+
+def _eleven_synth(voice_name: str, text: str, tone: str) -> tuple[bytes, int, int, int]:
+    """Una battuta letta da ElevenLabs v3 col tag del suo tono (dalla cache se già fatta)."""
+    voice_id, testo = eleven_voice_id(voice_name), eleven_testo(text, tone)
+    key = hashlib.sha1(f"{ELEVEN_MODELLO}|{voice_id}|{ELEVEN_STABILITA}|{testo}".encode()).hexdigest()[:20]
+    cached = CACHE_DIR / f"eleven-{key}.wav"
+    if not cached.exists():
+        try:
+            pcm = _eleven_post(voice_id, testo)
+        except RuntimeError as e:
+            raise RuntimeError(f"{e} — frase: '{text}'") from None
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
         with wave.open(str(cached), "wb") as w:
             w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
@@ -604,7 +684,10 @@ def speak(lines, out_wav: Path, voice_name: str = DEFAULT_VOICE, speed: float = 
             frasi = allinea_whisper(out_wav, frasi)       # tempi veri delle parole, sempre (Antonio 2026-11-26)
             return frasi, round(frasi[-1].end + TAIL, 2)
         print("avviso voce: non trovo le pause tra le battute, sintetizzo frase per frase (meno naturale)")
-    if synth is None and is_gemini(voice_name):       # un'istruzione di tono per battuta: frase per frase
+    if synth is None and is_eleven(voice_name):       # un tag di tono per battuta (Eleven v3): frase per frase
+        synth = lambda text, tone: _eleven_synth(voice_name, text, tone)    # noqa: E731
+        pausa = min(pausa, 0.3)
+    elif synth is None and is_gemini(voice_name):     # un'istruzione di tono per battuta: frase per frase
         nome = voice_name.partition("-")[2] or "charon"
         synth = lambda text, tone: _gemini_synth(nome, text, tone)    # noqa: E731
         pausa = min(pausa, 0.3)

@@ -60,8 +60,8 @@ audio: {{musica: {audio}, sfx: {audio}}}   # base musicale e effetti sonori gene
 
 # Voce (locale) e copione: una riga = una frase detta e mostrata a schermo
 voce:
-  modello: gemini-charon  # la voce di Cintre (Antonio, 2026-11-28): Charon con Gemini-TTS, un tono per battuta
-                          # (GEMINI_API_KEY nel .env, circa mezzo centesimo a reel)
+  modello: elevenlabs-brian  # la voce di Cintre (Antonio, 2026-12-01): ElevenLabs v3, un tono per battuta
+                          # (ELEVEN_LABS_API_KEY nel .env) | gemini-charon (riserva: Gemini-TTS, GEMINI_API_KEY)
                           # | chirp3-charon (riserva: Chirp 3 HD, GOOGLE_TTS_API_KEY, senza toni) | qwen3-vivian (Qwen3-TTS locale, lenta) | it_IT-paola-medium (Piper, istantanea)
   velocita: 1.0           # 1.0 nei reel (Antonio, 2026-11-25: "metti la voce a 1x", naturale)
   pausa: 0.5              # silenzio tra le frasi (default 0.35)
