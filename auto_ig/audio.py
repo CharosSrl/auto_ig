@@ -265,8 +265,8 @@ def suoni(frasi: list, schede: list | None, bt: list[tuple[float, str]]) -> list
         elif k == "rivela":
             ev.append((t, "impatto", {"liv": 0.8} if tipo == "risposta" else {"liv": 0.5}))
             ev.append((t + 0.15, "conferma", {}))                         # la spunta / il dettaglio che compare
-        elif tipo == "cta":
-            ev.append((t, "pop_morbido", {}))
+        elif tipo == "cta":                                               # liv 1.3: le "orecchie" (2026-12-02) non lo sentivano sotto la voce
+            ev.append((t, "pop_morbido", {"liv": 1.3}))
         else:
             ev.append((t, "whoosh", {}))
     # 2. eventi delle schede

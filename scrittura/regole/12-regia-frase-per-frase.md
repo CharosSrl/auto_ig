@@ -51,13 +51,17 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
   - `tavolo`, `lampada`;
   - `piumino` sulla gruccia di Cintre, trapuntato vero (gira, gonfia, sventola, indossa con `verso`), `saccoAPelo`
     (srotola, salta), `tenda` a cupola coi pali (monta, trema), `cartellino` del prezzo (`testo`; dondola)
-    (2026-12-01, `preset/blocchi/oggetti3d_montagna.js`).
+    (2026-12-01, `preset/blocchi/oggetti3d_montagna.js`);
+  - `anfibio`, lo stivaletto a 8 occhielli tipo Dr. Martens: pelle lucida bordeaux, cucitura gialla, lacci col fiocco,
+    linguetta a strisce, niente logo; `paio: true` per due stivali (gira, salta, calpesta, aria: la suola diventa
+    trasparente e mostra le bolle d'aria); `sci` con le racchette (vola, scivola con `dist`)
+    (2026-12-02, `preset/blocchi/oggetti3d_scarpe.js`).
 - **Vestiti degli avatar**: anche `sopra.tipo: piumino` (canali lucidi e collo alto); ricette tuPiumino,
-  amicaPiumino, amicoPiumino, operaio, operaia.
+  amicaPiumino, amicoPiumino, operaio, operaia; tuPunk, amicaPunk, dottore, signora, signora2 (2026-12-02).
 - **Camera** (`camere: [{parola, tipo, chi, dist, angolo, alto}]`): primoPiano, mezzoBusto, figura, gruppo, quinta,
   campoLargo, dalBasso, orbita, carrello, dettaglio. `chi` può essere un avatar o l'`id` di un oggetto.
 - **Ambienti**: citta, aula, cameretta, negozio, parco, tg, montagna, laboratorio, macro, nave, fabbrica (paesino
-  di montagna innevato con la fabbrica, 2026-12-01).
+  di montagna innevato con la fabbrica, 2026-12-01), pista (pista da sci con slalom, skilift e baita, 2026-12-02).
 
 **Se la storia nomina una cosa che non esiste, la si costruisce** in `preset/blocchi/oggetti3d.js`, con la skill
 `illustrazione-2d`: forma prima, luce da una parte, colori pieni. Poi la si prova con una striscia di fotogrammi.

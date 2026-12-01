@@ -74,7 +74,8 @@ def risolvi(righe: list, sentences: list) -> list[str]:
 SUONO_FAI = {"salta": "boing", "gira": "whoosh_lungo", "gonfia": "gonfia", "sventola": "tela", "indossa": "stoffa",
              "srotola": "stoffa", "monta": "tela", "timbro": "timbro", "acqua": "acqua", "suola": "swish", "abbaia": "bau",
              "scuoti": "stoffa", "apri": "strappo", "chiudi": "strappo", "aggancia": "strappo", "tira": "strappo",
-             "accendi": "tic", "giusta": "ding", "mostra": "carta", "dondola": "tela", "trema": "swish", "sotto": "stoffa"}
+             "accendi": "tic", "giusta": "ding", "mostra": "carta", "dondola": "tela", "trema": "swish", "sotto": "stoffa",
+             "aria": "gonfia", "calpesta": "passi", "vola": "whoosh_lungo", "scivola": "neve"}
 SUONO_TIPO_FAI = {("cartellino", "dondola"): "cassa", ("rivista", "trema"): "carta", ("tenda", "trema"): "tela",
                   ("saccoAPelo", "salta"): "stoffa", ("cane", "salta"): "bau"}
 SUONO_ENTRA = {"pop": "pop", "cade": "pop_morbido", "vola": "whoosh_lungo"}

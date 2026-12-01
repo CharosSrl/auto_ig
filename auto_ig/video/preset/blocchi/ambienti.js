@@ -4,7 +4,7 @@
 // I personaggi stanno intorno all'origine e guardano verso +z (verso la camera).
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -396,6 +396,45 @@ const COSTRUTTORI = {
     for (let i = 0; i < 14; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(1 + r() * 1.4, 14, 10), neve); c.scale.y = 0.35; c.position.set(-22 + r() * 44, 0, -8 + r() * 14); if (Math.abs(c.position.x) < 6 && c.position.z > -6) continue; c.receiveShadow = true; g.add(c); }
     return { cielo: '#bcd6ee', nebbia: ['#dde9f5', 60, 170] };
   },
+  // 2026-12-02 (reel delle Dr. Martens): pista da sci in alta montagna, con le bandierine dello slalom, lo skilift e la baita
+  pista(THREE, g) {
+    pavimento(THREE, g, 400, 400, '#f1f5fa');
+    const r = rnd(57), neve = P(THREE, '#ffffff', { roughness: 0.85 });
+    for (const [x, z, s, h] of [[-60, -90, 34, 56], [-18, -110, 44, 70], [28, -95, 36, 60], [70, -110, 40, 64], [-95, -105, 36, 50]]) {
+      const m = new THREE.Mesh(new THREE.ConeGeometry(s, h, 7), P(THREE, '#8796b3', { flatShading: true })); m.position.set(x, h / 2 - 1, z); g.add(m);
+      const n = new THREE.Mesh(new THREE.ConeGeometry(s * 0.62, h * 0.62, 7), P(THREE, '#ffffff', { flatShading: true })); n.position.set(x, h - 1 - h * 0.31 + 0.3, z); g.add(n);
+    }
+    // la pista battuta che scende verso di noi, con i segni degli sci
+    const pista = new THREE.Mesh(new THREE.PlaneGeometry(12, 90), P(THREE, '#e4ebf3', { roughness: 0.7 })); pista.rotation.x = -Math.PI / 2; pista.position.set(0, 0.02, -30); pista.receiveShadow = true; g.add(pista);
+    for (let k = 0; k < 6; k++) { const s2 = new THREE.Mesh(new THREE.PlaneGeometry(0.12, 70), P(THREE, '#cfd9e6')); s2.rotation.x = -Math.PI / 2; s2.rotation.z = (r() - 0.5) * 0.08; s2.position.set(-3 + k * 1.2 + r(), 0.03, -25); g.add(s2); }
+    const pino = (x, z, sc = 1) => {
+      const a = new THREE.Group(); a.position.set(x, 0, z); a.scale.setScalar(sc); g.add(a);
+      cubo(THREE, a, 0.7, 2, 0.7, '#7a4b2a', 0, 1, 0, { r: 0.1 });
+      for (let i = 0; i < 3; i++) {
+        const c = new THREE.Mesh(new THREE.ConeGeometry(2.4 - i * 0.6, 2.6, 7), P(THREE, ['#2f6d4a', '#357a52', '#3d875a'][i], { flatShading: true })); c.position.y = 2.6 + i * 1.5; c.castShadow = true; a.add(c);
+        const k = new THREE.Mesh(new THREE.ConeGeometry((2.4 - i * 0.6) * 0.62, 1.1, 7), neve); k.position.y = 3.3 + i * 1.5; a.add(k);
+      }
+    };
+    for (let i = 0; i < 16; i++) { const x = -52 + i * 7 + r() * 2; if (Math.abs(x) < 8) continue; pino(x, -20 - r() * 20, 1 + r() * 0.8); }
+    for (const [x, z] of [[-14, -2], [15, -4], [20, 4], [-19, 5]]) pino(x, z, 1.3);
+    // bandierine dello slalom, rosse e blu
+    for (let k = 0; k < 8; k++) {
+      const x = (k % 2 ? 3.2 : -3.2) + (r() - 0.5), z = -6 - k * 6, col = k % 2 ? '#2f6fd1' : '#e0392f';
+      cubo(THREE, g, 0.1, 2.2, 0.1, '#f4f4f4', x, 1.1, z, { r: 0.02 });
+      const b = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 0.8), P(THREE, col, { side: THREE.DoubleSide })); b.position.set(x + 0.6, 1.7, z); g.add(b);
+    }
+    // skilift: piloni con il cavo e i seggiolini
+    for (const z of [-10, -32, -54]) { cubo(THREE, g, 0.6, 9, 0.6, '#5a6470', 11, 4.5, z, { r: 0.05 }); cubo(THREE, g, 4, 0.4, 0.5, '#5a6470', 11, 9, z, { r: 0.05 }); }
+    for (const dx of [-1.8, 1.8]) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 50, 6), P(THREE, '#2b2f36')); c.rotation.x = Math.PI / 2; c.position.set(11 + dx, 8.8, -32); g.add(c); }
+    for (const [dx, z] of [[-1.8, -18], [1.8, -26], [-1.8, -42], [1.8, -48]]) { const s3 = new THREE.Group(); s3.position.set(11 + dx, 8.8, z); g.add(s3); cubo(THREE, s3, 0.08, 2.2, 0.08, '#2b2f36', 0, -1.1, 0); cubo(THREE, s3, 1.6, 0.2, 0.8, '#e0392f', 0, -2.2, 0, { r: 0.08 }); }
+    // la baita col tetto innevato e le lanterne accese
+    const b = casa(THREE, g, -12, -14, { w: 9, h: 5, d: 7, col: '#8a5a3a', tetto: '#4a3a30', seed: 9 });
+    cubo(THREE, b, 10, 0.5, 8, '#ffffff', 0, 5 + 5 * 0.38 - 0.1, 0, { r: 0.2 });
+    lanterna(THREE, g, -9, 3.6, -10.3);
+    for (const [x, z] of [[-7.5, -9.5], [-6.6, -9.8]]) { cubo(THREE, g, 0.18, 2.4, 0.08, '#c8432f', x, 1.2, z, { r: 0.04 }); }   // sci appoggiati alla baita
+    for (let i = 0; i < 12; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(1 + r() * 1.4, 14, 10), neve); c.scale.y = 0.35; c.position.set(-22 + r() * 44, 0, -8 + r() * 14); if (Math.abs(c.position.x) < 7 && c.position.z > -8) continue; c.receiveShadow = true; g.add(c); }
+    return { cielo: '#b8d6f2', nebbia: ['#e2ecf7', 60, 180] };
+  },
   // il mondo visto al microscopio: fondo scuro con un alone e bollicine che galleggiano
   macro(THREE, g) {
     const fondo = tela(THREE, 512, 512, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h * 0.45, 20, w / 2, h / 2, w * 0.7); gr.addColorStop(0, '#3b5f7a'); gr.addColorStop(0.6, '#16283d'); gr.addColorStop(1, '#070d18'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
@@ -419,6 +458,8 @@ export const UMORI = {
     nebbia: '#d9e9f7', post: { caldo: 0.6, freddo: 0.5 } },
   fabbrica: { sole: ['#ffc98c', 3.6, [-26, 12, 16]], cielo: ['#6f9ad3', '#f7d6b4'], hemi: ['#9fbbe6', '#dfe6ef', 0.55], fill: ['#9bb6ff', 0.35], contro: ['#ffe1bd', 1.6],
     nebbia: '#ead6c2', post: { caldo: 0.8, freddo: 0.7, soglia: 1.05, bloom: 0.45, esposizione: 1.05 } },
+  pista: { sole: ['#ffe2b8', 3.8, [24, 16, 18]], cielo: ['#4f8fdc', '#e8f1fb'], hemi: ['#a9c8f0', '#e6edf5', 0.6], fill: ['#a0bbff', 0.35], contro: ['#fff0d8', 1.5],
+    nebbia: '#e6eef8', post: { caldo: 0.55, freddo: 0.6, soglia: 1.05, bloom: 0.45, esposizione: 1.02 } },
   cameretta: INTERNO, aula: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
   tg: { post: { caldo: 0.2, freddo: 0.3, bloom: 0.55, vignetta: 0.25 } }, quiz: { post: { caldo: 0.3, bloom: 0.6 } }, macro: { post: { caldo: 0.2, bloom: 0.6 } },
 };
@@ -454,7 +495,7 @@ export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
   const info = (COSTRUTTORI[nome] || COSTRUTTORI.citta)(THREE, g, o) || {};
   scene.background = new THREE.Color(info.cielo || '#9fd3ff');
   if (info.nebbia) scene.fog = new THREE.Fog(info.nebbia[0], info.nebbia[1], info.nebbia[2]);
-  const L = luci(THREE, scene, renderer, { cielo: nome === 'tg' ? '#9fb8ff' : '#bfe3ff', terra: ['citta', 'parco', 'montagna'].includes(nome) ? '#7cbf5a' : nome === 'fabbrica' ? '#e8eef5' : '#c9a37a', sole: info.interno ? 1.8 : 2.6 });
+  const L = luci(THREE, scene, renderer, { cielo: nome === 'tg' ? '#9fb8ff' : '#bfe3ff', terra: ['citta', 'parco', 'montagna'].includes(nome) ? '#7cbf5a' : ['fabbrica', 'pista'].includes(nome) ? '#e8eef5' : '#c9a37a', sole: info.interno ? 1.8 : 2.6 });
   const U = o.luce === 'piatta' ? null : UMORI[nome];
   if (U) {
     if (U.sole) { L.sun.color.set(U.sole[0]); L.sun.intensity = U.sole[1]; L.sun.position.set(...U.sole[2]); }
@@ -470,7 +511,7 @@ export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
   // particelle vive (2026-12-01): neve che cade davvero, pulviscolo dorato nella luce calda
   const vive = [];
   if (U && o.particelle !== false) {
-    if (nome === 'fabbrica') vive.push(particelle(THREE, scene, { n: 900, size: 0.16, cade: 1.4, deriva: 0.6 }));
+    if (nome === 'fabbrica' || nome === 'pista') vive.push(particelle(THREE, scene, { n: 900, size: 0.16, cade: 1.4, deriva: 0.6 }));
     else if (U === TRAMONTO || U === UMORI.nave) vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
     else if (U.post && INTERNO.post === U.post || nome === 'negozio') vive.push(particelle(THREE, scene, { n: 220, colore: '#ffe2b0', size: 0.06, cade: -0.05, deriva: 0.7, opacita: 0.5, box: [-12, 12, 1, 12, -10, 12] }));
   }
