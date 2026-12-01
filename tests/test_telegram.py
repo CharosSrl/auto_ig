@@ -67,6 +67,21 @@ class TestTelegram(Base):
         self.assertEqual(tg.chiamate[2][1]["title"], "2_trap")
         self.assertEqual(len(ids), 2)
 
+    def test_manda_video_di_riferimento(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "ref.mp4"
+            f.write_bytes(b"finto")
+            tg = FintoTelegram()
+            self.assertEqual(len(telegram.manda_video(f, "Gancio corto", post=tg)), 1)
+            self.assertEqual(tg.chiamate[0][1]["caption"], "Gancio corto")
+            tg = FintoTelegram()
+            ids = telegram.manda_video(f, "Titolo\n" + "nota " * 300, post=tg)
+        (m1, d1, files), (m2, d2, _) = tg.chiamate
+        self.assertEqual((m1, m2, files), ("sendVideo", "sendMessage", {"video": "ref.mp4"}))
+        self.assertEqual(d1["caption"], "Titolo")
+        self.assertTrue(d2["text"].startswith("Titolo\nnota"))
+        self.assertEqual(json.loads(d2["reply_parameters"])["message_id"], ids[0])
+
     def test_tastiera_copia_solo_sotto_256(self):
         corta = telegram.tastiera("Ciao")["inline_keyboard"]
         self.assertEqual(corta[0][0]["copy_text"]["text"], "Ciao")

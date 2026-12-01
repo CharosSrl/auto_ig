@@ -19,6 +19,8 @@ Uso:
     python -m auto_ig.telegram collega              # dopo aver scritto /start al bot: salva TELEGRAM_CHAT_ID
     python -m auto_ig.telegram manda <cartella>     # manda il reel di richieste/<cartella>
     python -m auto_ig.telegram audio <file...> [--testo "..."]   # manda campioni audio da ascoltare (sendAudio)
+    python -m auto_ig.telegram video <file.mp4> [--testo "..."]  # manda un video qualsiasi, es. un reel di
+                                                    # riferimento da tenere (Antonio, 2026-12-01); note lunghe in risposta
 """
 from __future__ import annotations
 
@@ -138,6 +140,26 @@ def manda_audio(files: list[Path], testo: str = "", post=requests.post) -> list[
     return ids
 
 
+def manda_video(f: Path, testo: str = "", post=requests.post) -> list[int]:
+    """Un video qualsiasi con le sue note (per esempio un reel di riferimento da conservare). La didascalia di un
+    video tiene 1024 caratteri: se le note sono più lunghe vanno intere in un messaggio di risposta al video.
+    -> message_id mandati."""
+    if f.stat().st_size / 1e6 > MAX_MB:
+        raise TelegramError(f"{f.name}: troppo grande per un bot ({MAX_MB} MB)")
+    token, chat = _token(), _chat()
+    lunga = len(testo) > 1024
+    with open(f, "rb") as v:
+        msg = _call("sendVideo", {"chat_id": chat, "caption": testo.split("\n")[0][:1024] if lunga else testo,
+                                  "supports_streaming": "true"},
+                    {"video": (f.name, v, "video/mp4")}, token=token, post=post)
+    ids = [msg["message_id"]]
+    if lunga:
+        r = _call("sendMessage", {"chat_id": chat, "text": testo[:4096],
+                                  "reply_parameters": json.dumps({"message_id": msg["message_id"]})}, token=token, post=post)
+        ids.append(r["message_id"])
+    return ids
+
+
 def collega(env: Path = ROOT / ".env", post=requests.post) -> str:
     """Legge l'ultimo /start scritto al bot e salva TELEGRAM_CHAT_ID nel .env. -> nome della chat."""
     agg = _call("getUpdates", {"allowed_updates": json.dumps(["message"])}, post=post)
@@ -161,12 +183,17 @@ def main() -> None:
     au = sub.add_parser("audio")
     au.add_argument("file", nargs="+")
     au.add_argument("--testo", default="")
+    vi = sub.add_parser("video")
+    vi.add_argument("file")
+    vi.add_argument("--testo", default="")
     a = ap.parse_args()
     if a.cmd == "collega":
         print(f"Collegato alla chat di {collega()}: TELEGRAM_CHAT_ID salvato nel .env.")
     elif a.cmd == "audio":
         ids = manda_audio([Path(f) for f in a.file], a.testo)
         print(f"Mandati {len(ids)} audio su Telegram.")
+    elif a.cmd == "video":
+        print(f"Mandato su Telegram (messaggi {', '.join(map(str, manda_video(Path(a.file), a.testo)))}).")
     else:
         r = manda(richieste.resolve(a.cartella))
         print(f"Mandato su Telegram (messaggi {r['video']} e {r['caption']}).")
