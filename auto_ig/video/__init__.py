@@ -169,6 +169,11 @@ def render(scene: str, params: dict | None = None, seconds: float = 8, out_dir: 
                 ff.stdin.write(jpg)
                 if progress:
                     progress(i + 1, frames)
+            # zona sicura (2026-11-30): oggetti rimasti tagliati anche dopo che la camera si è allontanata
+            tagliati = page.evaluate("window.tagliati || []")
+            for cosa in sorted({c for x in tagliati for c in x["cosa"]}):
+                ts = [x["t"] for x in tagliati if cosa in x["cosa"]]
+                log(f"avviso inquadratura: {cosa} tagliato in {len(ts)} fotogrammi ({ts[0]:.1f}–{ts[-1]:.1f} s)")
             browser.close()
         ff.stdin.close()
         if ff.wait(timeout=300) != 0:

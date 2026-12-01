@@ -43,3 +43,22 @@ export function logo(ctx, w, h, { colore = ACCENTO, slogan = 'Trova il tuo team'
   if (slogan) { ctx.fillStyle = coloreSlogan; ctx.font = font(Math.round(h * 0.062), 400); ctx.fillText(slogan, w / 2, h * 0.9); }
   ctx.textAlign = 'left';
 }
+
+// ── Nomi del motore condiviso col branch Cintre (main) ──────────────────────────────────────────────────────────
+// Il codice comune (grafica2d, infografica2d, personaggi2d, narratore, blocchi3d…) importa questi nomi:
+// in TeamUp puntano ai colori e al logo TeamUp, così i preset di main funzionano senza modifiche.
+export const BORDEAUX = PRIMARIO;
+export const CIPRIA = ACCENTO;
+export const CREMA = CHIARO;
+export function gruccia(ctx, cx, cy, s) { simbolo(ctx, cx, cy, s); }
+
+export function canvasTex(THREE, w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = 8;
+  return { c, ctx: c.getContext('2d'), tex };
+}
+
+export function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r);
+  ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath();
+}

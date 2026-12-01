@@ -1,0 +1,135 @@
+// PRESET blocchi — personaggi pronti (ricette) e comparse casuali. Si costruiscono con creaAvatar(THREE, RICETTE.tu).
+// Ogni ricetta è solo una scelta di pezzi: per un personaggio nuovo si copia e si cambia un pezzo.
+import { CAPELLI } from './capelli.js';
+import { SOPRA, SOTTO, STAMPE } from './vestiti.js';
+import { rnd } from './geometria.js';
+
+export const RICETTE = {
+  // il protagonista "tu": quello che sbaglia
+  tu: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'felpa', colore: '#9aa3ad', colore2: '#ffffff', stampa: 'logo' }, sotto: { tipo: 'jeans', colore: '#41679e' },
+    scarpe: { tipo: 'sneaker', colore: '#f7f7f7', colore2: '#e9463c' } },
+  // l'amica che ti sgama
+  amica: { pelle: 3, capelli: 'ricci', colCapelli: '#2b1a10', occhi: 'ciglia', lentiggini: true,
+    sopra: { tipo: 'tshirt', colore: '#f6d36b', colore2: '#e9463c', stampa: 'cuore' }, sotto: { tipo: 'cargo', colore: '#6b7a4f' },
+    scarpe: { tipo: 'alte', colore: '#1d1d1f', colore2: '#ffffff' }, accessori: ['orecchini'] },
+  amico: { pelle: 4, capelli: 'rasati', colCapelli: '#1a1210', occhi: 'furbi', cappello: 'cappellinoRovescio', colCappello: '#1d1d1f', colCappello2: '#e9463c',
+    sopra: { tipo: 'tuta', colore: '#2f8f6b', colore2: '#ffffff' }, sotto: { tipo: 'tuta', colore: '#2f8f6b', colore2: '#ffffff' },
+    scarpe: { tipo: 'sneaker', colore: '#ffffff', colore2: '#2f8f6b' }, accessori: ['catenina'] },
+  prof: { pelle: 0, capelli: 'chignon', colCapelli: '#8a8a8a', occhi: 'assonnati', sopracciglia: 'sottili',
+    sopra: { tipo: 'camicia', colore: '#9cc6ea', colore2: '#ffffff' }, sotto: { tipo: 'gonna', colore: '#3b3d55' },
+    scarpe: { tipo: 'tacchi', colore: '#5a2430' }, accessori: ['occhiali'] },
+  commesso: { pelle: 2, capelli: 'corti', colCapelli: '#2a1a10', occhi: 'tondi',
+    sopra: { tipo: 'giacca', colore: '#1f2f5a', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'pantaloni', colore: '#1f2f5a' },
+    scarpe: { tipo: 'stivali', colore: '#2a1b14' } },
+  boss: { pelle: 1, capelli: 'cresta', colCapelli: '#e7c25a', occhi: 'sottili', sopracciglia: 'folte',
+    sopra: { tipo: 'giacca', colore: '#141414', colore2: '#d8262f' }, sotto: { tipo: 'pantaloni', colore: '#141414' },
+    scarpe: { tipo: 'anfibi', colore: '#141414' }, accessori: ['occhialiSole', 'catenina'] },
+  rapper: { pelle: 5, capelli: 'afro', colCapelli: '#160e0a', occhi: 'grandi', colOcchi: '#3b2416',
+    sopra: { tipo: 'felpa', colore: '#d8262f', colore2: '#ffffff', stampa: 'numero' }, sotto: { tipo: 'pantaloni', colore: '#1d1d1f' },
+    scarpe: { tipo: 'anfibi', colore: '#1d1d1f' }, accessori: ['cuffie'] },
+  sorella: { pelle: 2, capelli: 'coda', colCapelli: '#7a3b1e', occhi: 'grandi', colOcchi: '#2f6b3a',
+    sopra: { tipo: 'maglione', colore: '#c7a6f0', colore2: '#ffffff' }, sotto: { tipo: 'pantaloncini', colore: '#3e5f95' },
+    scarpe: { tipo: 'crocs', colore: '#8fd6b4' }, accessori: ['telefono'] },
+  // "the dress" (2026-11-26): la mamma col vestito com'è davvero (blu con pizzo nero) e come lo vedeva mezzo mondo
+  mamma: { pelle: 1, capelli: 'chignon', colCapelli: '#6b3f22', occhi: 'ciglia',
+    sopra: { tipo: 'canotta', colore: '#2a47c8', colore2: '#111111', stampa: 'righe' }, sotto: { tipo: 'gonna', colore: '#2a47c8' },
+    scarpe: { tipo: 'tacchi', colore: '#111111' }, accessori: ['orecchini'] },
+  mammaOro: { pelle: 1, capelli: 'chignon', colCapelli: '#6b3f22', occhi: 'ciglia',
+    sopra: { tipo: 'canotta', colore: '#eee8da', colore2: '#c9a23a', stampa: 'righe' }, sotto: { tipo: 'gonna', colore: '#eee8da' },
+    scarpe: { tipo: 'tacchi', colore: '#c9a23a' }, accessori: ['orecchini'] },
+  // l'inventore del velcro (2026-11-28): giacca da montagna verde, pantaloni di velluto marroni, scarponi
+  inventore: { pelle: 0, capelli: 'corti', colCapelli: '#5a3a22', occhi: 'tondi', sopracciglia: 'folte',
+    sopra: { tipo: 'giacca', colore: '#3f6b3a', colore2: '#f1e6cf' }, sotto: { tipo: 'pantaloni', colore: '#7a5232' },
+    scarpe: { tipo: 'stivali', colore: '#4a2e1c' } },
+  // chi non lo prendeva sul serio
+  tessitore: { pelle: 2, capelli: 'pelato', colCapelli: '#8a8a8a', occhi: 'sottili', sopracciglia: 'folte',
+    sopra: { tipo: 'camicia', colore: '#f1efe8', colore2: '#2b3a67' }, sotto: { tipo: 'pantaloni', colore: '#2b2b33' },
+    scarpe: { tipo: 'stivali', colore: '#1d1d1f' }, accessori: ['occhiali'] },
+  // quiz della maglietta (2026-11-29): "tu" con la t-shirt bianca, il marinaio con la divisa blu (la maglietta è
+  // sotto, non si vede) e l'attore del film con t-shirt bianca e jeans
+  tuMaglia: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'tshirt', colore: '#f7f5ef', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'jeans', colore: '#41679e' },
+    scarpe: { tipo: 'sneaker', colore: '#f7f7f7', colore2: '#e9463c' } },
+  marinaio: { pelle: 2, capelli: 'rasati', colCapelli: '#2a1a10', occhi: 'tondi', sopracciglia: 'folte', cappello: 'berretto', colCappello: '#1f2f5a',
+    sopra: { tipo: 'giacca', colore: '#1f2f5a', colore2: '#ffffff' }, sotto: { tipo: 'pantaloni', colore: '#1f2f5a' },
+    scarpe: { tipo: 'stivali', colore: '#141414' } },
+  attore: { pelle: 1, capelli: 'ciuffo', colCapelli: '#1a1210', occhi: 'furbi', sopracciglia: 'folte',
+    sopra: { tipo: 'tshirt', colore: '#f7f5ef', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'jeans', colore: '#2b3f66' },
+    scarpe: { tipo: 'stivali', colore: '#2a1b14' } },
+  // storia della maglietta (2026-11-29): lo stesso marinaio tornato a casa, senza giacca, con la t-shirt bianca in vista
+  veterano: { pelle: 2, capelli: 'rasati', colCapelli: '#2a1a10', occhi: 'tondi', sopracciglia: 'folte', cappello: 'berretto', colCappello: '#1f2f5a',
+    sopra: { tipo: 'tshirt', colore: '#f7f5ef', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'pantaloni', colore: '#1f2f5a' },
+    scarpe: { tipo: 'stivali', colore: '#141414' } },
+  // storia delle Crocs (2026-11-30): "tu" con le Crocs verdi ai piedi, e il velista sul ponte con le Crocs
+  tuCrocs: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'felpa', colore: '#9aa3ad', colore2: '#ffffff', stampa: 'logo' }, sotto: { tipo: 'jeans', colore: '#41679e' },
+    scarpe: { tipo: 'crocs', colore: '#7cc242' } },
+  velista: { pelle: 3, capelli: 'corti', colCapelli: '#3a2618', occhi: 'tondi', sopracciglia: 'folte', cappello: 'cappellino', colCappello: '#ffffff',
+    sopra: { tipo: 'tshirt', colore: '#2f6fd1', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'cargo', colore: '#e8dcc0' },
+    scarpe: { tipo: 'crocs', colore: '#7cc242' }, accessori: ['occhialiSole'] },
+  // storia del piumino (2026-12-01): "tu" col piumino lucido nero, gli amici col piumino, l'operaio della fabbrica in
+  // montagna col piumino sopra la tuta da lavoro
+  tuPiumino: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi', sopra: { tipo: 'piumino', colore: '#22304e' },
+    sotto: { tipo: 'jeans', colore: '#41679e' }, scarpe: { tipo: 'sneaker', colore: '#f7f7f7', colore2: '#1d1d1f' }, accessori: ['catenina'] },
+  amicaPiumino: { pelle: 3, capelli: 'ricci', colCapelli: '#2b1a10', occhi: 'ciglia', lentiggini: true, sopra: { tipo: 'piumino', colore: '#f2efe8' },
+    sotto: { tipo: 'cargo', colore: '#3b3d45' }, scarpe: { tipo: 'alte', colore: '#1d1d1f', colore2: '#ffffff' }, accessori: ['orecchini'] },
+  amicoPiumino: { pelle: 4, capelli: 'rasati', colCapelli: '#1a1210', occhi: 'furbi', cappello: 'cappellinoRovescio', colCappello: '#1d1d1f', colCappello2: '#e9463c',
+    sopra: { tipo: 'piumino', colore: '#c8322c' }, sotto: { tipo: 'tuta', colore: '#1d1d1f', colore2: '#ffffff' },
+    scarpe: { tipo: 'sneaker', colore: '#ffffff', colore2: '#c8322c' } },
+  operaio: { pelle: 2, capelli: 'corti', colCapelli: '#3a2618', occhi: 'tondi', sopracciglia: 'folte', cappello: 'berretto', colCappello: '#8a2f2a',
+    sopra: { tipo: 'piumino', colore: '#2a3a63' }, sotto: { tipo: 'pantaloni', colore: '#4f6fa8' },
+    scarpe: { tipo: 'stivali', colore: '#3a2618' } },
+  operaia: { pelle: 0, capelli: 'coda', colCapelli: '#6b3f22', occhi: 'ciglia', cappello: 'berretto', colCappello: '#2f6b3a',
+    sopra: { tipo: 'piumino', colore: '#2a3a63' }, sotto: { tipo: 'pantaloni', colore: '#4f6fa8' },
+    scarpe: { tipo: 'stivali', colore: '#3a2618' } },
+  // storia delle Dr. Martens (2026-12-02): "tu" punk con gli anfibi bordeaux, il dottore col camice bianco, le signore
+  // con gli anfibi ai piedi (cardigan e gonna), e l'amica punk
+  tuPunk: { pelle: 1, capelli: 'cresta', colCapelli: '#d8506a', occhi: 'sottili', sopracciglia: 'folte',
+    sopra: { tipo: 'giacca', colore: '#151515', colore2: '#2b2b2b' }, sotto: { tipo: 'jeans', colore: '#2a2d36' },
+    scarpe: { tipo: 'anfibi', colore: '#6b1a1c' }, accessori: ['catenina'] },
+  amicaPunk: { pelle: 3, capelli: 'caschetto', colCapelli: '#1a1210', occhi: 'ciglia', lentiggini: true,
+    sopra: { tipo: 'tshirt', colore: '#1d1d1f', colore2: '#e9463c', stampa: 'fulmine' }, sotto: { tipo: 'gonna', colore: '#8a2230' },
+    scarpe: { tipo: 'anfibi', colore: '#141414' }, accessori: ['orecchini'] },
+  dottore: { pelle: 0, capelli: 'corti', colCapelli: '#5a4a3a', occhi: 'tondi', sopracciglia: 'folte',
+    sopra: { tipo: 'giacca', colore: '#f4f4f0', colore2: '#9cc6ea' }, sotto: { tipo: 'pantaloni', colore: '#4a5240' },
+    scarpe: { tipo: 'anfibi', colore: '#3a2618' }, accessori: ['occhiali'] },
+  signora: { pelle: 1, capelli: 'chignon', colCapelli: '#8a8a8a', occhi: 'ciglia',
+    sopra: { tipo: 'maglione', colore: '#c96f8a', colore2: '#ffffff' }, sotto: { tipo: 'gonna', colore: '#4a5a8a' },
+    scarpe: { tipo: 'anfibi', colore: '#6b1a1c' }, accessori: ['orecchini', 'borsa'] },
+  signora2: { pelle: 2, capelli: 'caschetto', colCapelli: '#6b3f22', occhi: 'assonnati',
+    sopra: { tipo: 'maglione', colore: '#7fae8c', colore2: '#ffffff' }, sotto: { tipo: 'gonna', colore: '#7a4a2a' },
+    scarpe: { tipo: 'anfibi', colore: '#141414' }, accessori: ['occhiali'] },
+  // storia del bomber (2026-12-03): "tu" col bomber verde salvia sulla felpa, il pilota col bomber e il casco in
+  // mano no: capelli corti, pantaloni da volo; il pilota2 è il compagno di squadriglia
+  tuBomber: { pelle: 2, capelli: 'ciuffo', colCapelli: '#2b1a10', occhi: 'furbi', sopracciglia: 'folte',
+    sopra: { tipo: 'bomber', colore: '#5d6849', colore2: '#3f4636' }, sotto: { tipo: 'cargo', colore: '#2a2d36' },
+    scarpe: { tipo: 'sneaker', colore: '#f7f7f7', colore2: '#1d1d1f' }, accessori: ['catenina'] },
+  pilota: { pelle: 1, capelli: 'rasati', colCapelli: '#5a3a22', occhi: 'tondi', sopracciglia: 'folte',
+    sopra: { tipo: 'bomber', colore: '#5d6849', colore2: '#3f4636' }, sotto: { tipo: 'cargo', colore: '#55603f' },
+    scarpe: { tipo: 'anfibi', colore: '#1d1d1f' } },
+  pilota2: { pelle: 4, capelli: 'corti', colCapelli: '#1a1210', occhi: 'sottili',
+    sopra: { tipo: 'bomber', colore: '#5d6849', colore2: '#3f4636' }, sotto: { tipo: 'cargo', colore: '#55603f' },
+    scarpe: { tipo: 'anfibi', colore: '#1d1d1f' }, accessori: ['occhialiSole'] },
+  conduttore: { pelle: 2, capelli: 'corti', colCapelli: '#1f140c', occhi: 'tondi', sopracciglia: 'folte',
+    sopra: { tipo: 'giacca', colore: '#2b3a67', colore2: '#ffffff' }, sotto: { tipo: 'pantaloni', colore: '#2b3a67' },
+    scarpe: { tipo: 'stivali', colore: '#1d1d1f' } },
+};
+
+const COLORI = ['#e9463c', '#2f6fd1', '#f6d36b', '#2f8f6b', '#c7a6f0', '#f29ab8', '#1d1d1f', '#ffffff', '#9aa3ad', '#f5a66b'];
+const COL_CAPELLI = ['#1a1210', '#3a2618', '#6b3f22', '#a8642c', '#e7c25a', '#8a8a8a', '#d8506a'];
+
+// Comparse: un personaggio diverso per ogni seed, sempre con pezzi della libreria
+export function casuale(seed = 1) {
+  const r = rnd(seed * 7919 + 13), pick = (a) => a[Math.floor(r() * a.length)];
+  const sotto = pick(SOTTO);
+  return {
+    pelle: Math.floor(r() * 6), capelli: pick(CAPELLI.filter((c) => c !== 'pelato')), colCapelli: pick(COL_CAPELLI),
+    occhi: pick(['tondi', 'ciglia', 'sottili', 'assonnati', 'furbi', 'grandi']),
+    cappello: r() < 0.2 ? pick(['cappellino', 'cappellinoRovescio', 'berretto']) : null, colCappello: pick(COLORI),
+    sopra: { tipo: pick(SOPRA), colore: pick(COLORI), colore2: pick(COLORI), stampa: r() < 0.5 ? pick(STAMPE) : null },
+    sotto: { tipo: sotto, colore: sotto === 'jeans' ? pick(['#3e5f95', '#2b3f66', '#6f8fbf']) : pick(COLORI), colore2: '#ffffff' },
+    scarpe: { tipo: pick(['sneaker', 'alte', 'anfibi', 'crocs', 'stivali']), colore: pick(COLORI), colore2: pick(COLORI) },
+    accessori: r() < 0.3 ? [pick(['occhiali', 'occhialiSole', 'cuffie', 'catenina', 'zaino'])] : [],
+  };
+}

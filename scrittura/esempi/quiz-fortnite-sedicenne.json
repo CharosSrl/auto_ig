@@ -1,0 +1,40 @@
+{
+  "_nota": "Primo esempio TeamUp (reel del 2026-11-23, rifatto con le regole di scrittura del 2026-12-01): quiz con opzioni dal fotogramma 0, rehook che spinge verso la trappola (300 mila sembra già tanto), risposta per ultima. Insights ancora da leggere.",
+  "idea": "Quiz: quanto ha vinto il sedicenne della Fortnite World Cup",
+  "formato": "quiz",
+  "richiesta_antonio": "usando claude motion generami due video di esports",
+  "fatti": [
+    {
+      "fatto": "Fortnite World Cup 2019, torneo solo: vince Kyle 'Bugha' Giersdorf, 16 anni, premio 3.000.000 $",
+      "fonte": "Liquipedia 'Fortnite World Cup 2019 - Solo'; Epic Games, annuncio dei vincitori (luglio 2019)"
+    }
+  ],
+  "strutture_valutate": [
+    {"schema": "quiz A/B/C sulla cifra, trappola su 300 mila", "scelta": true, "perche": "risposta conosciuta a metà: tutti sanno che i tornei pagano, pochi immaginano quanto"},
+    {"schema": "curiosità: i 3 montepremi più alti degli esports", "scelta": false, "perche": "elenco: la risposta arriva subito e le curiosità a elenco crollano a 10 s"},
+    {"schema": "storia: un ragazzo che si qualifica giocando da casa", "scelta": false, "perche": "servono più dei 25 s per la svolta"}
+  ],
+  "ganci_valutati": [
+    {"testo": "Un ragazzo di sedici anni ha vinto la Coppa del Mondo di Fortnite.", "scelto": true, "perche": "età e gioco che hanno installato nelle prime parole, la cifra resta aperta"},
+    {"testo": "Un sedicenne è diventato milionario con Fortnite.", "scelto": false, "perche": "svela la risposta"},
+    {"testo": "Il torneo di Fortnite più ricco di sempre.", "scelto": false, "perche": "vago, nessun appiglio"},
+    {"testo": "Il 90% sbaglia questa su Fortnite.", "scelto": false, "perche": "statistica inventata"}
+  ],
+  "parola_forte": {"parola": null, "perche": "il fatto non ha una parola forte vera: lo stupore è la cifra"},
+  "battute": [
+    {"ruolo": "gancio", "voce": "Un ragazzo di sedici anni ha vinto la Coppa del Mondo di Fortnite.", "tono": "curiosa",
+     "schermo": "Ha 16 anni. Quanto ha vinto?", "evidenzia": "16 anni", "fatto": 0,
+     "scheda": {"tipo": "gancio", "opzioni": ["30 mila $", "300 mila $", "3 milioni $"]}},
+    {"ruolo": "rehook", "voce": "Occhio: trecentomila sembra già tanto. A, B, o C?", "tono": "curiosa",
+     "schermo": "Ha 16 anni. Quanto ha vinto?", "evidenzia": "16 anni",
+     "scheda": {"tipo": "domanda", "opzioni": ["30 mila $", "300 mila $", "3 milioni $"]}},
+    {"ruolo": "conto", "voce": "Tre. Due. Uno.", "ritmo": 1.0, "schermo": "Ha 16 anni. Quanto ha vinto?",
+     "scheda": {"tipo": "domanda", "opzioni": ["30 mila $", "300 mila $", "3 milioni $"], "conto": 3}},
+    {"ruolo": "risposta", "voce": "È la C: tre milioni di dollari, alla World Cup del duemiladiciannove.", "tono": "normale",
+     "schermo": "Ha 16 anni. Quanto ha vinto?", "evidenzia": "3 milioni", "fatto": 0,
+     "scheda": {"tipo": "risposta", "opzioni": ["30 mila $", "300 mila $", "3 milioni $"], "giusta": 2, "testo": "Fortnite World Cup 2019"}}
+  ],
+  "cta": "Scrivi nei commenti: A, B o C?",
+  "caption": "Un ragazzo di 16 anni ha vinto 3 milioni di dollari giocando a Fortnite 🏆\n\nÈ successo alla Fortnite World Cup del 2019 (torneo solo): primo posto e 3.000.000 $ di premio.\n\nScrivi nei commenti: A, B o C? 👇\n\n#teamupesports #quizesports #esports #fortnite #gamingitalia",
+  "autocontrollo": {"letto_ad_alta_voce": true, "lo_racconterei_a_un_amico": "sì: la cifra fa dire 'ma dai!'"}
+}

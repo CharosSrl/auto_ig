@@ -10,6 +10,7 @@ import io
 import os
 import re
 import subprocess
+import time
 import wave
 from dataclasses import asdict, dataclass
 from functools import lru_cache
@@ -19,7 +20,8 @@ from .config import ROOT
 
 VOICES_DIR = ROOT / ".voci"
 DEFAULT_VOICE = "it_IT-paola-medium"
-LEAD_IN = 0.6          # secondi di video prima che parli
+LEAD_IN = 0.05         # la voce parla già al fotogramma 0 (Antonio, 2026-11-23: "appena comincia il video, la voce
+                       # deve star quasi già parlando"). Non alzarlo: il silenzio iniziale fa scrollare via.
 PAUSE = 0.35           # pausa tra una frase e l'altra
 TAIL = 1.0             # secondi di video dopo l'ultima parola
 
@@ -28,6 +30,10 @@ TONES = {
     "": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": None, "scale": 108, "shake": 0},
     "arrabbiata": {"speed": 1.13, "noise": 0.85, "noise_w": 1.0, "highlight": "#FF3B30", "scale": 116, "shake": 3},
     "felice": {"speed": 0.96, "noise": 0.75, "noise_w": 0.9, "highlight": None, "scale": 112, "shake": 0},
+    # i 4 toni di Antonio (2026-11-26) per la voce Gemini: normale, curiosa, arrabbiata (sopra), triste
+    "normale": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": None, "scale": 108, "shake": 0},
+    "curiosa": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": "#7CF2C8", "scale": 112, "shake": 0},
+    "triste": {"speed": 0.95, "noise": None, "noise_w": None, "highlight": "#8FB8FF", "scale": 104, "shake": 0},
 }
 
 
@@ -153,6 +159,226 @@ def _chirp_synth(voce_nome: str, text: str, speed: float) -> tuple[bytes, int, i
     return _atempo(_trim(pcm, rate), rate, speed), rate, 2, 1
 
 
+def _chirp_post(nome: str, inp: dict) -> bytes:
+    """Una chiamata Chirp 3 HD (cache per testo): ritorna il WAV. La chiave sta solo nell'header, mai nell'URL."""
+    key = hashlib.sha1(f"{nome}|{sorted(inp.items())}".encode()).hexdigest()[:20]
+    cached = CACHE_DIR / f"chirp-tutto-{key}.wav"
+    if not cached.exists():
+        import base64
+        import requests
+        from .config import load_dotenv
+        load_dotenv()
+        api_key = os.environ.get("GOOGLE_TTS_API_KEY", "")
+        if not api_key:
+            raise RuntimeError("Manca GOOGLE_TTS_API_KEY nel .env (voce Chirp 3 HD)")
+        r = requests.post(CHIRP_URL, headers={"X-Goog-Api-Key": api_key},
+                          json={"input": inp, "voice": {"languageCode": "it-IT", "name": nome},
+                                "audioConfig": {"audioEncoding": "LINEAR16", "sampleRateHertz": 24000}}, timeout=90)
+        if r.status_code != 200:
+            raise RuntimeError(f"Google TTS {r.status_code}: {r.text[:200]}")
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        cached.write_bytes(base64.b64decode(r.json()["audioContent"]))
+    return cached.read_bytes()
+
+
+# --- Gemini-TTS (Gemini API di AI Studio): recita il tono chiesto a parole ------------------------------
+# modello: "gemini-charon". Antonio, 2026-11-26: "la qualità di quello di ora è veramente scarsa… avevo pensato a 4
+# toni diversi": arrabbiata (rimproveri, indignazione), triste (momenti tristi, imbarazzo), normale (storytelling),
+# curiosa (domande). Ogni battuta ha il suo `tono` e si sintetizza con la sua istruzione di stile.
+# Chiave in .env: GEMINI_API_KEY (AI Studio, progetto cintre-voice), solo nell'header, mai nell'URL. Su Cloud TTS
+# lo stesso modello passa da Vertex e una chiave semplice non basta (403 aiplatform.endpoints.predict, 2026-11-27).
+# A consumo: circa mezzo centesimo a reel. Le battute già fatte stanno in .voci/cache.
+GEMINI_MODELLI = ("gemini-2.5-flash-preview-tts", "gemini-2.5-flash-tts")
+GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{}:generateContent"
+GEMINI_BASE = ("Sei un ragazzo italiano di vent'anni che racconta una storia a un amico: voce naturale, pronuncia "
+               "italiana perfetta, ritmo da reel, mai da speaker.")
+GEMINI_TONI = {
+    "": "Tono normale da racconto: sciolto, sicuro, un filo ironico.",
+    "normale": "Tono normale da racconto: sciolto, sicuro, un filo ironico.",
+    "curiosa": "Tono curioso: fai la domanda incuriosito, con l'intonazione che sale alla fine, come chi vuole davvero sapere.",
+    "arrabbiata": "Tono arrabbiato e indignato, come chi rimprovera un amico: deciso, energico, ma senza urlare.",
+    "triste": "Tono triste e imbarazzato: più piano, un po' abbattuto, come chi ammette una figuraccia.",
+    "felice": "Tono felice e divertito, col sorriso nella voce.",
+}
+
+
+def is_gemini(name: str) -> bool:
+    return str(name).startswith("gemini-")
+
+
+def gemini_prompt(text: str, tone: str) -> str:
+    return (f"{GEMINI_BASE} {GEMINI_TONI.get(tone, GEMINI_TONI[''])}\n"
+            f"Leggi ad alta voce SOLO questo testo, parola per parola, senza aggiungere niente:\n{text}")
+
+
+def _gemini_post(voce_nome: str, prompt: str, max_vuote: int = 10) -> bytes:
+    """Una chiamata alla Gemini API: ritorna il PCM 16 bit mono a 24 kHz."""
+    import base64
+    import requests
+    from .config import load_dotenv
+    load_dotenv()
+    api_key = os.environ.get("GEMINI_API_KEY", "")
+    if not api_key:
+        raise RuntimeError("Manca GEMINI_API_KEY nel .env (voce Gemini-TTS, chiave di AI Studio)")
+    body = {"contents": [{"parts": [{"text": prompt}]}],
+            "generationConfig": {"responseModalities": ["AUDIO"], "speechConfig": {
+                "voiceConfig": {"prebuiltVoiceConfig": {"voiceName": voce_nome.capitalize()}}}}}
+    errore = ""
+    for modello in GEMINI_MODELLI:
+        vuote = 0
+        for tentativo in range(20):
+            r = requests.post(GEMINI_URL.format(modello), headers={"x-goog-api-key": api_key}, json=body, timeout=180)
+            if r.status_code == 200:
+                # il modello in anteprima a volte risponde 200 senza audio (finishReason OTHER, a caso, 2026-11-29)
+                c = (r.json().get("candidates") or [{}])[0]
+                parti = (c.get("content") or {}).get("parts") or []
+                audio = next((p["inlineData"]["data"] for p in parti if "inlineData" in p), None)
+                if audio:
+                    return base64.b64decode(audio)
+                vuote += 1
+                errore = f"Gemini-TTS {modello}: {vuote} risposte senza audio (finishReason {c.get('finishReason')})"
+                if vuote >= max_vuote:
+                    break
+                time.sleep(1.5)
+                continue
+            if r.status_code != 429:        # 404 = modello non disponibile, si prova il prossimo; altro = errore vero
+                errore = f"Gemini-TTS {modello} {r.status_code}: {r.text[:300]}"
+                break
+            # 429 = troppe richieste al minuto: si aspetta quanto dice Google e si riprova
+            attesa = 30.0
+            try:
+                for d in r.json()["error"].get("details", []):
+                    if str(d.get("retryDelay", "")).endswith("s"):
+                        attesa = float(d["retryDelay"][:-1]) + 2
+            except (ValueError, KeyError):
+                pass
+            if attesa > 150:                # non è il limite al minuto: è finita la quota del giorno
+                raise RuntimeError(f"Gemini-TTS: quota giornaliera finita, torna tra circa {attesa / 3600:.1f} ore. "
+                                   "Le battute già fatte restano in cache; per provare subito usa voce.modello: chirp3-charon")
+            errore = f"Gemini-TTS {modello} 429: limite al minuto anche dopo {tentativo + 1} attese"
+            print(f"avviso voce: Gemini-TTS limita le richieste al minuto, aspetto {attesa:.0f} s")
+            time.sleep(attesa)
+        if not errore.startswith(f"Gemini-TTS {modello} 404"):
+            break
+    raise RuntimeError(errore)
+
+
+def _gemini_synth(voce_nome: str, text: str, tone: str) -> tuple[bytes, int, int, int]:
+    """Una battuta letta da Gemini-TTS con l'istruzione del suo tono (dalla cache se già fatta)."""
+    prompt = gemini_prompt(text, tone)
+    key = hashlib.sha1(f"{GEMINI_MODELLI[0]}|{voce_nome}|{prompt}".encode()).hexdigest()[:20]
+    cached = CACHE_DIR / f"gemini-{key}.wav"
+    if not cached.exists():
+        corta = len(text) <= 20                 # una parola o un conto alla rovescia, non una frase
+        try:
+            pcm = _gemini_post(voce_nome, prompt, max_vuote=4 if corta else 10)
+        except RuntimeError as e:
+            # su testi cortissimi ("Tre… due… uno…") Gemini spesso non genera audio (finishReason OTHER, 2026-11-29):
+            # solo per quelle si usa Chirp con la stessa voce, le frasi vere restano Gemini
+            if not (corta and "senza audio" in str(e)):
+                raise RuntimeError(f"{e} — frase: '{text}'") from None
+            print(f"avviso voce: Gemini non legge '{text}', uso Chirp {voce_nome} solo per questo pezzo")
+            return _chirp_synth(voce_nome, text, 1.0)
+        CACHE_DIR.mkdir(parents=True, exist_ok=True)
+        with wave.open(str(cached), "wb") as w:
+            w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
+    with wave.open(str(cached), "rb") as rf:
+        pcm, rate = rf.readframes(rf.getnframes()), rf.getframerate()
+    return _trim(pcm, rate), rate, 2, 1
+
+
+def _silenzi(pcm: bytes, rate: int, min_pausa: float):
+    """(primo e ultimo centesimo con voce, silenzi interni [(da, a)] lunghi almeno min_pausa), in centesimi di
+    secondo (energia ogni 10 ms). None se non c'è voce."""
+    import numpy as np
+    a = np.frombuffer(pcm, "<i2").astype(np.float32) / 32768
+    hop = int(rate * 0.01)
+    n = len(a) // hop
+    if n == 0:
+        return None
+    rms = np.sqrt((a[: n * hop].reshape(n, hop) ** 2).mean(axis=1))
+    zitto = rms < max(0.006, 0.06 * float(np.percentile(rms, 95)))
+    parla = np.flatnonzero(~zitto)
+    if not len(parla):
+        return None
+    i0, i1 = int(parla[0]), int(parla[-1]) + 1
+    buchi, k = [], i0
+    while k < i1:
+        if zitto[k]:
+            j = k
+            while j < i1 and zitto[j]:
+                j += 1
+            if (j - k) * 0.01 >= min_pausa:
+                buchi.append((k, j))
+            k = j
+        else:
+            k += 1
+    return i0, i1, buchi
+
+
+def confini(pcm: bytes, rate: int, quote: list[float], min_pausa: float = 0.12,
+            min_tratto: float = 0.25) -> list[tuple[float, float]] | None:
+    """Divide un audio con N frasi dette di fila in N tratti (inizio, fine) in secondi.
+    quote: lunghezza relativa attesa di ogni frase (caratteri). Si cercano i silenzi (energia ogni 10 ms) e se ne
+    scelgono N-1 in ordine, premiando quelli lunghi e vicini al confine atteso. None se i silenzi non bastano."""
+    sil = _silenzi(pcm, rate, min_pausa)
+    if not sil:
+        return None
+    i0, i1, buchi = sil
+    m = len(quote) - 1
+    if m == 0:
+        return [(i0 * 0.01, i1 * 0.01)]
+    if len(buchi) < m:
+        return None
+    tot, durata = sum(quote), (i1 - i0)
+    attesi, c = [], 0.0
+    for q in quote[:-1]:
+        c += q
+        attesi.append(i0 + durata * c / tot)
+    # programmazione dinamica: m buchi in ordine, punteggio = lunghezza − distanza dal confine atteso
+    punti = lambda b, e: (b[1] - b[0]) - 0.35 * abs((b[0] + b[1]) / 2 - e)   # noqa: E731
+    NEG = float("-inf")
+    best = [[NEG] * (len(buchi) + 1) for _ in range(m + 1)]
+    scelta = [[None] * (len(buchi) + 1) for _ in range(m + 1)]
+    for j in range(len(buchi) + 1):
+        best[0][j] = 0.0
+    for i in range(1, m + 1):
+        for j in range(1, len(buchi) + 1):
+            salta, prendi = best[i][j - 1], best[i - 1][j - 1] + punti(buchi[j - 1], attesi[i - 1])
+            best[i][j], scelta[i][j] = (prendi, True) if prendi >= salta else (salta, False)
+    presi, i, j = [], m, len(buchi)
+    while i > 0:
+        if scelta[i][j]:
+            presi.append(buchi[j - 1]); i -= 1
+        j -= 1
+    presi.reverse()
+    tratti, inizio = [], i0
+    for b, e in presi:
+        tratti.append((inizio * 0.01, b * 0.01 + 0.04))
+        inizio = e - 2
+    tratti.append((inizio * 0.01, i1 * 0.01))
+    if any(e - s < min_tratto for s, e in tratti):
+        return None
+    return tratti
+
+
+def _chirp_tutto(voce_nome: str, frasi: list[str]) -> tuple[bytes, int, list[tuple[float, float]]] | None:
+    """Tutto il copione in UNA chiamata (Antonio, 2026-11-25: "troppo meccanico… non mette enfasi"): l'intonazione
+    scorre da una battuta all'altra come un discorso vero. Le battute sono separate da [pause short] (campo markup
+    di Chirp 3 HD); se Google rifiuta il markup si usa il testo a capo. Ritorna (pcm, rate, tratti) o None."""
+    nome = f"it-IT-Chirp3-HD-{voce_nome.capitalize()}"
+    try:
+        dati = _chirp_post(nome, {"markup": " [pause short] ".join(frasi)})
+    except RuntimeError as e:
+        if "400" not in str(e):
+            raise
+        dati = _chirp_post(nome, {"text": "\n".join(frasi)})
+    with wave.open(io.BytesIO(dati), "rb") as rf:
+        pcm, rate = rf.readframes(rf.getnframes()), rf.getframerate()
+    tratti = confini(pcm, rate, [max(len(f), 1) for f in frasi])
+    return (pcm, rate, tratti) if tratti else None
+
+
 def _trim(pcm: bytes, rate: int, soglia: float = 0.02, prima: float = 0.03, dopo: float = 0.08) -> bytes:
     """Toglie il silenzio ai bordi (Qwen ne lascia ~0,4 s prima e ~0,55 s dopo ogni frase): ritmo da Reel."""
     import numpy as np
@@ -211,6 +437,156 @@ def tts_text(text: str, pronuncia: dict | None = None) -> str:
     return re.sub(r"\b[A-ZÀ-Ý]{2,}\b", lambda m: m.group(0).lower(), text)
 
 
+def parole_sull_audio(text: str, start: float, end: float, pcm: bytes, rate: int, base: float = 0.0) -> list[Word]:
+    """Tempi delle parole agganciati alle pause VERE dentro la frase (Antonio, 2026-11-25: "voce e testo non sono in
+    sync"). La frase si spezza dopo la punteggiatura forte (: ? … . !). Ogni confine si appaia a una pausa reale
+    (≥ 0,15 s: più corte sono le consonanti, tipo la p di "dopo") vicina a dove te l'aspetti; un confine senza pausa
+    si salta e i pezzi si uniscono. Dentro ogni pezzo le parole si stimano dalla lunghezza.
+    start/end: tempi della frase nel wav `pcm` meno `base` (secondi)."""
+    pezzi, cur = [], []
+    for w in text.split():
+        cur.append(w)
+        if re.search(r"[:.!?…]$", w):                  # solo punteggiatura forte: dopo le virgole spesso non si ferma
+            pezzi.append(cur); cur = []
+    if cur:
+        pezzi.append(cur)
+    if len(pezzi) < 2:
+        return word_timings(text, start, end)
+    a, b = int((start + base) * rate) * 2, int((end + base) * rate) * 2
+    sil = _silenzi(pcm[a:b], rate, 0.15)
+    if not sil or not sil[2]:
+        return word_timings(text, start, end)
+    i0, i1, buchi = sil
+    lung = [len(" ".join(p)) + 1 for p in pezzi]
+    tot, attesi, c = sum(lung), [], 0
+    for q in lung[:-1]:
+        c += q
+        attesi.append(i0 + (i1 - i0) * c / tot)
+    # allineamento in ordine confini ↔ pause: si può saltare un confine o una pausa; si appaia solo se conviene
+    B, G = len(attesi), len(buchi)
+    punti = lambda k, g: (buchi[g][1] - buchi[g][0]) - 0.35 * abs((buchi[g][0] + buchi[g][1]) / 2 - attesi[k])  # noqa: E731
+    best = [[0.0] * (G + 1) for _ in range(B + 1)]
+    via = [[None] * (G + 1) for _ in range(B + 1)]
+    for k in range(1, B + 1):
+        for g in range(1, G + 1):
+            opz = [(best[k - 1][g], "k"), (best[k][g - 1], "g"), (best[k - 1][g - 1] + punti(k - 1, g - 1), "m")]
+            best[k][g], via[k][g] = max(opz, key=lambda x: x[0])
+    coppie, k, g = [], B, G
+    while k > 0 and g > 0:
+        v = via[k][g]
+        if v == "m":
+            coppie.append((k - 1, g - 1)); k -= 1; g -= 1
+        elif v == "k":
+            k -= 1
+        else:
+            g -= 1
+    coppie.reverse()
+    if not coppie:
+        return word_timings(text, start, end)
+    out, da_pezzo, da_t = [], 0, i0
+    for kb, gb in coppie + [(len(pezzi) - 1, None)]:
+        parole = " ".join(" ".join(p) for p in pezzi[da_pezzo:kb + 1])
+        fine = buchi[gb][0] + 4 if gb is not None else i1
+        out += word_timings(parole, round(start + da_t * 0.01, 3), round(start + fine * 0.01, 3))
+        if gb is not None:
+            da_pezzo, da_t = kb + 1, buchi[gb][1] - 2
+    return out
+
+
+@lru_cache(maxsize=1)
+def _whisper():
+    """Modello faster-whisper 'small' (CPU, int8) dalla cache locale di Hugging Face; None se non c'è."""
+    try:
+        from faster_whisper import WhisperModel
+        return WhisperModel("small", device="cpu", compute_type="int8", local_files_only=True)
+    except Exception as e:                                   # pacchetto o modello mancante: si resta sulla stima
+        print(f"avviso voce: faster-whisper non disponibile ({e.__class__.__name__}), tempi delle parole stimati")
+        return None
+
+
+def _norm(w: str) -> str:
+    return re.sub(r"[^\wàèéìòù]", "", w.lower())
+
+
+def allinea_whisper(wav: Path, sentences: list[Sentence], min_quota: float = 0.6) -> list[Sentence]:
+    """Tempi VERI di ogni parola (Antonio, 2026-11-26: "voce e testo non sono in sync"): faster-whisper trascrive il
+    wav con i tempi per parola, le parole del copione si appaiano a quelle sentite (difflib) e quelle non riconosciute
+    (es. "molli lì" sentito come "mollili") si interpolano tra le vicine. Se si riconosce meno di `min_quota` delle
+    parole si tengono i tempi di prima. Inizio e fine di ogni frase vengono dalle sue parole."""
+    import difflib
+    m = _whisper()
+    if m is None:
+        return sentences
+    segs, _ = m.transcribe(str(wav), language="it", word_timestamps=True, beam_size=1, vad_filter=False)
+    sentite = [(_norm(w.word), float(w.start), float(w.end)) for s in segs for w in (s.words or []) if _norm(w.word)]
+    nostre = [(i, j, _norm(w.text)) for i, s in enumerate(sentences) for j, w in enumerate(s.words)]
+    if not sentite or not nostre:
+        return sentences
+    sm = difflib.SequenceMatcher(a=[x[2] for x in nostre], b=[x[0] for x in sentite], autojunk=False)
+    tempi: list[tuple[float, float] | None] = [None] * len(nostre)
+    for blk in sm.get_matching_blocks():
+        for k in range(blk.size):
+            _, a, b = sentite[blk.b + k]
+            tempi[blk.a + k] = (a, b)
+    trovate = sum(t is not None for t in tempi)
+    if trovate < min_quota * len(nostre):
+        print(f"avviso voce: whisper riconosce solo {trovate}/{len(nostre)} parole, tempi stimati")
+        return sentences
+    # interpolazione delle parole non riconosciute tra le vicine riconosciute (a pari lettere)
+    k = 0
+    while k < len(tempi):
+        if tempi[k] is not None:
+            k += 1
+            continue
+        h = k
+        while h < len(tempi) and tempi[h] is None:
+            h += 1
+        da = tempi[k - 1][1] if k > 0 else max(LEAD_IN, (tempi[h][0] - 0.3) if h < len(tempi) else LEAD_IN)
+        a = tempi[h][0] if h < len(tempi) else da + 0.35 * (h - k)
+        pesi = [len(nostre[x][2]) + 1 for x in range(k, h)]
+        t = da
+        for x, p in zip(range(k, h), pesi):
+            d = (a - da) * p / sum(pesi)
+            tempi[x] = (t, t + d)
+            t += d
+        k = h
+    out, prima = [], 0.0
+    for i, s in enumerate(sentences):
+        idx = [x for x, (si, _, _) in enumerate(nostre) if si == i]
+        words, fine = [], prima
+        for x in idx:
+            a, b = tempi[x]
+            a = max(a, fine)
+            b = max(b, a + 0.05)
+            words.append(Word(s.words[nostre[x][1]].text, round(a, 3), round(b, 3)))
+            fine = b
+        if not words:
+            out.append(s)
+            continue
+        out.append(Sentence(s.text, words[0].start, words[-1].end, words, s.tone))
+        prima = words[-1].end
+    return out
+
+
+def _scrivi_tutto(tutto, lines, out_wav: Path) -> tuple[list[Sentence], float]:
+    """Scrive il wav del copione detto tutto di fila: le pause tra le battute sono quelle vere della voce."""
+    pcm, rate, tratti = tutto
+    off = tratti[0][0]
+    a, b = int(off * rate) * 2, int(tratti[-1][1] * rate) * 2
+    sentences = []
+    for (text, tone), (s, e) in zip(lines, tratti):
+        s, e = round(LEAD_IN + s - off, 3), round(LEAD_IN + e - off, 3)
+        words = parole_sull_audio(text, s, e, pcm, rate, base=off - LEAD_IN)
+        sentences.append(Sentence(text, s, e, words, tone))
+    out_wav.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(out_wav), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(rate)
+        wf.writeframes(b"\0" * int(LEAD_IN * rate) * 2 + pcm[a:b])
+    return sentences, round(sentences[-1].end + TAIL, 2)
+
+
 def speak(lines, out_wav: Path, voice_name: str = DEFAULT_VOICE, speed: float = 1.0,
           synth=None, pronuncia: dict | None = None, pausa: float = PAUSE) -> tuple[list[Sentence], float]:
     """Sintetizza il copione in un unico wav. Ritorna (frasi con tempi, durata totale video consigliata).
@@ -219,7 +595,20 @@ def speak(lines, out_wav: Path, voice_name: str = DEFAULT_VOICE, speed: float = 
     lines = normalize_lines(lines)
     if not lines:
         raise ValueError("Il copione è vuoto")
-    if synth is None and is_chirp(voice_name):
+    vera = synth is None                    # voce vera (non un synth finto dei test): tempi presi con whisper
+    if synth is None and is_chirp(voice_name) and abs(speed - 1.0) < 1e-6 and not any(passi) and len(lines) > 1:
+        nome = voice_name.partition("-")[2] or "aoede"
+        tutto = _chirp_tutto(nome, [tts_text(t, pronuncia) for t, _ in lines])
+        if tutto:
+            frasi, _ = _scrivi_tutto(tutto, lines, out_wav)
+            frasi = allinea_whisper(out_wav, frasi)       # tempi veri delle parole, sempre (Antonio 2026-11-26)
+            return frasi, round(frasi[-1].end + TAIL, 2)
+        print("avviso voce: non trovo le pause tra le battute, sintetizzo frase per frase (meno naturale)")
+    if synth is None and is_gemini(voice_name):       # un'istruzione di tono per battuta: frase per frase
+        nome = voice_name.partition("-")[2] or "charon"
+        synth = lambda text, tone: _gemini_synth(nome, text, tone)    # noqa: E731
+        pausa = min(pausa, 0.3)
+    elif synth is None and is_chirp(voice_name):
         nome = voice_name.partition("-")[2] or "aoede"
         synth = lambda text, tone: _chirp_synth(nome, text, speed)    # noqa: E731
     elif synth is None and is_qwen(voice_name):
@@ -260,7 +649,10 @@ def speak(lines, out_wav: Path, voice_name: str = DEFAULT_VOICE, speed: float = 
         wf.setsampwidth(width)
         wf.setframerate(rate)
         wf.writeframes(b"".join(chunks))
-    return sentences, round(t - pausa + TAIL, 2)
+    # SEMPRE i tempi veri delle parole (Antonio, 2026-11-26: "ora è in sync… dovrai usarlo per tutti i prossimi video")
+    if vera and not any(passi):
+        sentences = allinea_whisper(out_wav, sentences)
+    return sentences, round(max(t - pausa, sentences[-1].end) + TAIL, 2)
 
 
 # --- Sottotitoli ASS ------------------------------------------------------
@@ -321,9 +713,12 @@ def pagine(words: list[Word], max_riga: int = 20, max_pagina: int = 38) -> list[
     return res
 
 
+MARGINE_CENTRO = 760   # px da sotto su 1920: sottotitoli al centro nei reel 3D
+
+
 def build_ass(sentences: list[Sentence], highlight: str = "#FFD166", text_color: str = "#FFFFFF",
               font: str = "DejaVu Sans", size: int = 90, margin_bottom: int = 560, corti: bool = False,
-              censura=None, blocco: bool = False) -> str:
+              censura=None, blocco: bool = False, margin_centro: bool = False) -> str:
     """Una riga di dialogo per parola: la frase intera, con la parola detta colorata e un po' più grande.
     Il tono della frase cambia colore/grandezza; "arrabbiata" fa anche tremare la frase (±shake gradi).
     corti=True: invece della frase intera si vede solo il pezzo di 1-3 parole in corso (una riga, più grande):
@@ -338,6 +733,8 @@ def build_ass(sentences: list[Sentence], highlight: str = "#FFD166", text_color:
         size = max(size, 104)
     elif blocco:
         size, margin_bottom, outline, shadow = 76, 440, 6, 3
+    if margin_centro:   # reel 3D: blocco a ~52-60 % dell'altezza, sotto le facce (zona sicura, Antonio 2026-11-30)
+        margin_bottom = MARGINE_CENTRO
     base = ass_color(text_color)
     head = f"""[Script Info]
 ScriptType: v4.00+
@@ -354,13 +751,16 @@ Style: Voce,{font},{size},{base},{base},&H00000000,&H64000000,-1,0,0,0,100,100,0
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     lines = []
-    for s in sentences:
+    for si, s in enumerate(sentences):
+        # l'ultimo blocco resta 0,25 s dopo la frase, ma mai sopra il blocco della frase dopo (due blocchi impilati)
+        prossima = sentences[si + 1].words[0].start if si + 1 < len(sentences) and sentences[si + 1].words else None
+        coda = s.end + 0.25 if prossima is None else max(s.end, min(s.end + 0.25, prossima))
         tn = TONES.get(s.tone, TONES[""])
         hl, sc = ass_color(tn["highlight"] or highlight), tn["scale"]
         if blocco:
             for ix, k in pagine(s.words):
                 for i in ix:
-                    end = s.words[i + 1].start if i + 1 < len(s.words) else s.end + 0.25
+                    end = s.words[i + 1].start if i + 1 < len(s.words) else coda
                     parts = []
                     for n, j in enumerate(ix):
                         t = _esc(cz(s.words[j].text))

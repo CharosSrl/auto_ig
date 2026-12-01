@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+from unittest import mock
 from datetime import date
 from pathlib import Path
 
@@ -39,7 +40,10 @@ class TestCatalogo(unittest.TestCase):
 
     def test_tipi_di_scheda_gestiti_dalla_scena(self):
         html = (SCENES_DIR / "schede2d.html").read_text()
-        for tipo in formati.catalogo()["schede_2d"]:
+        for tipo, desc in formati.catalogo()["schede_2d"].items():
+            if str(desc).startswith("(solo cartoon2d)"):           # infografiche: solo nella scena ad alto ritmo
+                self.assertIn(f"s.tipo === '{tipo}'", (SCENES_DIR / "cartoon2d.html").read_text(), tipo)
+                continue
             self.assertRegex(html, rf"\n    {tipo}\(s, u", tipo)
 
     def test_descrivi(self):
@@ -80,7 +84,8 @@ class TestRegole(unittest.TestCase):
 
 
 class TestRichiesta(unittest.TestCase):
-    def test_nuova_con_formato_e_build(self):
+    @mock.patch("auto_ig.regole.errori", return_value=[])   # qui si prova altro, non le regole di Antonio
+    def test_nuova_con_formato_e_build(self, _r):
         base = Path(tempfile.mkdtemp())
         f = richieste.new("Quiz esports", base=base, day=date(2026, 11, 20), formato="quiz", resa="2d")
         data = yaml.safe_load((f / "richiesta.yaml").read_text())
@@ -97,7 +102,9 @@ class TestRichiesta(unittest.TestCase):
             wav.write_bytes(b"RIFF")
             return [voce.Sentence(t, i, i + 0.5, voce.word_timings(t, i, i + 0.5), tone)
                     for i, (t, tone) in enumerate(voce.normalize_lines(lines))], 7.0
+        self.assertEqual(data["audio"], {"musica": True, "sfx": True})   # reel 2D: suoni accesi già nello scheletro
         data["copione"][0]["scheda"]["foto"] = "x.jpg"
+        data["audio"] = {"musica": False, "sfx": False}       # il wav finto non si può mixare
         (f / "foto").mkdir(); (f / "foto" / "x.jpg").write_bytes(b"jpg")
         (f / "richiesta.yaml").write_text(yaml.safe_dump(data, allow_unicode=True))
         richieste.build(f, render_fn=render, speak_fn=speak)

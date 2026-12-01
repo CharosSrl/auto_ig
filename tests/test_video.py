@@ -10,7 +10,7 @@ from auto_ig.ui import create_app
 
 class TestVideoBasics(unittest.TestCase):
     def test_scenes_present(self):
-        self.assertEqual(video.scenes(), ["cartoon2d", "oggetto", "particelle", "schede2d", "testo"])
+        self.assertEqual(video.scenes(), ["blocchi3d", "cartoon2d", "foglio_narratore", "oggetto", "particelle", "schede2d", "testo"])
 
     def test_ffmpeg_cmd_reels_specs(self):
         cmd = " ".join(video.ffmpeg_cmd(Path("x.mp4")))

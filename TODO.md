@@ -290,6 +290,18 @@ Antonio chiede contenuti direttamente in chat con Claude Code (abbonamento, nien
 - [ ] Antonio: decidere la voce (ora `chirp3-aoede`, femminile, scelta per Cintre) e la pronuncia di "TeamUp"
       (`voce.pronuncia`, es. `{TeamUp: "Tìm ap"}`).
 - [ ] Dopo i primi reel: chiedere gli Insights e riscrivere `marca/lezioni.md` con i dati di TeamUp.
+- [x] Allineare `teamup` con `main` (2026-12-01).
+      > nota: merge di `main` (65 commit). Preso il motore: copione JSON + `scrittura/`, `regole.py`, whisper, Gemini-TTS,
+      > musica sintetizzata, sfx CC0, grafiche vive (`infografica2d`, `personaggi2d`, `stile2d`), telegram, laboratorio,
+      > 3D a blocchi. Tenuti di TeamUp: marca, palette, logo, coda, media, CTA per formato, icone esports.
+      > Adattati a TeamUp: `CLAUDE.md`, `scrittura/` (niente parolacce/brainrot, numeri ammessi, `regole.json` con
+      > `scalpore_obbligatorio`/`voce_senza_numeri` false e `vietate_minori`), `regole.py` (voce `chirp3-aoede` o
+      > `gemini-aoede`), `regia-reel`. `brand.js` esporta gli alias del motore (BORDEAUX/CIPRIA/CREMA/gruccia → TeamUp).
+      > Tolti: media e coda di Cintre, genitori/modella 2D-3D, esempi di copione di moda (nuovo esempio
+      > `scrittura/esempi/quiz-fortnite-sedicenne.json`). Narratore (gruccia) e 3D restano nel codice ma spenti.
+      > `scipy` aggiunto a requirements.txt (lo usava già `main` senza dichiararlo).
+- [ ] Antonio: nei reel 3D (spenti in TeamUp) felpa, insegne e TG dicono ancora "CNTR" (`preset/blocchi/`): da cambiare
+      solo se si decide di fare reel 3D anche per TeamUp.
 
 ## 📥 Richieste nuove
 <!-- Antonio: scrivi qui sotto, una riga per richiesta. Claude le smista nelle fasi. -->

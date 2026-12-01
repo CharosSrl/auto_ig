@@ -1,5 +1,6 @@
 import tempfile
 import unittest
+from unittest import mock
 import wave
 from pathlib import Path
 
@@ -13,7 +14,7 @@ class BattuteTest(unittest.TestCase):
         frasi = [(0.6, 4.2), (4.5, 5.5), (5.9, 10.3), (10.6, 12.0)]
         schede = [{"tipo": "gancio"}, {"tipo": "fatto"}, {"tipo": "dettaglio"}, {"tipo": "cta"}]
         bt = audio.battute(frasi, schede)
-        self.assertEqual(bt[0], (0.0, "boom"))                       # gancio dal fotogramma 0
+        self.assertEqual(bt[0], (0.0, "via"))                        # gancio dal fotogramma 0, senza boom (2026-11-23)
         self.assertIn((5.9, "rivela"), bt)
         tempi = [t for t, _ in bt]
         self.assertEqual(tempi, sorted(tempi))
@@ -49,6 +50,21 @@ class SottotitoliCortiTest(unittest.TestCase):
         ass = voce.build_ass([voce.Sentence("Uno due tre quattro cinque", 0, 2, voce.word_timings("Uno due tre quattro cinque", 0, 2))], corti=True)
         self.assertNotIn("Uno due tre quattro", ass)
 
+
+    def test_sottotitoli_al_centro_nel_3d(self):
+        # Antonio, 2026-11-30: zona sicura; nel 3D il blocco sta al centro, nel 2D resta in basso
+        f = voce.Sentence("Uno due tre", 0, 2, voce.word_timings("Uno due tre", 0, 2))
+        stile = lambda ass: next(r for r in ass.splitlines() if r.startswith("Style: Voce")).split(",")
+        self.assertEqual(stile(voce.build_ass([f], blocco=True, margin_centro=True))[-2], str(voce.MARGINE_CENTRO))
+        self.assertEqual(stile(voce.build_ass([f], blocco=True))[-2], "440")
+
+    def test_blocchi_non_si_sovrappongono(self):
+        a = voce.Sentence("Uno due", 0, 1.0, voce.word_timings("Uno due", 0, 1.0))
+        b = voce.Sentence("Tre quattro", 1.1, 2.0, voce.word_timings("Tre quattro", 1.1, 2.0))
+        righe = [r.split(",") for r in voce.build_ass([a, b], blocco=True).splitlines() if r.startswith("Dialogue")]
+        sec = lambda x: (lambda h, m, s: int(h) * 3600 + int(m) * 60 + float(s))(*x.split(":"))
+        for r1, r2 in zip(righe, righe[1:]):
+            self.assertLessEqual(sec(r1[2]), sec(r2[1]) + 1e-6)
 
 class FormatiCartoonTest(unittest.TestCase):
     def test_rehook_e_scena(self):
@@ -114,7 +130,7 @@ class QuizTest(unittest.TestCase):
             {"testo": "Cinque contro cinque!", "scheda": {"tipo": "risposta", "titolo": "?", "opzioni": ["4 contro 4", "5 contro 5", "6 contro 6"], "giusta": 1}}]}
         self.assertEqual(formati.valida(d), [])
         self.assertEqual(formati.scena(d), "cartoon2d")
-        self.assertEqual(formati.copione(d)[-1]["scheda"]["azione"], "commenta")
+        self.assertEqual(formati.copione(d)[-1]["scheda"]["azione"], "commenta")   # TeamUp: quiz → commenti (brand-profile)
         d["copione"][2]["scheda"]["giusta"] = 3
         d["copione"][1]["scheda"]["opzioni"] = ["Nîmes", "Genova"]
         errs = formati.valida(d)
@@ -125,9 +141,6 @@ def yaml_dump(d):
     import yaml
     return yaml.safe_dump(d, allow_unicode=True)
 
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 class SuoniEventiTest(unittest.TestCase):
@@ -184,3 +197,98 @@ class SuoniEventiTest(unittest.TestCase):
             senza = audio.leggi_wav(audio.mix(v, [], 13.0, Path(d) / "m2.wav", musica=True, sfx=False))
             fx = x - senza
             self.assertLess(np.sqrt((fx ** 2).mean()), np.sqrt((senza ** 2).mean()))   # la voce resta davanti
+
+
+class SuoniInfograficheTest(unittest.TestCase):
+    def test_pop_su_nodo_timeline_e_puntini_mappa(self):
+        from auto_ig import audio
+        frasi = [(0.6, 3.0), (3.4, 6.0), (6.4, 10.0)]
+        sk = [{"tipo": "gancio"}, {"tipo": "timeline", "attiva": 1}, {"tipo": "mappa"}]
+        ev = audio.suoni(frasi, sk, [(0.0, "boom"), (3.4, "stacco"), (6.4, "stacco")])
+        pop = [t for t, n, _ in ev if n == "pop"]
+        self.assertIn(3.7, [round(t, 2) for t in pop])                    # nodo: 0,3 s dopo l'inizio della frase
+        mappa = [t for t in pop if t >= 6.4]
+        self.assertEqual(len(mappa), audio.MAPPA_PUNTI)                    # un pop per puntino, come la scena
+        self.assertAlmostEqual(mappa[0], 6.7, places=2)
+        self.assertAlmostEqual(mappa[-1], 6.4 + 0.3 + (3.6 - 0.6), places=2)
+
+    def test_grafiche_vive_suonano_dal_fotogramma_0(self):
+        """Gancio vivo (Antonio, 2026-11-19): la grafica si muove al fotogramma 0 e i suoni seguono lo stesso orologio."""
+        from auto_ig import audio
+        frasi = [(0.0, 3.0), (3.4, 7.0), (7.4, 10.0)]
+        sk = [{"tipo": "gancio", "grafica": {"tipo": "contatore", "da": 0, "a": 3781, "durata": 2.2}},
+              {"tipo": "radar", "esplode": 1.0},
+              {"tipo": "scena2d", "attori": [{"azione": "sorpresa", "quando": 0.8, "dice": "BIKINI!"}]}]
+        ev = audio.suoni(frasi, sk, [(0.0, "boom"), (3.4, "stacco"), (7.4, "stacco")])
+        tic = [t for t, n, _ in ev if n == "tic" and t < 3.4]
+        self.assertTrue(tic and min(tic) >= 0 and len(tic) < 12)              # anticipo 0.25: i primi tic sono già passati
+        self.assertIn(round(2.2 - 0.25, 2), [t for t, n, _ in ev if n == "conferma"])
+        self.assertIn(4.4, [t for t, n, _ in ev if n == "impatto"])            # lampo del radar
+        self.assertTrue(any(n == "pop" and 3.4 <= t < 7.4 for t, n, _ in ev))  # ping
+        self.assertIn(8.2, [t for t, n, _ in ev if n == "swish"])              # salto dell'omino
+
+    def test_niente_boom_iniziale(self):
+        """Antonio, 2026-11-23: "evita di fare quel boom iniziale, perché non funziona"."""
+        from auto_ig import regole
+        frasi = [(0.05, 3.0), (3.4, 7.0)]
+        for sk0 in ({"tipo": "gancio"}, {"tipo": "gancio", "foto": "x.jpg"},
+                    {"tipo": "gancio", "grafica": {"tipo": "confronto"}}):
+            sk = [sk0, {"tipo": "fatto"}]
+            bt = audio.battute(frasi, sk)
+            self.assertNotIn("boom", [k for t, k in bt if t < 0.5])
+            ev = audio.suoni(frasi, sk, bt)
+            self.assertFalse([t for t, n, _ in ev if n == "impatto" and t < 0.5])
+        self.assertFalse(any(t == 0 for t, *_ in audio._da_battute([(0.0, "via")])))
+        d = {"formato": "curiosita", "resa": "2d"}
+        self.assertIsNone(regole.errore_attacco(d, voce.LEAD_IN, []))
+        self.assertIn("fotogramma 0", regole.errore_attacco(d, 0.6, []))
+        self.assertIn("boom", regole.errore_attacco(d, 0.05, [(0.0, "impatto", {})]))
+        self.assertLessEqual(voce.LEAD_IN, regole.MAX_ATTACCO)
+
+    def test_ganci_nuovi_suonano(self):
+        from auto_ig import audio
+        ch = audio.suoni_grafica({"tipo": "chat", "messaggi": [{"da": "b", "testo": "x"}, {"da": "a", "testo": "y"}]}, 0, 5)
+        self.assertEqual([round(t, 2) for t, n, _ in ch if n == "pop"], [0.45, 1.45])
+        self.assertIn(1.45, [t for t, n, _ in audio.suoni_grafica({"tipo": "lente"}, 0, 5) if n == "conferma"])
+        self.assertTrue(audio.suoni_grafica({"tipo": "confronto"}, 0, 5))
+
+    def test_passi_dalla_distanza(self):
+        """Skill animazione-personaggi-2d: un passo ogni PASSO px, non a tempo fisso (niente moonwalk)."""
+        from auto_ig import audio
+        corto = audio.tempi_passi({"azione": "cammina", "da": 100, "a": 400, "durata": 2})
+        lungo = audio.tempi_passi({"azione": "cammina", "da": 100, "a": 900, "durata": 2})
+        self.assertLess(len(corto), len(lungo))
+        self.assertTrue(all(0 < t < 2 for t in lungo))
+
+    def test_passi_coi_tacchi_piu_acuti(self):
+        from auto_ig import audio
+        piatto = audio.suoni_grafica({"tipo": "scena2d", "attori": [{"azione": "cammina", "durata": 2}]}, 0, 5)
+        tacchi = audio.suoni_grafica({"tipo": "scena2d", "attori": [{"azione": "cammina", "durata": 2, "tacchi": "#c00"}]}, 0, 5)
+        self.assertEqual(len(piatto), len(tacchi))
+        self.assertGreater(tacchi[0][2]["semitoni"], piatto[0][2]["semitoni"])
+
+
+class OrecchieTest(unittest.TestCase):
+    """2026-12-01: le "orecchie" del mix avvisano se un suono non si sente, copre la voce o ne pesta un altro."""
+
+    def test_avvisi(self):
+        import numpy as np
+        from auto_ig import audio
+        SR = audio.SR
+        n = 3 * SR
+        voce = np.zeros(n); voce[SR: 2 * SR] = 0.5 * np.sin(np.arange(SR) * 0.05)     # parla tra 1 e 2 s
+        sotto = voce + 0.05 * np.sin(np.arange(n) * 0.01)
+        fx = np.zeros(n)
+        fx[int(0.2 * SR): int(0.4 * SR)] = 0.0005                                  # quasi muto
+        fx[int(1.2 * SR): int(1.4 * SR)] = 0.9                                     # urla sopra la voce
+        fx[int(2.5 * SR): int(2.7 * SR)] = 0.2
+        posti = [(0.2, "zip", int(0.2 * SR), int(0.2 * SR)), (1.2, "impatto", int(1.2 * SR), int(0.2 * SR)),
+                 (2.5, "pop", int(2.5 * SR), int(0.2 * SR)), (2.55, "tic", int(2.55 * SR), int(0.15 * SR))]
+        a = audio.orecchie(posti, fx, sotto, voce)
+        self.assertTrue(any("zip" in x and "non si sente" in x for x in a), a)
+        self.assertTrue(any("impatto" in x and "copre la voce" in x for x in a), a)
+        self.assertTrue(any("si pestano" in x for x in a), a)
+
+
+if __name__ == "__main__":
+    unittest.main()

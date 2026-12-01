@@ -1,6 +1,7 @@
 """Quiz e curiosità 2D: foto Wikimedia incorniciata dal fotogramma 0 quando c'è (consigliata, non obbligatoria)."""
 import tempfile
 import unittest
+from unittest import mock
 from pathlib import Path
 
 import yaml
@@ -39,11 +40,13 @@ def _build(d):
 
 
 class FotoReelTest(unittest.TestCase):
-    def test_senza_foto_iniziale_solo_avviso(self):
+    @mock.patch("auto_ig.regole.errori", return_value=[])   # qui si prova la foto, non le regole di Antonio
+    def test_senza_foto_iniziale_solo_avviso(self, _r):
         _, logs = _build(_richiesta(foto=False))
         self.assertTrue(any("foto" in l for l in logs))
 
-    def test_con_foto_e_cornice(self):
+    @mock.patch("auto_ig.regole.errori", return_value=[])   # qui si prova altro, non le regole di Antonio
+    def test_con_foto_e_cornice(self, _r):
         params, _ = _build(_richiesta(cornice="pellicola"))
         self.assertEqual(params["cornice"], "pellicola")
 
@@ -52,7 +55,17 @@ class FotoReelTest(unittest.TestCase):
         d["copione"] = [{"testo": "Ciao.", "scheda": {"tipo": "scena", "titolo": "x"}}]
         self.assertEqual(richieste._regole_foto(d), [])
 
-    def test_avvisi_scritte_lunghe(self):
+    def test_gancio_vivo_al_posto_della_foto(self):
+        """Antonio, 2026-11-19: al fotogramma 0 va bene una grafica in movimento (contatore, radar, scena2d)."""
+        d = _richiesta(foto=False)
+        self.assertTrue(richieste._regole_foto(d))
+        d["copione"][0]["scheda"]["grafica"] = {"tipo": "contatore", "a": 3781}
+        self.assertEqual(richieste._regole_foto(d), [])
+        d["copione"][0]["scheda"]["grafica"] = {"tipo": "boh"}
+        self.assertTrue(richieste._regole_foto(d))
+
+    @mock.patch("auto_ig.regole.errori", return_value=[])   # qui si prova altro, non le regole di Antonio
+    def test_avvisi_scritte_lunghe(self, _r):
         d = _richiesta()
         d["copione"][0]["scheda"]["titolo"] = "Una domanda davvero troppo lunga da leggere a schermo"
         d["copione"][0]["scheda"]["opzioni"] = ["Dall'inventore che si chiamava Ray", "B", "C"]

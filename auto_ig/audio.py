@@ -4,14 +4,15 @@ Le *battute* sono gli istanti in cui la scena cambia qualcosa (stacco, zoom, riv
 una volta sola e vanno sia alla scena (parametro `battute`) sia al mix (effetti sonori sugli stessi istanti):
 immagine e suono restano sincronizzati.
 
-    battute(frasi, schede)                -> [(secondi, tipo), ...]  tipo: boom | stacco | punch | rivela | tic
-    mix(voce.wav, battute, durata, out)   -> wav stereo 48 kHz: voce + base (abbassata sotto la voce) + effetti
+    battute(frasi, schede)                -> [(secondi, tipo), ...]  tipo: via | boom | stacco | punch | rivela | tic  (via = inizio, senza colpo)
+    mix(voce.wav, battute, durata, out)   -> wav stereo 48 kHz: voce + base (sintesi o file libero, abbassata sotto la voce) + effetti
 
 Nessun file esterno: niente copyright. Ritmo della ricerca (formati.yaml → ritmo_alto): un cambio ogni ~1,5–3 s,
 a intervalli irregolari.
 """
 from __future__ import annotations
 
+import math
 import wave
 from pathlib import Path
 
@@ -20,8 +21,11 @@ import numpy as np
 SR = 48000
 BPM = 116
 # Livelli (ampiezza lineare, la voce va a ~0.9 di picco)
-LIV_BASE = 0.16          # base musicale senza voce
-DUCK = 0.6               # quanto si abbassa la base mentre la voce parla (0..1)
+LIV_BASE = 0.16          # (vecchio) picco della base: resta per compatibilità, il mix usa REL_BASE_DB
+# Base rispetto alla voce (2026-11-30, studio delle musichine virali: la vecchia base era quasi muta sotto la voce).
+REL_BASE_DB = 7.5        # la base, quando la voce tace, sta 7,5 dB sotto il volume medio della voce
+DUCK_MEDI = 0.72         # mentre la voce parla: i medi (300 Hz-4 kHz, dove sta la voce) scendono di ~11 dB...
+DUCK = 0.35              # ...bassi e alti solo di ~4 dB: l'energia resta, la voce si capisce
 LIV_SFX = {"boom": 0.55, "stacco": 0.32, "punch": 0.22, "rivela": 0.3, "tic": 0.4}
 PASSO = (1.5, 2.3)       # distanza minima/massima tra due battute dentro una frase (s)
 
@@ -54,8 +58,10 @@ def battute(frasi: list, schede: list | None = None) -> list[tuple[float, str]]:
             else:
                 out += [(round(t0 + (b - t0) * k / conto, 2), "tic") for k in range(conto)]
             continue
-        out.append((round(t0, 2), {"gancio": "boom", "rehook": "boom", "dettaglio": "rivela",
-                                   "risposta": "rivela"}.get(tipo, "stacco")))
+        # al fotogramma 0 niente boom (Antonio, 2026-11-23: "evita quel boom iniziale, perché non funziona"):
+        # "via" = nessun colpo, nessuna esplosione, nessun impatto; si parte con la voce e la grafica già viva
+        apre = "via" if i == 0 else {"gancio": "boom", "rehook": "boom", "dettaglio": "rivela", "risposta": "rivela"}.get(tipo, "stacco")
+        out.append((round(t0, 2), apre))
         if tipo == "cta":
             continue
         fine = (tempi[i + 1][0] if i + 1 < len(tempi) else b + 0.6) - 0.7
@@ -168,21 +174,53 @@ def _tastiera_sintetica(dur: float = 1.0) -> np.ndarray:
     return out
 
 
+def strappo(dur: float = 0.5, seme: int = 5) -> np.ndarray:
+    """Lo strappo del velcro: tanti clic fitti e ruvidi che salgono e scendono (2026-11-28)."""
+    n = int(dur * SR)
+    rng = np.random.default_rng(seme)
+    t = np.arange(n) / n
+    dens = 0.02 + 0.06 * np.sin(np.pi * t)
+    x = (rng.random(n) < dens) * rng.uniform(-1, 1, n) + 0.18 * _rumore(n, seme + 1)
+    x = x - _passabasso(x, 0.2)                                        # passa-alto: ruvido, non sordo
+    return x / (np.abs(x).max() + 1e-9) * np.sin(np.pi * np.clip(t * 1.05, 0, 1)) ** 0.5
+
+
+def bau(seme: int = 8) -> np.ndarray:
+    """Due abbai corti di un cane (sintetici): tono che scende, armoniche saturate, un filo di soffio."""
+    def uno(k: float) -> np.ndarray:
+        t = _t(0.16)
+        f = (560 - 240 * (t / t[-1])) * k
+        ph = 2 * np.pi * np.cumsum(f) / SR
+        s = np.tanh(2.2 * sum(a * np.sin(h * ph) for h, a in ((1, 1.0), (2, 0.6), (3, 0.45), (4, 0.25))))
+        return (s + 0.35 * _passabasso(_rumore(len(t), seme), 0.3)) * _env(len(t), 0.004, 0.05)
+    out = np.zeros(int(0.45 * SR))
+    a, b = uno(1.0), uno(0.94)
+    out[:len(a)] += a
+    i = int(0.21 * SR)
+    out[i:i + len(b)] += 0.85 * b
+    return out
+
+
 # --- Campioni CC0 (auto_ig/sfx, vedi CREDITI.md) con ripiego sintetico -----------------------------
 SFX_DIR = Path(__file__).resolve().parent / "sfx"
 RIPIEGO = {"scatto": lambda: np.pad(tic(), (0, int(0.2 * SR) - len(tic()))) + 0.6 * whoosh(0.2), "pop": lambda: pop(), "tic": lambda: tic(),
            "conferma": lambda: ding(), "pop_morbido": lambda: pop(), "whoosh": lambda: whoosh(),
            "swish": lambda: whoosh(0.15), "tastiera": lambda: _tastiera_sintetica(3.0),
-           "impatto": lambda: boom(), "riser": lambda: riser()}
+           "impatto": lambda: boom(), "riser": lambda: riser(), "strappo": lambda: strappo(), "bau": lambda: bau()}
 # livelli (ampiezza di picco) per suono: la voce resta davanti (~0.9)
-LIV_SUONI = {"scatto": 0.45, "impatto": 0.5, "whoosh": 0.26, "swish": 0.12, "pop": 0.3, "tic": 0.35,
-             "riser": 0.22, "conferma": 0.24, "tastiera": 0.2, "pop_morbido": 0.25}
+LIV_SUONI = {"scatto": 0.45, "impatto": 0.5, "whoosh": 0.28, "swish": 0.3, "pop": 0.36, "tic": 0.35,   # swish 0.12→0.3 e pop 0.3→0.36: le "orecchie" (2026-12-01) dicevano che non si sentivano
+             "riser": 0.22, "conferma": 0.24, "tastiera": 0.2, "pop_morbido": 0.25, "strappo": 0.42, "bau": 0.34}
+# libreria di suoni VERI CC0 (2026-12-01, auto_ig/sfx/scarica.py, licenze in sfx/licenze.json)
+LIV_SUONI.update({"salita": 0.24, "whoosh_lungo": 0.24, "ding": 0.26, "cassa": 0.36, "monete": 0.3, "zip": 0.36, "neve": 0.3,
+                  "passi": 0.3, "stoffa": 0.4, "tela": 0.5, "carta": 0.32, "timbro": 0.42, "porta": 0.32, "boing": 0.3,
+                  "scratch": 0.34, "vetro": 0.28, "acqua": 0.34, "campanello": 0.24, "gonfia": 0.3, "vento": 0.24,
+                  "rullo": 0.22, "risveglio": 0.24})
 
 
 def campione(nome: str, cartella: Path | None = None) -> np.ndarray:
     """Suono `nome`: il campione CC0 in auto_ig/sfx se c'è, sennò la versione sintetica."""
     p = (cartella or SFX_DIR) / f"{nome}.wav"
-    if p.exists() and nome not in ("impatto", "riser"):
+    if p.exists() and nome != "riser":                 # il riser del conto alla rovescia resta a codice (durata variabile)
         return leggi_wav(p)
     return RIPIEGO.get(nome, RIPIEGO["whoosh"])()
 
@@ -200,6 +238,9 @@ def _parola(w: str) -> str:
 
 
 # --- Suoni a eventi ---------------------------------------------------------------------------------
+MAPPA_PUNTI = 8                                                          # = infografica2d.js MAPPA_PUNTI
+
+
 def suoni(frasi: list, schede: list | None, bt: list[tuple[float, str]]) -> list[tuple[float, str, dict]]:
     """Un suono per ogni cosa che succede a schermo (skill regia-reel). -> [(secondi, nome, opzioni)].
     opzioni: liv (moltiplica il livello), semitoni, durata (tagli/riser), opz (indice opzione A/B/C per la scena)."""
@@ -212,11 +253,9 @@ def suoni(frasi: list, schede: list | None, bt: list[tuple[float, str]]) -> list
     for t, k in bt:
         i = max(j for j, a in enumerate(inizi) if a <= t + 1e-6)
         tipo = sk(i).get("tipo", "")
-        if t < 1e-6 and i == 0:
+        if t < 1e-6 and i == 0:                                           # mai boom/impatto all'inizio (Antonio, 2026-11-23)
             if sk(0).get("foto"):                                         # la foto vera entra con lo scatto
-                ev += [(0.0, "scatto", {}), (0.0, "impatto", {"liv": 0.5})]
-            else:
-                ev.append((0.0, "impatto", {}))
+                ev.append((0.0, "scatto", {}))
         elif k == "tic":
             ev.append((t, "tic", {}))
         elif k == "punch":
@@ -226,8 +265,8 @@ def suoni(frasi: list, schede: list | None, bt: list[tuple[float, str]]) -> list
         elif k == "rivela":
             ev.append((t, "impatto", {"liv": 0.8} if tipo == "risposta" else {"liv": 0.5}))
             ev.append((t + 0.15, "conferma", {}))                         # la spunta / il dettaglio che compare
-        elif tipo == "cta":
-            ev.append((t, "pop_morbido", {}))
+        elif tipo == "cta":                                               # liv 1.3: le "orecchie" (2026-12-02) non lo sentivano sotto la voce
+            ev.append((t, "pop_morbido", {"liv": 1.3}))
         else:
             ev.append((t, "whoosh", {}))
     # 2. eventi delle schede
@@ -246,10 +285,94 @@ def suoni(frasi: list, schede: list | None, bt: list[tuple[float, str]]) -> list
             fine = tempi[i + 1][0] if i + 1 < len(tempi) else b
             if fine - primo > 0.3:
                 ev.append((primo, "riser", {"durata": fine - primo}))
+        if tipo == "timeline":                                            # il nodo nuovo arriva sulla linea
+            ev.append((t0 + 0.3, "pop", {"semitoni": 2 * min(int(s.get("attiva") or 0), 6)}))
+        if tipo == "mappa":                                               # un pop per ogni puntino che si accende
+            d = max(0.8, (b - a) - 0.6)                                   # stessa formula di infografica2d.tempiPuntini
+            ev += [(round(t0 + 0.3 + d * j / (MAPPA_PUNTI - 1), 2), "pop", {"semitoni": j % 5, "liv": 0.6})
+                   for j in range(MAPPA_PUNTI)]
+        g = s.get("grafica") if tipo == "gancio" and isinstance(s.get("grafica"), dict) else s
+        fine_i = inizi[i + 1] if i + 1 < len(inizi) else b
+        ev += suoni_grafica(g, t0, fine_i, anticipo=float(g.get("anticipo", 0.25 if g.get("tipo") == "contatore" else 0.6)) if g is not s else 0.0)
         if tipo == "risposta" and s.get("testo") and len(str(s["testo"]).split()) <= 5:
             n = len(str(s["testo"]).split())
             ev.append((t0 + 0.5, "tastiera", {"durata": n * 0.05 + 0.25}))
     return sorted(ev, key=lambda e: e[0])
+
+
+RADAR_PERIODO = 0.9                                                      # = infografica2d.js RADAR_PERIODO
+
+
+def tempi_contatore(durata: float = 2.2, n: int = 12) -> list[float]:
+    """= infografica2d.js tempiContatore: i tic rallentano come il numero (easing cubico)."""
+    return [durata * (1 - (1 - (j + 1) / (n + 1)) ** (1 / 3)) for j in range(n)]
+
+
+PASSO_OMINO = 150                                                        # = personaggi2d.js PASSO (px a scala 1)
+
+
+def tempi_passi(a: dict) -> list[float]:
+    """Istanti dei passi di un omino che cammina (= personaggi2d.js: spostamento easeInOut, un passo ogni PASSO px,
+    tallone a terra a metà passo). Senza da/a cammina sul posto: fase = t·7 → un passo ogni π/7 s."""
+    durata = float(a.get("durata", 2))
+    if a.get("a") is None:
+        return [j * math.pi / 7 for j in range(int(durata / (math.pi / 7)))]
+    tot = abs(float(a["a"]) - float(a.get("da", a.get("x", 540))))
+    passo = PASSO_OMINO * float(a.get("s", 1))
+    out, j = [], 0
+    while (d := passo * (j + 0.5)) < tot:
+        e = d / tot                                                      # e = 0.5 - 0.5 cos(πk) → k
+        out.append(durata * math.acos(1 - 2 * e) / math.pi)
+        j += 1
+    return out
+
+
+def suoni_grafica(g: dict, t0: float, t1: float, anticipo: float = 0.0) -> list[tuple[float, str, dict]]:
+    """Suoni delle grafiche vive (contatore, radar, scena con personaggi), scheda a sé o dentro il gancio.
+    anticipo: la grafica del gancio parte già avanti (fotogramma 0 in movimento), i suoni seguono lo stesso orologio."""
+    tipo, ev = g.get("tipo", ""), []
+    metti = lambda u, nome, o=None: ev.append((round(t0 + u - anticipo, 2), nome, o or {})) if t0 + u - anticipo >= 0 and t0 + u - anticipo < t1 else None  # noqa: E731
+    if tipo == "contatore":
+        d = float(g.get("durata", 2.2))
+        for j, u in enumerate(tempi_contatore(d)):
+            metti(u, "tic", {"semitoni": j % 6, "liv": 0.6})
+        metti(d, "conferma")
+        metti(d, "impatto", {"liv": 0.4})
+    elif tipo == "radar":
+        k = 0
+        while (u := k * RADAR_PERIODO + (anticipo % RADAR_PERIODO)) < t1 - t0 + anticipo:
+            metti(u, "pop", {"semitoni": 9, "liv": 0.45})
+            k += 1
+        if float(g.get("esplode", -1)) >= 0:
+            metti(float(g["esplode"]), "impatto", {"liv": 1.0})
+    elif tipo == "chat":                                                 # ding a ogni messaggio (= CHAT_INIZIO/PASSO)
+        for j, m in enumerate(g.get("messaggi") or []):
+            metti(0.45 + j * 1.0, "pop", {"semitoni": 7 if (m or {}).get("da") == "a" else 3, "liv": 0.9})
+    elif tipo == "lente":                                                # scorre, si ferma (= LENTE_ARRIVO), cerchio
+        metti(0.05, "whoosh", {"liv": 0.6, "durata": 1.1})
+        metti(1.3, "tic", {"semitoni": 4})
+        metti(1.45, "conferma")
+    elif tipo == "confronto":                                            # tendina (= CONFRONTO_CENTRO)
+        metti(0.0, "swish", {"liv": 2.0})
+        metti(0.55, "pop", {"semitoni": 2})
+    elif tipo == "scena2d":
+        for a in g.get("attori") or []:
+            az = a.get("azione")
+            if az == "cammina":
+                acuto = 10 if a.get("tacchi") else 0                             # tacchi: toc-toc più secco
+                for j, u in enumerate(tempi_passi(a)):
+                    metti(u, "tic", {"semitoni": -5 + acuto + 2 * (j % 2), "liv": 0.5 + 0.3 * bool(acuto)})
+            elif az == "sorpresa":
+                q = float(a.get("quando", 0))
+                metti(q, "swish", {"liv": 2.0, "semitoni": 5})
+                metti(q + 0.1, "pop_morbido", {"semitoni": 7})
+            elif az == "versa":
+                metti(0.1, "whoosh", {"durata": 1.0, "liv": 0.8, "semitoni": -6})
+            elif az == "disegna":
+                metti(0.2, "tastiera", {"durata": 0.8, "liv": 0.6})
+            if a.get("dice"):
+                metti(float(a.get("quando", 0)) + 0.15, "pop", {"semitoni": 4})
+    return ev
 
 
 def pop_param(ev: list[tuple[float, str, dict]]) -> str:
@@ -260,7 +383,7 @@ def pop_param(ev: list[tuple[float, str, dict]]) -> str:
 def _da_battute(bt: list[tuple[float, str]]) -> list[tuple[float, str, dict]]:
     """Compatibilità: eventi sonori dalle sole battute (scene senza schede)."""
     m = {"boom": "impatto", "stacco": "whoosh", "punch": "swish", "rivela": "conferma", "tic": "tic"}
-    return [(t, m.get(k, "whoosh"), {}) for t, k in bt]
+    return [(t, m.get(k, "whoosh"), {}) for t, k in bt if k != "via"]
 
 
 def _nota(f: float, dur: float, timbro: str = "pad") -> np.ndarray:
@@ -307,6 +430,55 @@ def base(durata: float, bpm: int = BPM) -> np.ndarray:
     return out[: int(durata * SR)]
 
 
+# --- Brani veri (auto_ig/musica) -----------------------------------------------------------------
+MUSICA = Path(__file__).parent / "musica"
+
+
+def catalogo() -> dict:
+    import yaml
+    return yaml.safe_load((MUSICA / "catalogo.yaml").read_text()) or {}
+
+
+def scegli_brano(data: dict) -> tuple[Path | None, list[dict]]:
+    """(file libero da mettere sotto, canzoni di tendenza del tipo di video). `audio.musica` può essere il nome di
+    un file in auto_ig/musica; se è true, il brano si sceglie dal formato (catalogo.yaml). Mai file protetti."""
+    cat = catalogo()
+    scelta = (data.get("audio") or {}).get("musica")
+    tipo = (cat.get("formati") or {}).get(str(data.get("formato") or ""), "informativo")
+    info = (cat.get("tipi") or {}).get(tipo) or {}
+    from .musica import sintesi
+    if isinstance(scelta, str) and scelta in sintesi.STILI:      # stile di sintesi forzato: niente file
+        return None, list(info.get("tendenza") or [])
+    nome = scelta if isinstance(scelta, str) else info.get("file")
+    f = MUSICA / nome if nome else None
+    return (f if f and f.exists() else None), list(info.get("tendenza") or [])
+
+
+def stile_sintesi(data: dict) -> str:
+    """Stile della base sintetizzata (auto_ig/musica/sintesi.py) quando non c'è un file libero: `audio.musica` può
+    nominarlo, altrimenti lo dà il catalogo per tipo di video. Dal 2026-11-30 c'è solo "curioso", per tutto."""
+    from .musica import sintesi
+    scelta = (data.get("audio") or {}).get("musica")
+    if isinstance(scelta, str) and scelta in sintesi.STILI:
+        return scelta
+    cat = catalogo()
+    tipo = (cat.get("formati") or {}).get(str(data.get("formato") or ""), "informativo")
+    st = ((cat.get("tipi") or {}).get(tipo) or {}).get("sintesi")
+    return st if st in sintesi.STILI else "curioso"
+
+
+def brano(path: Path, durata: float, inizio: float = 0.0) -> np.ndarray:
+    """Un brano vero (ogg/mp3/wav) -> mono float a 48 kHz, `durata` secondi da `inizio`, con attacco morbido."""
+    import subprocess
+    raw = subprocess.run(["ffmpeg", "-v", "error", "-ss", f"{inizio:.2f}", "-t", f"{durata + 0.5:.2f}", "-i", str(path),
+                          "-ac", "1", "-ar", str(SR), "-f", "f32le", "-"], capture_output=True, check=True).stdout
+    x = np.frombuffer(raw, dtype=np.float32).astype(float)
+    n = int(durata * SR)
+    x = np.pad(x, (0, max(0, n - len(x))))[:n]
+    x[: int(0.05 * SR)] *= np.linspace(0, 1, int(0.05 * SR))
+    return x
+
+
 # --- Mix ---------------------------------------------------------------------------------------
 def leggi_wav(path: Path) -> np.ndarray:
     """Wav PCM 16 bit (mono o stereo, qualsiasi frequenza) -> mono float a 48 kHz."""
@@ -321,12 +493,15 @@ def leggi_wav(path: Path) -> np.ndarray:
 
 
 def scrivi_wav(path: Path, x: np.ndarray) -> None:
+    """Mono (n,) o stereo (n, 2) -> wav stereo 16 bit a 48 kHz."""
     pcm = (np.clip(x, -1, 1) * 32767).astype(np.int16)
+    if pcm.ndim == 1:
+        pcm = np.repeat(pcm[:, None], 2, axis=1)
     with wave.open(str(path), "wb") as w:
         w.setnchannels(2)
         w.setsampwidth(2)
         w.setframerate(SR)
-        w.writeframes(np.repeat(pcm, 2).tobytes())
+        w.writeframes(pcm.tobytes())
 
 
 def inviluppo(x: np.ndarray, finestra: float = 0.12) -> np.ndarray:
@@ -336,24 +511,71 @@ def inviluppo(x: np.ndarray, finestra: float = 0.12) -> np.ndarray:
     return np.clip(e / (np.percentile(e, 95) + 1e-9), 0, 1)
 
 
+def _rms(x: np.ndarray) -> float:
+    return float(np.sqrt(np.mean(x ** 2))) if x.size else 0.0
+
+
+def orecchie(posti: list, fx: np.ndarray, sotto: np.ndarray, voce: np.ndarray) -> list[str]:
+    """Le "orecchie" del mix (studio 2026-12-01, reel sui suoni di Claude Code: "ascolta ogni suono e scarta quelli
+    finti o fuori posto"). Per ogni effetto, nei suoi primi 0,25 s:
+      - non si sente: l'effetto sta più di 14 dB sotto voce + musica;
+      - copre la voce: mentre si parla, l'effetto sta più di 2 dB sopra la voce;
+      - doppione: due effetti a meno di 0,12 s (si pestano i piedi).
+    -> righe "suono X a T s: …" da stampare come "avviso suono"."""
+    out, w = [], int(0.25 * SR)
+    db = lambda x: 20 * np.log10(np.sqrt(np.mean(x ** 2)) + 1e-9)          # noqa: E731
+    prima = None
+    for t, nome, i, L in sorted(posti):
+        a, b = i, min(len(fx), i + min(L, w))
+        if b - a < int(0.03 * SR):
+            continue
+        e, f, vv = db(fx[a:b]), db(sotto[a:b]), db(voce[a:b])
+        if e < f - 14:
+            out.append(f"suono {nome} a {t:.2f} s non si sente ({e - f:+.0f} dB sotto voce e musica)")
+        if vv > -30 and e > vv + 2:
+            out.append(f"suono {nome} a {t:.2f} s copre la voce ({e - vv:+.0f} dB)")
+        if prima and t - prima[0] < 0.12 and nome != prima[1]:
+            out.append(f"suoni {prima[1]} e {nome} a {t:.2f} s si pestano (meno di 0,12 s)")
+        prima = (t, nome)
+    return out
+
+
 def mix(voce_wav: Path, bt: list[tuple[float, str]], durata: float, out: Path,
-        musica: bool = True, sfx: bool = True, eventi: list | None = None) -> Path:
-    """Voce + base abbassata sotto la voce + effetti sonori. Normalizzato, senza clipping.
+        musica: bool = True, sfx: bool = True, eventi: list | None = None, file_musica: Path | None = None,
+        stile: str | None = None, sezioni: dict | None = None, seme: int = 0, avvisi: list | None = None) -> Path:
+    """Voce + base + effetti sonori, in stereo. Normalizzato, senza clipping.
+    La base è il file libero (`file_musica`) o la sintesi (`stile`, con stop e drop su `sezioni`: rehook/risposta).
+    Sotto la voce la base scende soprattutto nei medi (dove sta la voce): bassi e alti restano vivi.
     `eventi` = suoni(...) (un suono per evento a schermo); se manca, si ricavano dalle battute."""
     n = int(durata * SR)
     v = leggi_wav(voce_wav)[:n]
     v = np.pad(v, (0, n - len(v)))
     if np.abs(v).max() > 0:
         v = v / np.abs(v).max() * 0.9
-    tot = v.copy()
+    tot = np.repeat(v[:, None], 2, axis=1)
     if musica:
-        m = base(durata)
-        m = m / (np.abs(m).max() + 1e-9) * LIV_BASE
-        coda = np.clip((durata - np.arange(n) / SR) / 1.2, 0, 1)        # dissolvenza finale
-        tot += m * (1 - DUCK * inviluppo(v)) * coda
+        if file_musica:
+            m = brano(file_musica, durata)
+            m = np.repeat(m[:, None], 2, axis=1)
+        else:
+            from .musica import sintesi
+            m = sintesi.base(durata, stile or "curioso", sezioni, seme)
+        m = np.pad(m, ((0, max(0, n - len(m))), (0, 0)))[:n]
+        env = inviluppo(v)
+        parla = env > 0.25
+        rif = _rms(v[parla]) if parla.any() else 0.3
+        m = m * (rif * 10 ** (-REL_BASE_DB / 20) / (_rms(m) + 1e-9))
+        from scipy import signal as _sg
+        medi = _sg.sosfiltfilt(_sg.butter(2, [300, 4000], "bandpass", fs=SR, output="sos"), m, axis=0)
+        resto = m - medi
+        e = env[:, None]
+        coda = np.clip((durata - np.arange(n) / SR) / 1.2, 0, 1)[:, None]        # dissolvenza finale
+        tot += (medi * (1 - DUCK_MEDI * e) + resto * (1 - DUCK * e)) * coda
     if sfx:
         cache: dict[str, np.ndarray] = {}
         fx = np.zeros(n)
+        posti: list[tuple[float, str, int, int]] = []
+        env_v = inviluppo(v)
         for t, nome, o in (eventi if eventi is not None else _da_battute(bt)):
             if nome == "riser":
                 s = riser(max(0.3, float(o.get("durata", 2.5))))
@@ -365,11 +587,32 @@ def mix(voce_wav: Path, bt: list[tuple[float, str]], durata: float, out: Path,
                     s[len(s) - c:] *= np.linspace(1, 0, c)
             s = _intona(s, o.get("semitoni", 0))
             s = s / (np.abs(s).max() + 1e-9) * LIV_SUONI.get(nome, 0.25) * o.get("liv", 1.0)
-            i = int(t * SR)
+            # il momento più forte cade sull'evento (fotogramma esatto), non l'inizio del file: una pagina che
+            # si gira o un palloncino crescono piano (2026-12-01). Il riser, invece, finisce sull'evento per costruzione.
+            picco = 0 if nome == "riser" else min(int(np.argmax(np.abs(s))), int(0.6 * SR))
+            i = max(0, int(t * SR) - picco)
+            # orecchie che regolano (2026-12-01): ogni effetto sta ~9 dB sotto voce + musica di QUEL momento, così
+            # non sparisce dove la base è piena e non copre una parola dove è vuota. Guadagno tra 0,35 e 2,2.
+            if 0 <= i < n and nome != "riser":
+                w = min(len(s), int(0.25 * SR), n - i)
+                if w > int(0.03 * SR):
+                    e = float(np.sqrt(np.mean(s[:w] ** 2))) + 1e-9
+                    letto = float(np.sqrt(np.mean(tot[i:i + w, 0] ** 2)))
+                    duck = 1 - 0.5 * float(np.mean(env_v[i:i + w]))
+                    obiettivo = letto * 10 ** (-9 / 20)
+                    vv = float(np.sqrt(np.mean(v[i:i + w] ** 2)))
+                    if vv > 0.03:                                 # mentre parla: mai sopra la voce
+                        obiettivo = min(obiettivo, vv * 10 ** (-3 / 20) / duck)
+                    if letto > 1e-3:
+                        s = s * float(np.clip(obiettivo * o.get("liv", 1.0) / (e * duck), 0.35, 2.2))   # liv resta un ritocco relativo
+            posti.append((t, nome, i, len(s)))
             if 0 <= i < n:
                 m_ = min(len(s), n - i)
                 fx[i:i + m_] += s[:m_]
-        tot += fx * (1 - 0.5 * inviluppo(v))             # sotto la voce gli effetti scendono di ~6 dB
+        fx = fx * (1 - 0.5 * env_v)                        # sotto la voce gli effetti scendono di ~6 dB
+        if avvisi is not None:
+            avvisi += orecchie(posti, fx, tot[:, 0], v)
+        tot += fx[:, None]
     picco = np.abs(tot).max()
     if picco > 0.97:
         tot *= 0.97 / picco

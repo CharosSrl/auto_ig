@@ -20,6 +20,9 @@ visione, % ancora a 3 e a 6 s, interazioni, pubblico) e si aggiorna questo file 
    domanda e le opzioni A/B/C vanno a schermo **dal primo fotogramma**, senza scheda-titolo d'apertura.
 4. **Quiz, non lezione.** I reel "Lo sapevi?" con l'elenco di fatti crollano già a 10 secondi. Una curiosità si
    trasforma in quiz: la risposta resta in sospeso fino alla fine.
+   **Ma il formato lo sceglie Antonio** (regola nata su Cintre il 2026-11-19, vale anche qui): se chiede "curiosità"
+   si fa `formato: curiosita`, se chiede "quiz" si fa `formato: quiz`. Mai convertire da soli: se i dati suggeriscono
+   altro, glielo si chiede prima. In ogni gruppo di reel si alternano i formati (quiz, "N cose", curiosità con suspense).
 5. **Domanda con la risposta "conosciuta a metà".** La curiosità è massima quando chi guarda sente di poter sapere
    la risposta (Kang et al., 2009). Funziona bene una trappola che dà mezza ragione a chi sbaglia.
 6. **Argomenti per chi gioca.** Giochi che hanno davvero installati, tornei che guardano, situazioni che vivono
@@ -60,6 +63,25 @@ visione, % ancora a 3 e a 6 s, interazioni, pubblico) e si aggiorna questo file 
     - La risposta del quiz dice la lettera **e** il perché in una frase: "È la B: in Valorant si gioca cinque contro cinque."
     - Se il video supera i 25 s, la prima cosa da togliere è la **trappola finale**, che non insegna niente.
       Poi si accorciano le frasi. La voce non si velocizza.
+
+14. **Una storia, non un elenco; italiano naturale** (Antonio su Cintre, 2026-11-19: "italiano stentato, cose
+    sconnesse, frase iniziale forzata"). Frasi legate da perché, ma, così; prima del render il copione si rilegge ad
+    alta voce. Regole di scrittura in `scrittura/` (adattate a TeamUp).
+
+## Regole controllate dal codice
+
+`auto_ig/regole.py` blocca `richieste crea` se un reel 2D (quiz o curiosità) non rispetta queste regole:
+- formato uguale a quello chiesto da Antonio (campo `richiesta`);
+- parola forte facoltativa: solo se è il cuore vero del fatto; se c'è va detta e scritta censurata nel gancio;
+- suoni accesi (`audio: {musica: true, sfx: true}`), voce del brand (`chirp3-aoede`, o `gemini-aoede` con i toni) a 1.0;
+- la voce parte al fotogramma 0 e niente boom iniziale;
+- durata sotto i 25 s, controllata prima del render.
+`auto_ig/copione.py` (se c'è `copione.json`) controlla le soglie di `scrittura/regole.json`; in TeamUp parolacce e
+volgarità sono un errore (`vietate_minori`). Il build stampa la riga "regole: …": va riportata ad Antonio con ogni video.
+
+> Su Cintre (branch `main`) valgono anche scalpore, parolacce censurate, niente numeri nella voce e la CTA fissa
+> "Segui la pagina e metti like!": **in TeamUp no** (pubblico con minori, CTA per formato, i numeri degli esports
+> si dicono).
 
 ## Ispirazioni esterne (da verificare)
 

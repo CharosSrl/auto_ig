@@ -71,7 +71,9 @@ class TestToni(unittest.TestCase):
         lines = voce.normalize_lines(["Ciao.", {"testo": "Basta!", "tono": "Arrabbiata"}, {"testo": " "}])
         self.assertEqual(lines, [("Ciao.", ""), ("Basta!", "arrabbiata")])
         with self.assertRaises(ValueError):
-            voce.normalize_lines([{"testo": "x", "tono": "triste"}])
+            voce.normalize_lines([{"testo": "x", "tono": "isterica"}])
+        for t in ("normale", "curiosa", "triste"):            # i 4 toni di Antonio (2026-11-26)
+            self.assertEqual(voce.normalize_lines([{"testo": "x", "tono": t}]), [("x", t)])
         s = [voce.Sentence("Basta adesso!", 0.5, 2.0, voce.word_timings("Basta adesso!", 0.5, 2.0), "arrabbiata"),
              voce.Sentence("Che bello.", 2.5, 3.5, voce.word_timings("Che bello.", 2.5, 3.5), "")]
         ev = [l for l in voce.build_ass(s, "#E8C4C0").splitlines() if l.startswith("Dialogue:")]
@@ -208,8 +210,10 @@ class TestChirp(unittest.TestCase):
 
         d = Path(tempfile.mkdtemp())
         with mock.patch.object(voce, "CACHE_DIR", d), mock.patch.dict(os.environ, {"GOOGLE_TTS_API_KEY": "k"}), \
-                mock.patch("requests.post", post):
-            sents, _ = voce.speak(["Ciao a tutti.", "Ciao a tutti."], d / "v.wav", voice_name="chirp3-aoede")
+                mock.patch("requests.post", post), \
+                mock.patch.object(voce, "allinea_whisper", lambda wav, frasi: frasi):
+            sents, _ = voce.speak(["Ciao a tutti.", "Ciao a tutti."], d / "v.wav", voice_name="chirp3-aoede",
+                                  speed=1.1)                            # frase per frase (a 1.0 è tutto di fila)
         self.assertEqual(len(chiamate), 1)                                   # seconda frase uguale: dalla cache
         url, headers, body = chiamate[0]
         self.assertNotIn("k", url.split("?")[-1] if "?" in url else "")      # la chiave non va nell'URL

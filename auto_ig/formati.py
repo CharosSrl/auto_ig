@@ -18,7 +18,10 @@ import yaml
 CATALOGO = Path(__file__).with_name("formati.yaml")
 RESE = ("2d",)          # resa a schede 2D (scene schede2d e cartoon2d)
 # Azione della call to action (formati.yaml → cta_azione): decide il cartello finale e il suo bottone.
-AZIONI_CTA = {"salva_condividi": "Salva e invia", "segui": "Segui @teamupesportsofficial",
+# Azione "segui_like" = CTA fissa che Antonio ha voluto per Cintre (2026-11-22); in TeamUp la CTA dipende dal formato
+# (formati.yaml → cta_azione), come in marca/brand-profile.md.
+CTA_FISSA = "Segui la pagina e metti like!"
+AZIONI_CTA = {"segui_like": "Segui e like", "salva_condividi": "Salva e invia", "segui": "Segui @teamupesportsofficial",
               "commenta": "Scrivilo nei commenti", "app": "Link in bio"}
 MAX_PAROLE_HOOK = 14     # regola: ~12 parole; oltre 14 è un errore (formati.yaml → hook_e_cta)
 
@@ -82,6 +85,10 @@ def valida(data: dict) -> list[str]:
         prima = _scheda((data.get("copione") or [None])[0]) or {}
         if prima and prima.get("tipo") != "gancio":
             errs.append("la prima scheda deve essere il gancio")
+    nar = data.get("narratore")
+    if not (nar in (None, True, False) or (isinstance(nar, dict) and set(nar) <= {"lato", "s"}
+                                            and nar.get("lato", "destra") in ("destra", "sinistra"))):
+        errs.append("narratore: true | false | {lato: destra|sinistra, s: scala} (narratore animato, solo se chiesto)")
     gancio = (data.get("copione") or [None])[0]
     testo = gancio.get("testo", "") if isinstance(gancio, dict) else str(gancio or "")
     if len(testo.split()) > MAX_PAROLE_HOOK and not testo.startswith("["):     # "[gancio] ..." = segnaposto
@@ -91,6 +98,17 @@ def valida(data: dict) -> list[str]:
     except ValueError as e:
         errs.append(str(e))
     return errs
+
+
+SCENE_NARRATORE = ("cartoon2d", "schede2d", "blocchi3d")
+
+
+def narratore(data: dict) -> bool:
+    """La gruccia narratrice (Antonio, 2026-11-21). Dal 2026-11-29 è spenta di default ("puoi rimuovere la gruccia che
+    parla… metterla solamente se in modo esplicito ti chiedo di metterla"): c'è solo con `narratore: true` (o
+    `{lato: …}`), nei reel 2D e nei 3D a blocchi. Il codice resta tutto (preset/narratore.js, labiale.py)."""
+    nar = data.get("narratore")
+    return (nar is True or isinstance(nar, dict)) and scena(data) in SCENE_NARRATORE
 
 
 def cta(data: dict) -> str:
@@ -108,8 +126,8 @@ def copione(data: dict) -> list:
 
 
 def azione_cta(data: dict) -> str:
-    """Azione della CTA: dalla richiesta (cta_azione) o dal formato; predefinita salva_condividi."""
-    az = str(data.get("cta_azione") or formato(data["formato"]).get("cta_azione") or "salva_condividi")
+    """Azione della CTA: dalla richiesta (cta_azione) o dal formato; predefinita segui_like."""
+    az = str(data.get("cta_azione") or formato(data["formato"]).get("cta_azione") or "segui_like")
     if az not in AZIONI_CTA:
         raise ValueError(f"cta_azione '{az}' non valida ({', '.join(AZIONI_CTA)})")
     return az
@@ -121,7 +139,7 @@ CAMPI_TESTO = ("titolo", "testo", "evidenzia", "opzioni", "timbro", "credito", "
 def schede(righe: list, censura=None) -> str:
     """Parametro `schede` per le scene 2d: JSON con una scheda per frase (vuoto se nessuna).
     censura(testo) -> testo: applicata ai campi scritti a schermo (le parole forti diventano m*rte)."""
-    s = [dict(_scheda(r) or {}) for r in righe]
+    s = [json.loads(json.dumps(_scheda(r) or {})) for r in righe]   # copia profonda: le tappe non toccano la richiesta
     if censura:
         for sk in s:
             for k in CAMPI_TESTO:
@@ -129,6 +147,24 @@ def schede(righe: list, censura=None) -> str:
                     sk[k] = censura(sk[k])
                 elif isinstance(sk.get(k), list):
                     sk[k] = [censura(x) if isinstance(x, str) else x for x in sk[k]]
+            gr = sk.get("grafica") if isinstance(sk.get("grafica"), dict) else sk   # grafiche vive: scritte anche lì
+            for k in ("etichetta", "unita"):
+                if isinstance(gr.get(k), str):
+                    gr[k] = censura(gr[k])
+            for m in gr.get("messaggi") or []:                       # chat
+                if isinstance(m, dict) and isinstance(m.get("testo"), str):
+                    m["testo"] = censura(m["testo"])
+            for lato in ("prima", "dopo"):                           # confronto
+                if isinstance(gr.get(lato), dict) and isinstance(gr[lato].get("etichetta"), str):
+                    gr[lato]["etichetta"] = censura(gr[lato]["etichetta"])
+            for el in (gr.get("attori") or []) + (gr.get("oggetti") or []):
+                for k in ("dice", "testo"):
+                    if isinstance(el, dict) and isinstance(el.get(k), str):
+                        el[k] = censura(el[k])
+            for tp in sk.get("tappe") or []:                  # timeline: anche le tappe sono scritte a schermo
+                for k in ("quando", "testo"):
+                    if isinstance(tp, dict) and isinstance(tp.get(k), str):
+                        tp[k] = censura(tp[k])
     return json.dumps(s, ensure_ascii=False, separators=(",", ":")) if any(s) else ""
 
 

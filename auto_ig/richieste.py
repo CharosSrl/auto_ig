@@ -29,7 +29,7 @@ from typing import Callable
 
 import yaml
 
-from . import audio, censura, formati, queue, voce
+from . import audio, censura, copione, formati, labiale, queue, regia3d, regole, voce
 from .config import MEDIA_DIR, ROOT
 from .images import slugify
 
@@ -45,6 +45,7 @@ richiesta: {richiesta}    # cosa ha chiesto Antonio, parole sue
 formato: {formato}        # storia | quiz | curiosita
 resa: {resa}              # 2d (grafica a schede)
 cta: ""                   # vuoto = CTA del formato; viene aggiunta SEMPRE come ultima frase. UNA sola, legata al video
+narratore: false          # narratore animato: true SOLO se Antonio lo chiede | {{lato: sinistra}}
 
 # Video sotto la voce: scena three.js (testo | oggetto | particelle | schede2d | ...) e colori
 scena: {scena}
@@ -54,11 +55,12 @@ colori:
 testo_scena: ""           # testo fisso della scena (vuoto = nessuno; per 'testo' usa il titolo)
 qualita: alta             # alta (supersampling 2x, ombre) | bozza (veloce, per provare)
 sottotitoli: blocco       # blocco (2 righe ferme, parole evidenziate man mano: default) | interi | corti (1-3 parole)
-audio: {{musica: false, sfx: false}}   # base musicale e effetti sonori generati a codice (auto_ig/audio.py)
+audio: {{musica: {audio}, sfx: {audio}}}   # base musicale e effetti sonori generati a codice (auto_ig/audio.py)
 
 # Voce (locale) e copione: una riga = una frase detta e mostrata a schermo
 voce:
   modello: chirp3-aoede   # la voce del brand: Google Chirp 3 HD (GOOGLE_TTS_API_KEY nel .env, gratis fino a 1M car./mese)
+                          # | gemini-aoede (stessa voce con Gemini-TTS e un tono per battuta, GEMINI_API_KEY)
                           # | qwen3-vivian (Qwen3-TTS locale, lenta) | it_IT-paola-medium (Piper, istantanea)
   velocita: 1.0           # 1.0 nei reel: più veloce non si capisce (lezioni n. 13)
   pausa: 0.5              # silenzio tra le frasi (default 0.35)
@@ -98,7 +100,7 @@ def new(title: str, lines: list | None = None, scene: str = "particelle", bg: st
     folder.mkdir(parents=True)
     (folder / "richiesta.yaml").write_text(TEMPLATE.format(
         titolo=_q(title), richiesta=_q(request), scena=scene, sfondo=bg, accento=accent,
-        formato=formato or '""', resa=resa or '""',
+        formato=formato or '""', resa=resa or '""', audio="true" if resa == "2d" else "false",
         copione="\n".join(f"  - {_q(l)}" for l in lines), caption=_q(caption)))
     return folder
 
@@ -106,6 +108,17 @@ def new(title: str, lines: list | None = None, scene: str = "particelle", bg: st
 def load(folder: Path) -> dict:
     data = yaml.safe_load((folder / "richiesta.yaml").read_text()) or {}
     errs = []
+    if (folder / copione.NOME).is_file():         # parole nel copione.json (regole: scrittura/LEGGIMI.md)
+        try:
+            c = copione.carica(folder)
+        except ValueError as e:                   # JSON non valido
+            raise ValueError(f"{folder.name}: copione.json illeggibile: {e}") from e
+        # la CTA fissa (Antonio, 2026-11-22: "dal prossimo video in poi") vale per i video nuovi: quelli già
+        # generati o in coda con la CTA di prima restano validi, con un avviso
+        c_err, c_av = copione.controlla(c, cta_fissa=not (folder / "out" / "video.mp4").is_file())
+        errs += [f"copione: {e}" for e in c_err]
+        data = copione.in_richiesta(c, data)
+        data["_avvisi_copione"] = c_av
     try:
         if not voce.normalize_lines(data.get("copione")):
             errs.append("copione vuoto")
@@ -131,6 +144,9 @@ def load(folder: Path) -> dict:
 FORMATI_CON_FOTO = ("quiz", "curiosita")   # marca/lezioni.md: foto vera dal fotogramma 0 quando c'è (consigliata)
 
 
+GRAFICHE_VIVE = ("contatore", "radar", "scena2d", "chat", "lente", "confronto")
+
+
 def _regole_foto(data: dict) -> list[str]:
     """Quiz e curiosità in 2D: consiglia una foto sulla prima scheda (incorniciata e viva dal fotogramma 0).
     Non blocca: per gli esports le foto libere (PD/CC0) sono poche, le icone vanno bene."""
@@ -139,9 +155,12 @@ def _regole_foto(data: dict) -> list[str]:
     righe = data.get("copione") or []
     prima = righe[0] if righe else None
     scheda = ((prima.get("scheda") if isinstance(prima, dict) else None) or {})
-    if not scheda.get("foto"):
-        return ["la prima frase non ha una foto (scheda.foto): se ne esiste una libera e pertinente, cercala con: "
-                "python -m auto_ig.richieste foto <cartella> \"<ricerca>\""]
+    # Gancio vivo (main, 2026-11-19): al posto della foto va bene una grafica in movimento dal fotogramma 0.
+    viva = isinstance(scheda.get("grafica"), dict) and scheda["grafica"].get("tipo") in GRAFICHE_VIVE
+    if not scheda.get("foto") and not viva:
+        return ["la prima frase non ha né una foto (scheda.foto) né una grafica viva (scheda.grafica: contatore, radar, "
+                "scena2d…): se esiste una foto libera e pertinente, cercala con: python -m auto_ig.richieste foto "
+                "<cartella> \"<ricerca>\""]
     return []
 
 
@@ -179,7 +198,11 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
     if render_fn is None:
         from .video import render as render_fn
     data = load(folder)
-    for a in dict.fromkeys(_regole_foto(data) + avvisi_testo(data)):
+    if errs := regole.errori(data):   # regole di Antonio: obbligatorie, non promemoria
+        raise ValueError(f"{folder.name}: " + "; ".join(errs))
+    # TeamUp: la foto sul gancio è consigliata, non obbligatoria (marca/lezioni.md n. 10): solo avviso
+    for a in dict.fromkeys(_regole_foto(data) + [f"copione: {x}" for x in data.get("_avvisi_copione") or []]
+                           + avvisi_testo(data) + regole.avvisi(data, folder)):
         log(f"avviso: {a}")
     o = outputs(folder)
     o["wav"].parent.mkdir(exist_ok=True)
@@ -194,21 +217,54 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
     cz = censura.da_richiesta(data)               # parole forti: m*rte a schermo, intere nella voce
     # il cartello CTA ha già la sua scritta: niente sottotitoli doppi sotto
     sub = [x for x, r in zip(sentences, righe) if not (isinstance(r, dict) and (r.get("scheda") or {}).get("tipo") == "cta")]
+    # 3D: sottotitoli al centro, sotto le facce, come nel reel sulla zona sicura (Antonio, 2026-11-30)
+    centro = {"margin_centro": True} if formati.scena(data) == "blocchi3d" else {}
     o["ass"].write_text(voce.build_ass(sub, highlight=colors["accento"], corti=data.get("sottotitoli") == "corti",
-                                       blocco=data.get("sottotitoli", "blocco") == "blocco", censura=cz))
+                                       blocco=data.get("sottotitoli", "blocco") == "blocco", censura=cz, **centro))
     o["tempi"].write_text(json.dumps(voce.timings_dict(sentences), indent=2, ensure_ascii=False))
     scene_text = data.get("testo_scena") or (data.get("titolo", "") if formati.scena(data) == "testo" else "")
     _prepara_foto(folder)
     if data.get("formato"):
         seconds += 1.0                             # la CTA resta a schermo un po' dopo la voce
+    if err := regole.errore_durata(data, seconds):  # prima del render: non si perde tempo su un reel troppo lungo
+        raise ValueError(f"{folder.name}: {err}")
+    if regole.si_applica(data):
+        log(regole.riepilogo(data, seconds))
     sk = [(r.get("scheda") if isinstance(r, dict) else None) or {} for r in righe]
     bt = audio.battute(sentences, sk)              # cambi visivi: stessi istanti per scena ed effetti sonori
     ev = audio.suoni(sentences, sk, bt)            # un suono per ogni evento a schermo (skill regia-reel)
+    if formati.scena(data) == "blocchi3d":         # regia frase per frase: animazioni sulle parole vere (2026-11-28)
+        for x in regia3d.risolvi(righe, sentences):
+            log(f"avviso regia: {x}")
+        reg = regia3d.suoni(righe, sentences)
+        # il suono scritto nella regia vince su quello automatico dello stacco: niente doppioni (orecchie, 2026-12-01)
+        ev = sorted([e for e in ev if all(abs(e[0] - r[0]) >= 0.12 for r in reg)] + reg, key=lambda e: e[0])
+    if err := regole.errore_attacco(data, sentences[0].start if sentences else 0.0, ev):
+        raise ValueError(f"{folder.name}: {err}")  # voce da subito, niente boom iniziale (Antonio, 2026-11-23)
     au = data.get("audio") or {}
     traccia = o["wav"]
     if au.get("musica") or au.get("sfx"):
+        fm, tendenza = audio.scegli_brano(data) if au.get("musica") else (None, [])   # catalogo in auto_ig/musica
+        stile, seme = audio.stile_sintesi(data), audio_seme(folder)
+        sezioni = {}                               # stop sul rehook, drop sulla risposta (sintesi.py)
+        for x, r in zip(sentences, righe):
+            ru = r.get("ruolo") or (r.get("scheda") or {}).get("tipo") if isinstance(r, dict) else None
+            if ru in ("rehook", "risposta"):
+                sezioni.setdefault(ru, x.start)
+        if au.get("musica"):
+            from .musica import sintesi
+            log(f"musica: {fm.name if fm else 'sintesi ' + sintesi.descrivi(stile, seme) + (' · drop sulla risposta' if 'risposta' in sezioni else '')}"
+                + (" · da aggiungere dall'app (protette, mai nel file): " + ", ".join(
+                    f"{x['titolo']} - {x['autore']}" for x in tendenza if x.get("licenza") == "protetta") if tendenza else ""))
+        orecchie: list[str] = []                   # controllo dei suoni nel mix (2026-12-01)
         traccia = audio.mix(o["wav"], bt, max(3.0, seconds), o["mix"], musica=bool(au.get("musica")), sfx=bool(au.get("sfx")),
-                           eventi=ev)
+                           eventi=ev, file_musica=fm, stile=stile, sezioni=sezioni, seme=seme, avvisi=orecchie)
+        for x in orecchie:
+            log(f"avviso suono: {x}")
+    narra = ""
+    if formati.narratore(data):                    # gruccia narratrice: labiale ed espressioni dall'audio vero
+        narra = labiale.param(labiale.traccia(o["wav"], sentences, righe, bt, v.get("pronuncia"),
+                                              data.get("narratore")))
     render_fn(formati.scena(data), {"testo": scene_text, "colore": colors["sfondo"], "accento": colors["accento"],
                               "voce": "1", "fine": f"{seconds:.2f}", "schede": formati.schede(righe, cz),
                               "formato": data.get("formato") or "",
@@ -217,13 +273,20 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
                               "fini": ",".join(f"{x.end:.2f}" for x in sentences),   # fine di ogni frase (attesa del quiz)
                               "battute": audio.battute_param(bt),
                               "pop": audio.pop_param(ev),        # opzione A/B/C che rimbalza sul suo pop
-                              "cornice": str(data.get("cornice") or "")},   # preset cornice della foto (foto2d.js)
+                              "cornice": str(data.get("cornice") or ""),   # preset cornice della foto (foto2d.js)
+                              "narratore": narra},
               max(3.0, seconds), o["mp4"].parent, progress=progress, audio=traccia, ass=o["ass"], name="video",
               quality=str(data.get("qualita") or "alta"), log=log)
     from .video import VIDEO_DIR
     shutil.rmtree(VIDEO_DIR / "_foto", ignore_errors=True)
     set_state(folder, "generato")
     return o["mp4"]
+
+
+def audio_seme(folder: Path) -> int:
+    """Seme della base sintetizzata: dal nome della cartella, così ogni reel ha tonalità, riff e giro suoi."""
+    from .musica import sintesi
+    return sintesi.seme_da(folder.name)
 
 
 def _prepara_foto(folder: Path) -> None:
@@ -257,6 +320,13 @@ def foto(folder: Path, query: str, numero: int | None = None, nome: str = "", se
     return (download_fn or scarica_foto)(res, dest)
 
 
+def caption_pubblica(data: dict, caption: str | None = None) -> str:
+    """La caption come va pubblicata: quella della richiesta (o `caption`), censurata come il video (m*rte)."""
+    caption = caption if caption is not None else ((data.get("pubblicazione") or {}).get("caption") or "")
+    cz = censura.da_richiesta(data)
+    return cz(caption) if cz else caption
+
+
 def enqueue(folder: Path, when: str | None = None, caption: str | None = None, status: str = "draft",
             media_dir: Path = MEDIA_DIR, queue_path: Path = queue.QUEUE_FILE) -> queue.Post:
     """Copia video e copertina in media/ e li mette in coda (di default come BOZZA)."""
@@ -269,10 +339,7 @@ def enqueue(folder: Path, when: str | None = None, caption: str | None = None, s
     when = when or pub.get("quando")
     if not when:
         raise ValueError("Manca la data di pubblicazione (--quando o pubblicazione.quando)")
-    caption = caption if caption is not None else (pub.get("caption") or "")
-    cz = censura.da_richiesta(data)               # stesso stile del video: m*rte anche in caption
-    if cz:
-        caption = cz(caption)
+    caption = caption_pubblica(data, caption)
     name = f"reel-{folder.name}"
     shutil.copy2(o["mp4"], media_dir / f"{name}.mp4")
     cover = ""
