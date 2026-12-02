@@ -15,8 +15,9 @@ import { easeOut, easeInOut, easeBack } from './pose.js';
 import { COSTRUISCI_MONTAGNA } from './oggetti3d_montagna.js';
 import { COSTRUISCI_SCARPE } from './oggetti3d_scarpe.js';
 import { COSTRUISCI_VOLO } from './oggetti3d_volo.js';
+import { COSTRUISCI_CORSA } from './oggetti3d_corsa.js';
 
-export const OGGETTI = ['cane', 'pallina', 'palline', 'microscopio', 'ganci', 'scarpaVelcro', 'tavolo', 'lampada', 'maglietta', 'cartelli', 'ciak', 'crocs', 'rivista', 'piumino', 'saccoAPelo', 'tenda', 'cartellino', 'anfibio', 'sci', 'bomber', 'jet', 'elicottero'];
+export const OGGETTI = ['cane', 'pallina', 'palline', 'microscopio', 'ganci', 'scarpaVelcro', 'tavolo', 'lampada', 'maglietta', 'cartelli', 'ciak', 'crocs', 'rivista', 'piumino', 'saccoAPelo', 'tenda', 'cartellino', 'anfibio', 'sci', 'bomber', 'jet', 'elicottero', 'sneaker'];
 
 const cl = (x) => Math.min(1, Math.max(0, x));
 const sin = Math.sin, PI = Math.PI;
@@ -687,7 +688,7 @@ function ciak(THREE, d) {
   };
 }
 
-const COSTRUISCI = { cane, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada, pallina, maglietta, cartelli, ciak, crocs, rivista, ...COSTRUISCI_MONTAGNA, ...COSTRUISCI_SCARPE, ...COSTRUISCI_VOLO };
+const COSTRUISCI = { cane, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada, pallina, maglietta, cartelli, ciak, crocs, rivista, ...COSTRUISCI_MONTAGNA, ...COSTRUISCI_SCARPE, ...COSTRUISCI_VOLO, ...COSTRUISCI_CORSA };
 
 // def.dove a 2 numeri = [x, z] a terra; a 3 = [x, y, z]
 export function creaOggetto(THREE, def, mondo) {

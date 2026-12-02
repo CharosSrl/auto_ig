@@ -111,6 +111,10 @@ export const RICETTE = {
   pilota2: { pelle: 4, capelli: 'corti', colCapelli: '#1a1210', occhi: 'sottili',
     sopra: { tipo: 'bomber', colore: '#5d6849', colore2: '#3f4636' }, sotto: { tipo: 'cargo', colore: '#55603f' },
     scarpe: { tipo: 'anfibi', colore: '#1d1d1f' }, accessori: ['occhialiSole'] },
+  // 2026-12-04, storia del buco in più delle sneakers: tu che corri al parco, scarpe da running blu come l'oggetto
+  tuCorsa: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'tshirt', colore: '#ff5a3c', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'pantaloncini', colore: '#1d2333' },
+    scarpe: { tipo: 'sneaker', colore: '#2c6bed', colore2: '#f4f2ec' } },
   conduttore: { pelle: 2, capelli: 'corti', colCapelli: '#1f140c', occhi: 'tondi', sopracciglia: 'folte',
     sopra: { tipo: 'giacca', colore: '#2b3a67', colore2: '#ffffff' }, sotto: { tipo: 'pantaloni', colore: '#2b3a67' },
     scarpe: { tipo: 'stivali', colore: '#1d1d1f' } },

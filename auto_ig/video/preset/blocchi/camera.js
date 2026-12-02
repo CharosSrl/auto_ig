@@ -91,6 +91,9 @@ export function inquadra(THREE, cam, s, u = 0, t = 0) {
   cam.setViewOffset(W, H, (0.5 - cx) * W, (0.5 - cy) * H, W, H);   // il centro ottico al centro della zona sicura
   cam.updateProjectionMatrix();
   const esito = adatta(THREE, cam, pos, mira, s.scatole || [], s.oggetti || [], s.tipo === 'dettaglio' && (s.scatole || []).length ? 'riempi' : 'indietro');
+  // `sopra` (2026-12-04): sposta il soggetto verso l'alto di questa frazione dell'altezza dell'immagine, così un oggetto
+  // in dettaglio sta sopra i sottotitoli 3D (52-60 %) invece che sotto le scritte. Camera e mira scendono insieme.
+  if (s.sopra) { const h = 2 * pos.distanceTo(mira) * Math.tan((cam.fov * Math.PI) / 360), dy = s.sopra * h; pos.y -= dy; mira.y -= dy; if (pos.y < 0.35) { mira.y += 0.35 - pos.y; pos.y = 0.35; } }
   const [hx, hy] = mano(t, s.mano ?? 1), [sx, sy] = scossa(t, s.colpi || []);
   pos.x += hx + sx; pos.y += hy + sy;
   cam.position.copy(pos); cam.lookAt(mira);

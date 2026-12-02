@@ -211,6 +211,11 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
             av.append(f"battuta {i}: parola ripetuta ({', '.join(ripetute)}) (03-lingua)")
         if len(str(b.get("schermo") or "").split()) > P["schermo_max"]:
             errs.append(f"battuta {i}: 'schermo' oltre {P['schermo_max']} parole (05-ritmo)")
+    # Antonio, 2026-12-03: prima della CTA fissa una domanda a scelta in coda alla risposta ("Tu lo usi? Sì o no?"),
+    # studio 2026-12-02-hook-virali-italia: chi chiude con una scelta fa 10-30 volte più commenti (06-cta-e-caption)
+    if cta_fissa and bt and not bt[-1].get("voce", "").rstrip().endswith("?"):
+        av.append("la risposta non chiude con una domanda a scelta per i commenti (es. 'Tu lo usi? Sì o no?'): "
+                  "va prima della CTA fissa (06-cta-e-caption, Antonio 2026-12-03)")
     fissa = r.get("cta_obbligatoria")
     if fissa and c["cta"].strip() != fissa:
         (errs if cta_fissa else av).append(f"CTA '{c['cta']}': in tutti i video è '{fissa}' (Antonio, 2026-11-22; 06-cta-e-caption)")

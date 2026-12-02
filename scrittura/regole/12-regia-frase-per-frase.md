@@ -62,6 +62,13 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
     `jet` (a terra col carrello, dove y = 1,78 × scala; vola, cade: picchiata col fumo e colonna di fumo, `suolo`);
     `elicottero` (arriva, vola). Jet ed elicottero sono fuori dai conti della zona sicura
     (2026-12-03, `preset/blocchi/oggetti3d_volo.js`).
+  - `sneaker`, la scarpa da running: tomaia in mesh, 6 occhielli per lato + l'occhiello in più in cima, intersuola
+    alta, niente logo; `piede: true` mette il calzino con la gamba che sfuma (scivola con `volte`/`periodo`: il
+    tallone esce a ogni passo; vescica; brilla: l'occhiello in più si illumina; asola: il laccio fa il heel lock e
+    il tallone resta bloccato) (2026-12-04, `preset/blocchi/oggetti3d_corsa.js`). Avatar `tuCorsa`.
+- **Camera `sopra`** (2026-12-04): nei `dettaglio` alza l'oggetto di quella frazione dell'immagine (es. 0.15), così
+  sta sopra i sottotitoli. Nei dettagli tieni `dist` sui 9: la camera si mette da sola alla distanza giusta, ma con
+  `dist` troppo corto non riesce ad allontanarsi abbastanza e dà "avviso inquadratura".
 - **Vestiti degli avatar**: anche `sopra.tipo: piumino` (canali lucidi e collo alto); ricette tuPiumino,
   amicaPiumino, amicoPiumino, operaio, operaia; tuPunk, amicaPunk, dottore, signora, signora2 (2026-12-02);
   `sopra.tipo: bomber` e ricette tuBomber, pilota, pilota2 (2026-12-03). Un capo può cambiare a metà frase: nell'azione
