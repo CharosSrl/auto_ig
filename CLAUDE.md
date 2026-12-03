@@ -8,6 +8,10 @@ Claude prepara le bozze dei contenuti. Antonio li approva e li mette in coda dal
    sullo scripting… una cartella dedicata con tutte le regole che dovrai leggere ogni volta"). Il copione si scrive
    in `richieste/<cartella>/copione.json` (schema: `scrittura/copione.schema.json`), si controlla con
    `python -m auto_ig.copione controlla richieste/<cartella>` e il build si ferma se non rispetta le regole.
+0b. **L'argomento**: se Antonio non lo dice, si pesca dal listone delle idee (Antonio, 2026-12-03: "almeno 700 idee…
+   per ogni generazione ne scegli una a caso"): `python -m auto_ig.idee estrai` (evita le categorie degli ultimi 3).
+   Il fatto si verifica con la fonte prima del copione: se non regge, `idee scarta <id> "motivo"` e se ne estrae
+   un'altra. A reel fatto, `idee fatta <id> richieste/<cartella>`. Il foglio è `scrittura/idee/idee.csv`.
 1. Leggi `marca/lezioni.md`: sono le regole ricavate dai dati, vincono su tutto.
 2. Carica le skill `regia-reel` (suoni, formati, curva di retention, ganci a modello) e `linguaggio-giovani`.
    Se il reel ha personaggi o oggetti animati, carica anche `animazione-personaggi-2d` e `motion-design`
