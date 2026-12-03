@@ -33,9 +33,12 @@ Scaricati con `python -m auto_ig.sfx.scarica` (2026-12-01): ricerca su Openverse
 | `cassa.wav` | [Cash register](https://freesound.org/people/MaoDin204/sounds/721774) (freesound) | MaoDin204 | CC0 |
 | `ding.wav` | [Ping Ping.wav](https://freesound.org/people/MATRIXXX_/sounds/445058) (freesound) | MATRIXXX_ | CC0 |
 | `elicottero.wav` | [Helicopter](https://freesound.org/people/alegemaate/sounds/413655) (freesound) | alegemaate | CC0 |
+| `forbici.wav` | [Scissors2.wav](https://freesound.org/people/Godowan/sounds/240474) (freesound) | Godowan | CC0 |
+| `fuoco.wav` | [Waving Torch.wav](https://freesound.org/people/spookymodem/sounds/249809) (freesound) | spookymodem | CC0 |
 | `gonfia.wav` | [Balloon-Inflate-27.wav](https://freesound.org/people/Gniffelbaf/sounds/82156) (freesound) | Gniffelbaf | CC0 |
 | `impatto.wav` | [Low impact.wav](https://freesound.org/people/AudioPapkin/sounds/430978) (freesound) | AudioPapkin | CC0 |
 | `jet.wav` | [airliner_approach_2.aif](https://freesound.org/people/Heigh-hoo/sounds/51491) (freesound) | Heigh-hoo | CC0 |
+| `martelletto.wav` | [wood hammer, gavel, knock, pound, jury, court.mp3](https://freesound.org/people/JohnsonBrandEditing/sounds/173941) (freesound) | JohnsonBrandEditing | CC0 |
 | `monete.wav` | [coin drop on concrete](https://freesound.org/people/PetervH/sounds/324760) (freesound) | PetervH | CC0 |
 | `neve.wav` | [Footsteps Snow 1.wav](https://freesound.org/people/HenKonen/sounds/682132) (freesound) | HenKonen | CC0 |
 | `passi.wav` | [footsteps - wood stairs 03.wav](https://freesound.org/people/Anthousai/sounds/398783) (freesound) | Anthousai | CC0 |

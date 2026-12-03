@@ -29,6 +29,49 @@ class CopioneTest(unittest.TestCase):
     def errori(self, c):
         return " | ".join(copione.controlla(c)[0])
 
+    def test_niente_domande_di_due_parole(self):
+        # Antonio 2026-12-03: "domande di due parole, tipo I ricchi?" → il build si ferma; la chiusura a scelta è libera
+        c = buono()
+        c["battute"][1]["voce"] = "I ricchi? Calzoni al ginocchio e calze di seta, sempre."
+        self.assertIn("13-storytelling", self.errori(c))
+        c = buono()
+        c["battute"][-1]["voce"] = c["battute"][-1]["voce"].rstrip() + " Tu? Sì o no?"
+        self.assertNotIn("domande di", self.errori(c))
+
+    def test_gancio_che_non_spoilera(self):
+        # Antonio 2026-12-03: "un hook che non ti riassume tutto all'inizio… deve mettere ansia, curiosità"
+        c = buono()
+        c.pop("segreto")
+        self.assertIn("manca 'segreto'", self.errori(c))
+        c = buono()
+        c["battute"][1]["voce"] = "Lei voleva solo il nylon dei bauli, ma il padre non la ascoltava mai."
+        self.assertIn("svela il segreto", self.errori(c))
+        c = buono()
+        c["battute"][0]["voce"] = "Il fondatore di Prada vietò alle donne di lavorare. Ecco perché."
+        c["battute"][0]["tono"] = "normale"
+        av = " | ".join(copione.controlla(c)[1])
+        self.assertIn("il gancio spiega", av)
+        self.assertIn("d'un fiato", av)
+        self.assertIn("tono del gancio", av)
+
+    def test_avviso_storia_senza_svolta_e_frasi_uguali(self):
+        c = buono()
+        for b in c["battute"]:
+            b["voce"] = "Questa frase ha proprio sette parole."
+        av = " | ".join(copione.controlla(c)[1])
+        self.assertIn("nessuna svolta", av)
+        self.assertIn("frasi tutte corte e uguali", av)
+
+    def test_avviso_margine_durata(self):
+        # palestra 2026-12-03: sanculotti stimati 24,9 s, veri 28,9 s → sopra i 22 s stimati arriva un avviso
+        c = buono()
+        r = copione.regole()
+        lunga = "e poi"
+        while copione.stima_secondi(c, r) <= r["secondi"]["margine"]:
+            c["battute"][1]["voce"] += " " + lunga
+        self.assertLessEqual(copione.stima_secondi(c, r), r["secondi"]["max"])
+        self.assertTrue(any("conviene accorciare" in a for a in copione.controlla(c)[1]))
+
     def test_struttura(self):
         c = buono()
         c["battute"] = [b for b in c["battute"] if b["ruolo"] != "rehook"]

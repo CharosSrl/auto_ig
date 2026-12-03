@@ -185,3 +185,39 @@ def probe(path: Path) -> dict:
         k, _, v = line.partition("=")
         info.setdefault(k, []).append(v)
     return {k: v if len(v) > 1 else v[0] for k, v in info.items()}
+
+
+def render_fotogrammi(scene: str, params: dict, seconds: float, tempi: list[float], out_dir: Path,
+                      quality: str = "bozza", log: Callable[[str], None] = lambda m: None) -> list[Path]:
+    """Solo alcuni fotogrammi (palestra 2026-12-03): f000.jpg, f001.jpg… in out_dir, ai tempi dati, senza ffmpeg né
+    audio. Stampa anche gli avvisi inquadratura dei fotogrammi fatti. Per controllare una regia in un minuto."""
+    from playwright.sync_api import sync_playwright
+    params = {k: v for k, v in (params or {}).items() if v not in (None, "")}
+    params.update(render="1", durata=str(seconds), qualita=quality)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    srv, port = _serve(VIDEO_DIR)
+    file = []
+    try:
+        with sync_playwright() as pw:
+            browser, _ = launch_browser(pw, log)
+            page = browser.new_page(viewport={"width": W, "height": H})
+            errors: list[str] = []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.goto(f"http://127.0.0.1:{port}/scenes/{scene}.html?{urllib.parse.urlencode(params)}")
+            try:
+                page.wait_for_function("window.sceneReady === true", timeout=20_000)
+            except Exception:
+                raise RuntimeError(f"La scena non si è caricata: {'; '.join(errors) or 'timeout'}")
+            for i, t in enumerate(tempi):
+                f = out_dir / f"f{i:03d}.jpg"
+                f.write_bytes(base64.b64decode(page.evaluate("t => window.grabFrame(t)", t).split(",", 1)[1]))
+                file.append(f)
+            tagliati = page.evaluate("window.tagliati || []")
+            for cosa in sorted({c for x in tagliati for c in x["cosa"]}):
+                log(f"avviso inquadratura: {cosa} tagliato a " + ", ".join(f"{x['t']:.1f}" for x in tagliati if cosa in x["cosa"]) + " s")
+            if errors:
+                log("errori nella scena: " + "; ".join(errors))
+            browser.close()
+    finally:
+        srv.shutdown()
+    return file

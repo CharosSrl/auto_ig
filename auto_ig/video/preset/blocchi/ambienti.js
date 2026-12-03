@@ -4,7 +4,7 @@
 // I personaggi stanno intorno all'origine e guardano verso +z (verso la camera).
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -21,12 +21,63 @@ function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', so
 
 const P = (THREE, c, ex) => plastica(THREE, c, ex);
 function cubo(THREE, g, w, h, d, c, x, y, z, { r = 0.06, ex, ombra = true } = {}) {
-  const m = new THREE.Mesh(r ? boxTondo(THREE, w, h, d, r, 2) : new THREE.BoxGeometry(w, h, d), Array.isArray(c) ? c : P(THREE, c, ex));
+  const m = new THREE.Mesh(r ? boxTondo(THREE, w, h, d, r, 2) : new THREE.BoxGeometry(w, h, d), Array.isArray(c) || (c && c.isMaterial) ? c : P(THREE, c, ex));
   m.position.set(x, y, z); m.castShadow = ombra; m.receiveShadow = true; g.add(m); return m;
 }
 function pavimento(THREE, g, w, d, c, y = 0, tex) {
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, d), P(THREE, c, tex ? { map: tex } : {}));
   m.rotation.x = -Math.PI / 2; m.position.y = y; m.receiveShadow = true; g.add(m); return m;
+}
+// Prato vero invece del verde piatto (palestra 2026-12-03: nei dettagli a terra metà schermo era un verde tutto
+// uguale). Macchie larghe più chiare e più scure + fili d'erba corti, in tinta col colore del set; si ripete ogni
+// `passo` unità. `ciuffi` aggiunge ciuffi 3D bassi (instanziati, leggeri) fuori dal centro della scena.
+function texErba(THREE, col, passo = 7, seme = 3) {
+  const t = tela(THREE, 512, 512, (c, w, h) => {
+    c.fillStyle = col; c.fillRect(0, 0, w, h); const r = rnd(seme);
+    for (let i = 0; i < 26; i++) {                                    // macchie: si ripetono anche ai bordi (tile)
+      const x = r() * w, y = r() * h, rr = 40 + r() * 90, k = (r() - 0.5) * 0.16;
+      for (const [dx, dy] of [[0, 0], [w, 0], [-w, 0], [0, h], [0, -h]]) {
+        const gr = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, rr);
+        gr.addColorStop(0, tono(col, k)); gr.addColorStop(1, tono(col, k) + '00'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      }
+    }
+    c.lineCap = 'round';
+    for (let i = 0; i < 2600; i++) {                                  // fili d'erba
+      const x = r() * w, y = r() * h, l = 5 + r() * 9, a = -Math.PI / 2 + (r() - 0.5) * 0.9;
+      c.strokeStyle = tono(col, (r() - 0.55) * 0.34); c.lineWidth = 1.2 + r() * 1.4;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + Math.cos(a) * l, y + Math.sin(a) * l); c.stroke();
+    }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(400 / passo, 400 / passo); t.anisotropy = 8; return t;
+}
+function prato(THREE, g, col, opz = {}) {
+  const m = pavimento(THREE, g, 400, 400, '#ffffff', 0, texErba(THREE, col, opz.passo, opz.seme));
+  if (opz.ciuffi !== false) ciuffi(THREE, g, col, opz);
+  return m;
+}
+function ciuffi(THREE, g, col, { n = 520, da = 4.5, a = 34, evita = () => false, seme = 7 } = {}) {
+  const r = rnd(seme), pos = [];
+  for (let k = 0; pos.length < n && k < n * 8; k++) {
+    const ang = r() * Math.PI * 2, d = da + Math.sqrt(r()) * (a - da), x = Math.cos(ang) * d, z = Math.sin(ang) * d;
+    if (!evita(x, z)) pos.push([x, z, 0.6 + r() * 0.7, r() * 6.28]);
+  }
+  const filo = new THREE.ConeGeometry(0.09, 0.62, 3); filo.translate(0, 0.31, 0);
+  const mat = P(THREE, '#ffffff', { flatShading: true });
+  // vicino alla camera un ciuffo diventerebbe un filo gigante davanti all'obiettivo: sotto i 5 m si rimpicciolisce a 0
+  mat.onBeforeCompile = (sh) => {
+    sh.vertexShader = sh.vertexShader.replace('#include <begin_vertex>', `#include <begin_vertex>
+      #ifdef USE_INSTANCING
+        vec3 cIst = (modelMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0)).xyz;
+        transformed *= smoothstep(5.0, 9.0, distance(cIst, cameraPosition));
+      #endif`);
+  };
+  const m = new THREE.InstancedMesh(filo, mat, pos.length * 3);
+  const o = new THREE.Object3D(), c = new THREE.Color(); let i = 0;
+  for (const [x, z, sc, ry] of pos) for (let f = 0; f < 3; f++) {
+    o.position.set(x + (f - 1) * 0.09, 0, z + ((f * 7) % 3 - 1) * 0.06); o.rotation.set((f - 1) * 0.35, ry + f * 2.1, (f - 1) * 0.25);
+    o.scale.set(1, sc * (0.8 + f * 0.15), 1); o.updateMatrix(); m.setMatrixAt(i, o.matrix); m.setColorAt(i++, c.set(tono(col, -0.08 + f * 0.07)));
+  }
+  m.receiveShadow = true; m.userData.fuoriInquadratura = true; g.add(m); return m;
 }
 function texParquet(THREE, col) {
   const t = tela(THREE, 512, 512, (c, w, h) => {
@@ -78,6 +129,70 @@ function casa(THREE, g, x, z, { w = 9, h = 9, d = 8, col = '#7fb2e5', tetto = '#
   return c;
 }
 
+// Palazzo parigino del Settecento (2026-12-04, sanculotti): pietra chiara a filari, tetto a mansarda d'ardesia con gli
+// abbaini, finestre alte con le persiane, balconcini in ferro, botteghe ad arco al piano terra, bandiera tricolore.
+function texPietra(THREE, col, seme = 2) {
+  const t = tela(THREE, 256, 256, (c, w, h) => {
+    c.fillStyle = col; c.fillRect(0, 0, w, h); const r = rnd(seme);
+    for (let y = 0; y < h; y += 32) for (let x = -((y / 32) % 2) * 40; x < w; x += 80) { c.fillStyle = tono(col, (r() - 0.5) * 0.09); c.fillRect(x + 1, y + 1, 78, 30); }
+    c.strokeStyle = tono(col, -0.16); c.lineWidth = 2; for (let y = 0; y <= h; y += 32) { c.beginPath(); c.moveTo(0, y); c.lineTo(w, y); c.stroke(); }
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function palazzo(THREE, g, x, z, { w = 10, piani = 4, col = '#e6d8bd', persiane = '#4f6f6a', ry = 0, seed = 1, bandiera = false, bottega, croce = false } = {}) {
+  const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c);
+  const H = 1.2 + piani * 3.4, d = 8, r = rnd(seed), tex = texPietra(THREE, col, seed); tex.repeat.set(w / 5, H / 5);
+  cubo(THREE, c, w, H, d, P(THREE, '#ffffff', { map: tex }), 0, H / 2, 0, { r: 0.05 });
+  cubo(THREE, c, w + 0.3, 0.35, d + 0.3, tono(col, -0.12), 0, 4.2, 0, { r: 0.05, ombra: false });   // cornicione del piano terra
+  cubo(THREE, c, w + 0.5, 0.45, d + 0.5, tono(col, -0.1), 0, H, 0, { r: 0.08 });                    // cornicione in cima
+  // mansarda d'ardesia: tronco di piramide con gli abbaini
+  const ard = '#56606f', man = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 1, 3.2, 4, 1), P(THREE, ard, { roughness: 0.45, flatShading: true }));
+  man.rotation.y = Math.PI / 4; man.scale.set((w + 0.4) / Math.SQRT2, 1, (d + 0.4) / Math.SQRT2); man.position.y = H + 1.6; man.castShadow = true; c.add(man);
+  const nAb = Math.max(2, Math.round(w / 3.6));
+  for (let i = 0; i < nAb; i++) {
+    const ax = -w / 2 + (i + 0.5) * (w / nAb), ab = new THREE.Group(); ab.position.set(ax, H + 1.3, d / 2 - 0.35); c.add(ab);
+    cubo(THREE, ab, 1.3, 1.5, 1.2, '#f2ece0', 0, 0, 0, { r: 0.05 }); cubo(THREE, ab, 0.8, 1.0, 0.1, '#2a3346', 0, -0.05, 0.6, { r: 0.02 });
+    const tt = new THREE.Mesh(new THREE.ConeGeometry(1.05, 0.8, 4), P(THREE, ard, { flatShading: true })); tt.rotation.y = Math.PI / 4; tt.position.y = 1.15; tt.scale.z = 0.8; ab.add(tt);
+  }
+  cubo(THREE, c, 0.9, 2.2, 0.9, tono(col, -0.06), w * 0.3, H + 3.4, -1, { r: 0.05 });                // comignolo
+  // finestre alte con le persiane aperte e il balconcino di ferro
+  const nF = Math.max(2, Math.round(w / 3.3));
+  for (let p = 0; p < piani; p++) for (let i = 0; i < nF; i++) {
+    const fx = -w / 2 + (i + 0.5) * (w / nF), fy = 5.9 + p * 3.4;
+    finestra(THREE, c, fx, fy, d / 2 + 0.05, 1.3, 2.3, { luce: r() < 0.2 });
+    for (const s of [-1, 1]) { const ps = cubo(THREE, c, 0.62, 2.5, 0.1, persiane, fx + s * 1.05, fy, d / 2 + 0.2, { r: 0.02 }); ps.rotation.y = s * 0.5; }
+    if (p === 0 || (p === 1 && i % 2 === 0)) {
+      cubo(THREE, c, 1.9, 0.12, 0.7, '#2b2d33', fx, fy - 1.3, d / 2 + 0.4, { r: 0.02 });
+      for (let k = 0; k < 7; k++) cubo(THREE, c, 0.05, 0.75, 0.05, '#2b2d33', fx - 0.85 + k * 0.28, fy - 0.9, d / 2 + 0.72, { r: 0, ombra: false });
+      cubo(THREE, c, 1.9, 0.07, 0.07, '#2b2d33', fx, fy - 0.5, d / 2 + 0.72, { r: 0, ombra: false });
+    }
+  }
+  // piano terra: botteghe con l'arco scuro e la tenda
+  const nB = Math.max(1, Math.round(w / 5));
+  for (let i = 0; i < nB; i++) {
+    const bx = -w / 2 + (i + 0.5) * (w / nB);
+    cubo(THREE, c, 2.8, 3.0, 0.2, '#3a2c24', bx, 1.5, d / 2 + 0.05, { r: 0.04 });
+    const arco = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 0.22, 24, 1, false, -Math.PI / 2, Math.PI), P(THREE, '#3a2c24')); arco.rotation.x = Math.PI / 2; arco.rotation.z = Math.PI / 2; arco.position.set(bx, 3.0, d / 2 + 0.05); c.add(arco);
+    cubo(THREE, c, 0.7, 1.6, 0.12, '#c9a46a', bx + 0.6, 1.2, d / 2 + 0.18, { r: 0.03 });
+  }
+  if (bottega) insegna(THREE, c, bottega, 0, 4.85, d / 2 + 0.3, Math.min(w - 2, 5.4), 0.9, { sfondo: '#2f3b33', colore: '#e8c66a' });
+  if (bandiera) {                                                                                     // tricolore appeso all'asta
+    const asta = cubo(THREE, c, 0.12, 0.12, 3.2, '#6b4a2f', -w * 0.3, 9.6, d / 2 + 1.5, { r: 0.03 }); asta.rotation.x = -0.5;
+    const tb = croce                                                                                // croce di San Giorgio (Inghilterra)
+      ? tela(THREE, 96, 64, (cc, ww, hh) => { cc.fillStyle = '#f4f1ea'; cc.fillRect(0, 0, ww, hh); cc.fillStyle = '#c8202e'; cc.fillRect(ww * 0.42, 0, ww * 0.16, hh); cc.fillRect(0, hh * 0.38, ww, hh * 0.24); })
+      : tela(THREE, 96, 64, (cc, ww, hh) => { ['#2a4fb0', '#f4f1ea', '#d8262f'].forEach((co, k) => { cc.fillStyle = co; cc.fillRect(k * ww / 3, 0, ww / 3 + 1, hh); }); });
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.6, 8, 1), P(THREE, '#fff', { map: tb, side: THREE.DoubleSide }));
+    fl.position.set(-w * 0.3 + 1.2, 9.2, d / 2 + 2.9); fl.castShadow = true; c.add(fl); c.userData.bandiere = (c.userData.bandiere || []).concat(fl);
+  }
+  return c;
+}
+function lampioneAntico(THREE, g, x, z) {                                   // lampione a lanterna, ferro nero
+  const l = new THREE.Group(); l.position.set(x, 0, z); g.add(l);
+  cubo(THREE, l, 0.26, 6.4, 0.26, '#26272c', 0, 3.2, 0, { r: 0.05 });
+  cubo(THREE, l, 0.9, 0.12, 0.9, '#26272c', 0, 6.4, 0, { r: 0.03 });
+  cubo(THREE, l, 0.7, 0.95, 0.7, P(THREE, '#ffe9b0', { emissive: '#ffcc70', emissiveIntensity: 0.8 }), 0, 6.95, 0, { r: 0.06 });
+  const t = new THREE.Mesh(new THREE.ConeGeometry(0.62, 0.55, 4), P(THREE, '#26272c', { flatShading: true })); t.rotation.y = Math.PI / 4; t.position.y = 7.7; l.add(t);
+}
 function albero(THREE, g, x, z, s = 1, seed = 1) {
   const a = new THREE.Group(); a.position.set(x, 0, z); a.scale.setScalar(s); g.add(a);
   cubo(THREE, a, 0.8, 3.4, 0.8, '#8a5a3a', 0, 1.7, 0, { r: 0.1 });
@@ -173,9 +288,82 @@ function lanterna(THREE, g, x, y, z) {
   const l = new THREE.PointLight('#ffb45a', 14, 10, 2); a.add(l);
 }
 
+
+// --- Giamaica e New York (2026-12-04, storia delle Clarks) -------------------------------------------------------
+// palma: tronco ad anelli che si piega, ciuffo di foglie a pettine che ricadono, noci di cocco
+function palma(THREE, g, x, z, { h = 9, piega = 1.4, ry = 0, seed = 1 } = {}) {
+  const p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = ry; g.add(p);
+  const pts = []; for (let k = 0; k <= 10; k++) { const t = k / 10; pts.push(new THREE.Vector3(piega * t * t, h * t, 0)); }
+  const via = new THREE.CatmullRomCurve3(pts), tronco = P(THREE, '#8d6a48', { roughness: 0.95 }), anello = P(THREE, '#6f5136');
+  const tr = new THREE.Mesh(new THREE.TubeGeometry(via, 20, 0.34, 10), tronco); tr.castShadow = true; p.add(tr);
+  for (let k = 1; k < 14; k++) { const q = via.getPointAt(k / 14), r = new THREE.Mesh(new THREE.TorusGeometry(0.36 - k * 0.006, 0.05, 6, 14), anello); r.position.copy(q); r.rotation.x = Math.PI / 2; p.add(r); }
+  const cima = via.getPointAt(1), r = rnd(seed), foglia = P(THREE, '#3e8a3a', { side: THREE.DoubleSide, roughness: 0.7 }), foglia2 = P(THREE, '#5aa845', { side: THREE.DoubleSide, roughness: 0.7 });
+  for (let i = 0; i < 9; i++) {
+    const a = (i / 9) * Math.PI * 2 + r() * 0.3, L = 3.6 + r() * 1.2, curva = [];
+    for (let k = 0; k <= 8; k++) { const t = k / 8; curva.push(new THREE.Vector3(Math.cos(a) * L * t, 0.9 * Math.sin(t * Math.PI * 0.8) - 2.2 * t * t, Math.sin(a) * L * t)); }
+    // la foglia: una striscia che segue la curva, larga al centro, con il bordo frastagliato a pettine
+    const fg = new THREE.BufferGeometry(), pos = [], idx = [], lat = new THREE.Vector3(-Math.sin(a), 0, Math.cos(a));
+    for (let k = 0; k <= 8; k++) { const c = curva[k], w = 0.7 * Math.sin((k / 8) * Math.PI) + 0.05, dent = k % 2 ? 0.75 : 1;
+      pos.push(c.x - lat.x * w * dent, c.y - 0.12, c.z - lat.z * w * dent, c.x, c.y + 0.06, c.z, c.x + lat.x * w * dent, c.y - 0.12, c.z + lat.z * w * dent); }
+    for (let k = 0; k < 8; k++) { const b = k * 3; idx.push(b, b + 3, b + 1, b + 1, b + 3, b + 4, b + 1, b + 4, b + 2, b + 2, b + 4, b + 5); }
+    fg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); fg.setIndex(idx); fg.computeVertexNormals();
+    const m = new THREE.Mesh(fg, i % 2 ? foglia : foglia2); m.position.copy(cima); m.castShadow = true; p.add(m);
+  }
+  for (let i = 0; i < 3; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(0.3, 12, 10), P(THREE, '#5b3d22')); c.position.copy(cima).add(new THREE.Vector3(Math.cos(i * 2.1) * 0.35, -0.35, Math.sin(i * 2.1) * 0.35)); p.add(c); }
+  return p;
+}
+// casetta caraibica: muri pastello, tetto di lamiera ondulata a una falda, veranda con le colonnine e le persiane
+function casetta(THREE, g, x, z, { w = 8, h = 4.6, d = 6, col = '#7fd3c4', ry = 0, scritta, seed = 1 } = {}) {
+  const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; g.add(c);
+  cubo(THREE, c, w, h, d, col, 0, h / 2, 0, { r: 0.08 });
+  const lam = tela(THREE, 256, 64, (cc, ww, hh) => { for (let i = 0; i < ww; i += 8) { const gr = cc.createLinearGradient(i, 0, i + 8, 0); gr.addColorStop(0, '#8f969c'); gr.addColorStop(0.5, '#d4d8db'); gr.addColorStop(1, '#8f969c'); cc.fillStyle = gr; cc.fillRect(i, 0, 8, hh); } cc.fillStyle = 'rgba(150,80,40,0.25)'; cc.fillRect(0, hh * 0.7, ww, hh * 0.3); });
+  lam.wrapS = THREE.RepeatWrapping; lam.repeat.set(3, 1);
+  const tetto = cubo(THREE, c, w + 1.2, 0.12, d + 3.4, P(THREE, '#fff', { map: lam, metalness: 0.3, roughness: 0.5 }), 0, h + 0.35, 1.0, { r: 0 }); tetto.rotation.x = 0.12;
+  for (const sx of [-w / 2 + 0.3, -w / 6, w / 6, w / 2 - 0.3]) cubo(THREE, c, 0.22, h - 0.2, 0.22, '#f4efe2', sx, (h - 0.2) / 2, d / 2 + 2.4, { r: 0.04 });
+  cubo(THREE, c, w + 0.4, 0.3, 3.0, '#d9cbb0', 0, 0.15, d / 2 + 1.5, { r: 0.04 });                                     // veranda
+  const pers = tono(col, -0.35);
+  for (const fx of [-w * 0.3, w * 0.3]) { cubo(THREE, c, 1.5, 1.8, 0.16, pers, fx, h * 0.55, d / 2 + 0.06, { r: 0.03 }); for (let k = 0; k < 6; k++) cubo(THREE, c, 1.4, 0.05, 0.2, tono(pers, -0.25), fx, h * 0.55 - 0.75 + k * 0.3, d / 2 + 0.1, { r: 0, ombra: false }); }
+  cubo(THREE, c, 1.4, 2.8, 0.2, tono(col, -0.5), 0, 1.4, d / 2 + 0.06, { r: 0.04 });
+  if (scritta) insegna(THREE, c, scritta, 0, h + 1.3, d / 2 + 2.5, Math.min(w - 0.5, 7), 1.3, { sfondo: '#1f8a3e', colore: '#ffd23f' });
+  return c;
+}
+// il sound system della festa: casse di legno dipinte coi coni, una sull'altra, e il pannello in cima
+function soundSystem(THREE, g, x, z, ry = 0) {
+  const s = new THREE.Group(); s.position.set(x, 0, z); s.rotation.y = ry; g.add(s);
+  const cono = (cx, cy, r) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.55, 0.3, 24, 1, true), P(THREE, '#2b2b30', { side: THREE.DoubleSide })); b.rotation.x = Math.PI / 2; b.position.set(cx, cy, 0.86); s.add(b);
+    const cu = new THREE.Mesh(new THREE.SphereGeometry(r * 0.28, 14, 10), P(THREE, '#6b6e78', { roughness: 0.3 })); cu.position.set(cx, cy, 0.78); s.add(cu);
+    const o = new THREE.Mesh(new THREE.TorusGeometry(r, 0.06, 8, 24), P(THREE, '#c9c9cf', { metalness: 0.6, roughness: 0.3 })); o.position.set(cx, cy, 1.0); s.add(o); };
+  [[-1.6, 0, 3.2, 3.0], [1.6, 0, 3.2, 3.0], [-1.6, 3.0, 3.2, 2.2], [1.6, 3.0, 3.2, 2.2]].forEach(([cx, y0, w, h], i) => {
+    cubo(THREE, s, w - 0.1, h - 0.1, 1.8, i % 2 ? '#e8c53a' : '#1f8a3e', cx, y0 + h / 2, 0, { r: 0.08 });
+    cubo(THREE, s, w - 0.5, h - 0.5, 0.1, '#17171a', cx, y0 + h / 2, 0.88, { r: 0.04 });
+    if (h > 2.5) cono(cx, y0 + h / 2, 1.05); else { cono(cx - 0.7, y0 + h / 2, 0.55); cono(cx + 0.7, y0 + h / 2, 0.55); }
+  });
+  insegna(THREE, s, 'SOUND SYSTEM', 0, 6.0, 0.5, 6.6, 1.1, { sfondo: '#17171a', colore: '#ffd23f' });
+  return s;
+}
+// palazzo di mattoni di New York: tetto piatto, finestre a griglia, scala antincendio nera, a volte il serbatoio
+function palazzoNY(THREE, g, x, z, { w = 10, h = 18, d = 10, col = '#a4553d', seed = 1, serbatoio = false, scritta } = {}) {
+  const c = new THREE.Group(); c.position.set(x, 0, z); g.add(c);
+  const mattoni = tela(THREE, 256, 256, (cc, ww, hh) => { cc.fillStyle = tono(col, -0.25); cc.fillRect(0, 0, ww, hh); const r = rnd(seed);
+    for (let y = 0; y < hh; y += 16) for (let x2 = -((y / 16) % 2) * 16; x2 < ww; x2 += 32) { cc.fillStyle = tono(col, (r() - 0.5) * 0.18); cc.fillRect(x2 + 1, y + 1, 30, 14); } });
+  mattoni.wrapS = mattoni.wrapT = THREE.RepeatWrapping; mattoni.repeat.set(w / 3, h / 3);
+  cubo(THREE, c, w, h, d, P(THREE, '#fff', { map: mattoni }), 0, h / 2, 0, { r: 0.04 });
+  cubo(THREE, c, w + 0.4, 0.6, d + 0.4, tono(col, 0.25), 0, h, 0, { r: 0.04 });
+  const r = rnd(seed + 5);
+  for (let y = 3; y < h - 1; y += 3.2) for (let fx = -w / 2 + 1.6; fx < w / 2 - 1; fx += 2.6) finestra(THREE, c, fx, y, d / 2 + 0.05, 1.3, 1.9, { luce: r() < 0.3 });
+  const ferro = P(THREE, '#1d1e22', { roughness: 0.5 });
+  for (let y = 4.5; y < h - 2; y += 3.2) { cubo(THREE, c, w * 0.45, 0.1, 1.2, ferro, w * 0.2, y, d / 2 + 0.7, { r: 0 }); cubo(THREE, c, w * 0.45, 0.8, 0.06, ferro, w * 0.2, y + 0.45, d / 2 + 1.3, { r: 0 }); }
+  if (serbatoio) { const sb = new THREE.Group(); sb.position.set(-w * 0.2, h + 0.3, 0); c.add(sb);
+    for (const [lx, lz] of [[-0.9, -0.9], [0.9, -0.9], [-0.9, 0.9], [0.9, 0.9]]) cubo(THREE, sb, 0.15, 2, 0.15, ferro, lx, 1, lz, { r: 0 });
+    const cil = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 2.8, 20), P(THREE, '#8a6a48', { roughness: 0.9 })); cil.position.y = 3.4; cil.castShadow = true; sb.add(cil);
+    const cono = new THREE.Mesh(new THREE.ConeGeometry(1.55, 1.1, 20), P(THREE, '#5a4a3a')); cono.position.y = 5.35; sb.add(cono); }
+  if (scritta) insegna(THREE, c, scritta, -w * 0.15, 3.4, d / 2 + 0.25, Math.min(w - 2, 6), 1.3, { sfondo: '#1d1d1f', colore: '#ffd23f' });
+  return c;
+}
+
 const COSTRUTTORI = {
   citta(THREE, g, o) {
-    pavimento(THREE, g, 400, 400, '#6dbb4c');
+    prato(THREE, g, '#6dbb4c', { evita: (x, z) => z < 5 });
     cubo(THREE, g, 400, 0.2, 8, '#d9d6cf', 0, 0.1, 0, { r: 0, ombra: false });               // marciapiede
     cubo(THREE, g, 400, 0.12, 12, '#4a4d57', 0, 0.06, -10, { r: 0, ombra: false });           // strada
     for (let x = -100; x < 100; x += 6) cubo(THREE, g, 3, 0.14, 0.35, '#f2c230', x, 0.08, -10, { r: 0, ombra: false });
@@ -194,7 +382,7 @@ const COSTRUTTORI = {
     return { cielo: '#8fd0ff', nebbia: ['#cde9ff', 60, 160] };
   },
   parco(THREE, g) {
-    pavimento(THREE, g, 400, 400, '#69b84a');
+    prato(THREE, g, '#69b84a', { evita: (x, z) => { const d = Math.hypot(x, z); return (d > 8.4 && d < 14.6) || Math.hypot(x, z + 14) < 5.6 || (z < -4 && z > -8 && Math.abs(Math.abs(x) - 8.5) < 2.5); } });
     const sent = new THREE.Mesh(new THREE.RingGeometry(9, 14, 48), P(THREE, '#e3cf9e')); sent.rotation.x = -Math.PI / 2; sent.position.y = 0.03; sent.receiveShadow = true; g.add(sent);
     const r = rnd(4);
     for (let i = 0; i < 18; i++) { const a = r() * Math.PI * 2, d = 20 + r() * 30; if (Math.sin(a) > 0.5 && d < 32) continue; albero(THREE, g, Math.cos(a) * d, -Math.abs(Math.sin(a) * d) + (r() - 0.5) * 6, 1 + r() * 0.5, i); }
@@ -276,7 +464,7 @@ const COSTRUTTORI = {
   },
   // 2026-11-28 (reel velcro): sentiero di montagna con i cespugli di palline spinose
   montagna(THREE, g) {
-    pavimento(THREE, g, 400, 400, '#78bf55');
+    prato(THREE, g, '#78bf55', { evita: (x, z) => Math.abs(z - 1.5) < 3 });
     const sent = new THREE.Mesh(new THREE.PlaneGeometry(200, 5), P(THREE, '#d9c08a')); sent.rotation.x = -Math.PI / 2; sent.position.set(0, 0.03, 1.5); sent.receiveShadow = true; g.add(sent);
     const r = rnd(21);
     for (const [x, z, s, h] of [[-40, -70, 26, 34], [-8, -85, 34, 46], [30, -75, 28, 38], [62, -90, 30, 40], [-70, -95, 30, 42]]) {
@@ -435,11 +623,128 @@ const COSTRUTTORI = {
     for (let i = 0; i < 12; i++) { const c = new THREE.Mesh(new THREE.SphereGeometry(1 + r() * 1.4, 14, 10), neve); c.scale.y = 0.35; c.position.set(-22 + r() * 44, 0, -8 + r() * 14); if (Math.abs(c.position.x) < 7 && c.position.z > -8) continue; c.receiveShadow = true; g.add(c); }
     return { cielo: '#b8d6f2', nebbia: ['#e2ecf7', 60, 180] };
   },
+  // Parigi alla fine del Settecento (2026-12-04, sanculotti): piazza col selciato, palazzi di pietra con la mansarda,
+  // tricolori ai balconi, lanterne, un carretto e i barili. Pomeriggio dorato.
+  parigi(THREE, g, o = {}) {
+    pavimento(THREE, g, 400, 400, '#b9a58a');
+    const sel = tela(THREE, 512, 512, (c, w, h) => {
+      c.fillStyle = '#8d8478'; c.fillRect(0, 0, w, h); const r = rnd(12);
+      for (let y = 0; y < h; y += 26) for (let x = -((y / 26) % 2) * 17; x < w; x += 34) {
+        c.fillStyle = tono('#b8ad9c', (r() - 0.5) * 0.2); c.beginPath(); c.ellipse(x + 17, y + 13, 15, 11, 0, 0, 7); c.fill();
+        c.fillStyle = 'rgba(255,255,255,0.12)'; c.beginPath(); c.ellipse(x + 13, y + 9, 7, 4, 0, 0, 7); c.fill();
+      }
+    });
+    sel.wrapS = sel.wrapT = THREE.RepeatWrapping; sel.repeat.set(14, 10);
+    pavimento(THREE, g, 70, 50, '#ffffff', 0.02, sel).position.z = -4;
+    const cols = ['#e9dcc2', '#e2d2b2', '#efe5d0', '#dccbad', '#e7d9bf'], pers = ['#4f6f6a', '#3f5876', '#6b4f3a', '#556b4a'];
+    [-24, -12, 0, 12, 24].forEach((x, i) => palazzo(THREE, g, x, -22, { w: 11.4, piani: 3 + (i % 2), col: cols[i], persiane: pers[i % 4], seed: i + 3, bandiera: i % 2 === 1, croce: !!o.inglese }));
+    [[-30, -6], [-30, 7]].forEach(([x, z], i) => palazzo(THREE, g, x, z, { w: 12, piani: 3, col: cols[(i + 2) % 5], persiane: pers[(i + 1) % 4], ry: Math.PI / 2, seed: i + 11, bandiera: i === 0, croce: !!o.inglese }));
+    [[30, -6], [30, 7]].forEach(([x, z], i) => palazzo(THREE, g, x, z, { w: 12, piani: 3, col: cols[(i + 4) % 5], persiane: pers[(i + 2) % 4], ry: -Math.PI / 2, seed: i + 21, bandiera: i === 1, croce: !!o.inglese }));
+    for (const [x, z] of [[-11, -8], [11, -8], [-18, 6], [18, 6]]) lampioneAntico(THREE, g, x, z);
+    // carretto di legno con le ruote e i barili
+    const car = new THREE.Group(); car.position.set(-13, 0, -3); car.rotation.y = 0.5; g.add(car);
+    cubo(THREE, car, 4.2, 0.3, 2.4, '#8a5f3a', 0, 1.5, 0); for (const s of [-1, 1]) cubo(THREE, car, 4.2, 0.8, 0.15, '#7a5232', 0, 2.0, s * 1.15);
+    for (const s of [-1, 1]) { const ru = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.12, 8, 20), P(THREE, '#5b3d24')); ru.position.set(0.3, 0.95, s * 1.4); car.add(ru); const mo = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.2, 0.3, 10), P(THREE, '#5b3d24')); mo.rotation.x = Math.PI / 2; mo.position.set(0.3, 0.95, s * 1.4); car.add(mo); }
+    cubo(THREE, car, 0.15, 0.15, 3.4, '#7a5232', -2.9, 1.2, 0.6).rotation.y = 0.2;
+    const barile = (x, z, s = 1) => { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.62 * s, 0.62 * s, 1.5 * s, 16), P(THREE, '#9a6a3e')); b.position.set(x, 0.75 * s, z); b.castShadow = b.receiveShadow = true; g.add(b); for (const y of [-0.45, 0.45]) { const c = new THREE.Mesh(new THREE.TorusGeometry(0.64 * s, 0.05, 6, 20), P(THREE, '#3b3d44')); c.rotation.x = Math.PI / 2; c.position.set(x, (0.75 + y) * s, z); g.add(c); } };
+    barile(13, -5); barile(14.4, -4.2, 0.9); barile(13.6, -3.1, 0.85);
+    return { cielo: '#9cc8f0', nebbia: ['#f0d6b4', 55, 150] };
+  },
+  // 2026-12-04 (storia delle Clarks): Kingston, cortile di una strada al tramonto: terra battuta, casette caraibiche
+  // col tetto di lamiera, palme, il sound system della festa, le lucine tirate e la bandiera giamaicana
+  kingston(THREE, g) {
+    const terra = tela(THREE, 512, 512, (c, w, h) => { c.fillStyle = '#c9a979'; c.fillRect(0, 0, w, h); const r = rnd(31);
+      for (let i = 0; i < 900; i++) { c.fillStyle = tono('#c9a979', (r() - 0.5) * 0.22); c.beginPath(); c.ellipse(r() * w, r() * h, 2 + r() * 8, 1 + r() * 5, r() * 3, 0, 7); c.fill(); } });
+    terra.wrapS = terra.wrapT = THREE.RepeatWrapping; terra.repeat.set(40, 40);
+    pavimento(THREE, g, 400, 400, '#ffffff', 0, terra);
+    const cols = ['#7fd3c4', '#f6d36b', '#f29ab8', '#9cc6ea', '#f5a66b', '#c7e88a'];
+    [-26, -16, -6, 6, 16, 26].forEach((x, i) => casetta(THREE, g, x, -22, { col: cols[i], w: 8.5, h: 4.4 + (i % 2) * 0.6, seed: i + 2, scritta: i === 3 ? 'KINGSTON' : null }));
+    [[-27, 4], [27, 4]].forEach(([x, z], i) => casetta(THREE, g, x, z, { col: cols[(i + 2) % 6], ry: i ? -Math.PI / 2 : Math.PI / 2, seed: i + 9 }));
+    soundSystem(THREE, g, -13, -11, 0.35);
+    for (const [x, z, h, pg, ry] of [[-21, -12, 10, 1.6, 0.4], [20, -13, 11, 1.8, 2.6], [-24, 8, 9, 1.4, -0.3], [23, 9, 10, 1.5, 3.4], [9, -17, 12, 1.2, 2.2]]) palma(THREE, g, x, z, { h, piega: pg, ry, seed: x });
+    // lucine della festa tirate tra due pali
+    const palo = (x, z) => cubo(THREE, g, 0.22, 7.5, 0.22, '#6b4a2e', x, 3.75, z, { r: 0.04 });
+    palo(-17, -6); palo(17, -6);
+    const colL = ['#ffd23f', '#ff6b4a', '#5ad1ff', '#7dff8a'];
+    for (let k = 0; k <= 26; k++) { const t = k / 26, x = -17 + 34 * t, y = 7.3 - 2.4 * Math.sin(t * Math.PI);
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 8), P(THREE, colL[k % 4], { emissive: colL[k % 4], emissiveIntensity: 1.6 })); b.position.set(x, y, -6); g.add(b); }
+    // bandiera giamaicana: croce di Sant'Andrea gialla, triangoli verdi sopra e sotto, neri ai lati
+    const tb = tela(THREE, 192, 96, (c, w, h) => { c.fillStyle = '#009b3a'; c.fillRect(0, 0, w, h); c.fillStyle = '#111'; for (const [a, b] of [[0, w * 0.5], [w, w * 0.5]]) { c.beginPath(); c.moveTo(a, 0); c.lineTo(b, h / 2); c.lineTo(a, h); c.fill(); }
+      c.strokeStyle = '#fed100'; c.lineWidth = h * 0.18; c.beginPath(); c.moveTo(0, 0); c.lineTo(w, h); c.moveTo(w, 0); c.lineTo(0, h); c.stroke(); });
+    cubo(THREE, g, 0.18, 9, 0.18, '#d9d9d9', 13, 4.5, -10, { r: 0.04 });
+    const fl = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 1.6, 8, 1), P(THREE, '#fff', { map: tb, side: THREE.DoubleSide })); fl.scale.set(1.35, 1.1, 1);
+    fl.position.set(14.65, 8.1, -10); fl.castShadow = true; g.add(fl); g.userData.bandiere = [fl];
+    for (const [x, z] of [[-6, -14], [7, -13]]) cassa(THREE, g, x, z, 1, 0.3);
+    return { cielo: '#9cc8f0', nebbia: ['#f2c9a0', 50, 150] };
+  },
+  // 2026-12-04: New York, marciapiede davanti ai palazzi di mattoni con la scala antincendio, il taxi giallo, l'idrante
+  newyork(THREE, g) {
+    pavimento(THREE, g, 400, 400, '#55585f');
+    cubo(THREE, g, 400, 0.24, 9, '#bdb8b0', 0, 0.12, -1, { r: 0, ombra: false });
+    for (let x = -100; x < 100; x += 2.2) cubo(THREE, g, 0.05, 0.25, 9, '#a8a39b', x, 0.13, -1, { r: 0, ombra: false });
+    cubo(THREE, g, 400, 0.1, 14, '#3e4148', 0, 0.05, 12, { r: 0, ombra: false });
+    for (let x = -100; x < 100; x += 6) cubo(THREE, g, 3, 0.12, 0.3, '#f2c230', x, 0.1, 12, { r: 0, ombra: false });
+    const cols = ['#a4553d', '#8f4a36', '#b8694a', '#7d4433', '#a25f48'];
+    [-26, -14, -2, 10, 22].forEach((x, i) => palazzoNY(THREE, g, x, -11, { w: 11.4, h: 15 + (i % 3) * 3, col: cols[i], seed: i + 4, serbatoio: i % 2 === 0, scritta: i === 2 ? 'NEW YORK' : i === 4 ? 'DELI' : null }));
+    // taxi giallo parcheggiato
+    const tx = new THREE.Group(); tx.position.set(16, 0, 9); tx.rotation.y = Math.PI / 2 + 0.1; g.add(tx);
+    cubo(THREE, tx, 2.4, 1.1, 5.4, '#f4c21b', 0, 1.0, 0, { r: 0.3 }); cubo(THREE, tx, 2.1, 0.9, 2.8, '#f4c21b', 0, 1.9, -0.2, { r: 0.25 });
+    cubo(THREE, tx, 2.15, 0.6, 2.6, P(THREE, '#1c2430', { roughness: 0.15 }), 0, 1.95, -0.2, { r: 0.2 }); cubo(THREE, tx, 0.9, 0.35, 0.4, '#f6f1e6', 0, 2.5, -0.2, { r: 0.08 });
+    cubo(THREE, tx, 2.46, 0.18, 5.0, '#1d1d1f', 0, 1.0, 0, { r: 0.04 });
+    for (const [sx, sz] of [[-1.1, 1.7], [1.1, 1.7], [-1.1, -1.7], [1.1, -1.7]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.4, 18), P(THREE, '#141414')); r.rotation.z = Math.PI / 2; r.position.set(sx, 0.55, sz); tx.add(r); }
+    // idrante rosso e lampioni
+    const idr = new THREE.Group(); idr.position.set(-8, 0.24, 2.6); g.add(idr);
+    const fusto = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 1.3, 14), P(THREE, '#c8262e')); fusto.position.y = 0.65; idr.add(fusto);
+    const testa = new THREE.Mesh(new THREE.SphereGeometry(0.34, 14, 10), P(THREE, '#c8262e')); testa.position.y = 1.32; idr.add(testa);
+    const bocca = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.9, 10), P(THREE, '#a51f26')); bocca.rotation.z = Math.PI / 2; bocca.position.y = 0.85; idr.add(bocca);
+    for (const x of [-15, 13]) lampione(THREE, g, x, 3.0);
+    return { cielo: '#9cc8f0', nebbia: ['#f0d0b0', 55, 160] };
+  },
+  // 2026-12-04 (storia del nero vietato): piazza inglese del Seicento, la stessa di parigi con la croce di San Giorgio
+  londra(THREE, g, o) { return COSTRUTTORI.parigi(THREE, g, { ...o, inglese: true }); },
+  // ufficio della ditta della carta negli anni Sessanta (2026-12-04, storia del vestito di carta): pareti verde
+  // acqua, l'insegna della marca (inventata: niente Scott), la scrivania col telefono a disco e la macchina da
+  // scrivere, lo scaffale pieno di rotoli, la finestra con le tende arancioni, il pannello di legno sotto.
+  ufficio(THREE, g, o) {
+    pavimento(THREE, g, 40, 40, '#ffffff', 0, texParquet(THREE, '#c89a64'));
+    const parete = o.parete || '#8fcfc0';
+    cubo(THREE, g, 40, 16, 0.5, parete, 0, 8, -12, { r: 0 });
+    cubo(THREE, g, 40, 3.2, 0.3, '#8a5f3a', 0, 1.6, -11.6, { r: 0.04 });                          // boiserie
+    for (const s of [-1, 1]) cubo(THREE, g, 0.5, 16, 40, tono(parete, -0.08), s * 18, 8, 6, { r: 0 });
+    insegna(THREE, g, o.insegna || 'CARTA SOFFICE', -6, 11.5, -11.6, 9, 2.0, { sfondo: '#e0332b' });
+    finestra(THREE, g, 6, 8.6, -11.7, 5, 4.5); tende(THREE, g, 6, 8.6, -11.7, 5, 4.5, '#f0a24a');
+    // orologio da parete
+    const or = new THREE.Group(); or.position.set(13.5, 11, -11.6); g.add(or);
+    const qd = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.1, 0.2, 32), P(THREE, '#fbf6ea')); qd.rotation.x = Math.PI / 2; or.add(qd);
+    const gh = new THREE.Mesh(new THREE.TorusGeometry(1.1, 0.12, 8, 32), P(THREE, '#3b3d44')); or.add(gh);
+    for (const [l, a] of [[0.75, 0.4], [0.5, 2.2]]) { const la = cubo(THREE, or, 0.08, l, 0.06, '#1d1d1f', 0, 0, 0.15, { r: 0 }); la.geometry.translate(0, l / 2, 0); la.rotation.z = a; }
+    // scrivania di legno con telefono a disco, macchina da scrivere e lampada
+    cubo(THREE, g, 8, 0.4, 3.6, '#9a6a3e', 8, 3.0, -6.5); cubo(THREE, g, 2.6, 2.8, 3.4, '#8a5f3a', 5.2, 1.4, -6.5); cubo(THREE, g, 2.6, 2.8, 3.4, '#8a5f3a', 10.8, 1.4, -6.5);
+    for (let i = 0; i < 3; i++) cubo(THREE, g, 0.6, 0.14, 0.1, '#e0b64a', 5.2, 2.2 - i * 0.8, -4.75, { r: 0.03 });
+    cubo(THREE, g, 1.6, 0.6, 1.2, '#1d1d1f', 6.0, 3.5, -6.2, { r: 0.2 }); cubo(THREE, g, 1.8, 0.25, 0.4, '#1d1d1f', 6.0, 4.0, -6.2, { r: 0.12 });
+    const disco = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 0.06, 20), P(THREE, '#e9e4d8')); disco.position.set(6.0, 3.83, -5.9); disco.rotation.x = 0.5; g.add(disco);
+    cubo(THREE, g, 2.4, 0.8, 1.8, '#4f7d6a', 9.2, 3.6, -6.4, { r: 0.15 }); cubo(THREE, g, 2.2, 0.9, 0.12, '#fbf8f1', 9.2, 4.3, -6.9, { r: 0.02 });
+    lampadaAccesa(THREE, g, 11.2, 3.2, -7.4);
+    // scaffale pieno di rotoli di carta, impilati a piramide
+    const sc = new THREE.Group(); sc.position.set(-12.5, 0, -9.5); g.add(sc);
+    cubo(THREE, sc, 6.4, 9, 0.3, '#8a5f3a', 0, 4.5, -1.2); for (const y of [0.2, 3.1, 6.0, 8.9]) cubo(THREE, sc, 6.4, 0.22, 2.4, '#9a6a3e', 0, y, 0);
+    for (const s of [-1, 1]) cubo(THREE, sc, 0.25, 9, 2.4, '#8a5f3a', s * 3.1, 4.5, 0);
+    const bianco = P(THREE, '#f7f5ef', { roughness: 0.95 }), buco = P(THREE, '#9a6a3e');
+    const rot = new THREE.CylinderGeometry(0.62, 0.62, 1.1, 24), foro = new THREE.CylinderGeometry(0.24, 0.24, 1.12, 14);
+    for (const y0 of [0.31, 3.21, 6.11]) for (let i = 0; i < 4; i++) {
+      const r = new THREE.Mesh(rot, bianco); r.position.set(-2.1 + i * 1.4, y0 + 0.55, 0.3); r.castShadow = r.receiveShadow = true; sc.add(r);
+      const f = new THREE.Mesh(foro, buco); f.position.copy(r.position); f.position.y += 0.001; f.scale.y = 1.001; sc.add(f);
+      if (i < 3) { const r2 = r.clone(); r2.position.set(-1.4 + i * 1.4, y0 + 1.66, 0.3); sc.add(r2); }
+    }
+    pianta(THREE, g, 15.5, -9.6, 1.1, 6); pianta(THREE, g, -16, 4, 0.9, 2);
+    quadro(THREE, g, -17.7, 8.5, -2, { w: 3, h: 2.4, ry: Math.PI / 2, seed: 4 });
+    return { cielo: '#d7efe8' };
+  },
   // bosco fitto di pini con una radura (2026-12-03, storia del bomber): il pilota caduto in mezzo agli alberi.
   // Pini instanziati (tanti, leggeri), un ventaglio aperto verso +z così la camera da terra vede la radura,
   // sassi, un tronco caduto, felci. Visto dall'alto il verde del bomber si perde tra gli alberi.
   bosco(THREE, g) {
-    pavimento(THREE, g, 400, 400, '#4f7d36');
+    prato(THREE, g, '#4f7d36', { ciuffi: false });
     const radura = new THREE.Mesh(new THREE.CircleGeometry(7, 40), P(THREE, '#6f9b45')); radura.rotation.x = -Math.PI / 2; radura.position.y = 0.02; radura.receiveShadow = true; g.add(radura);
     const r = rnd(31), pos = [];
     for (let x = -66; x <= 66; x += 3.4) for (let z = -70; z <= 40; z += 3.4) {
@@ -543,7 +848,9 @@ export const UMORI = {
     nebbia: '#cfe0c8', post: { caldo: 0.7, freddo: 0.45, bloom: 0.45 } },
   base: { sole: ['#ffd6a2', 4.1, [-24, 14, 22]], cielo: ['#5b8fd6', '#ffe0bc'], hemi: ['#9fbbe6', '#9c8f78', 0.72], fill: ['#a0b8ff', 0.38], contro: ['#ffe0b8', 1.7],
     nebbia: '#f0dcc4', post: { caldo: 0.75, freddo: 0.4, bloom: 0.5 } },
-  cameretta: INTERNO, aula: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
+  parigi: { ...TRAMONTO, nebbia: '#f0d6b4' }, londra: { ...TRAMONTO, nebbia: '#e8d2b8' },
+  kingston: { ...TRAMONTO, sole: ['#ffae5e', 4.4, [-26, 12, 24]], nebbia: '#f6c896', post: { caldo: 0.95, freddo: 0.4, bloom: 0.55 } }, newyork: { ...TRAMONTO, nebbia: '#efcfb0' },
+  cameretta: INTERNO, aula: INTERNO, ufficio: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
   tg: { post: { caldo: 0.2, freddo: 0.3, bloom: 0.55, vignetta: 0.25 } }, quiz: { post: { caldo: 0.3, bloom: 0.6 } }, macro: { post: { caldo: 0.2, bloom: 0.6 } },
 };
 
@@ -595,9 +902,14 @@ export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
   const vive = [];
   if (U && o.particelle !== false) {
     if (nome === 'fabbrica' || nome === 'pista') vive.push(particelle(THREE, scene, { n: 900, size: 0.16, cade: 1.4, deriva: 0.6 }));
-    else if (U === TRAMONTO || U === UMORI.nave || nome === 'bosco' || nome === 'base') vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
+    else if (U === TRAMONTO || U === UMORI.nave || nome === 'bosco' || nome === 'base' || nome === 'parigi' || nome === 'londra' || nome === 'kingston' || nome === 'newyork') vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
     else if (U.post && INTERNO.post === U.post || nome === 'negozio') vive.push(particelle(THREE, scene, { n: 220, colore: '#ffe2b0', size: 0.06, cade: -0.05, deriva: 0.7, opacita: 0.5, box: [-12, 12, 1, 12, -10, 12] }));
   }
+  // bandiere che sventolano (parigi): l'onda cresce verso il bordo libero, deterministica dal tempo
+  g.traverse((o) => (o.userData.bandiere || []).forEach((fl) => {
+    const pa = fl.geometry.attributes.position, x0 = pa.array.slice();
+    vive.push((t) => { for (let i = 0; i < pa.count; i++) { const x = x0[i * 3], k = (x + 1.2) / 2.4; pa.setZ(i, Math.sin(t * 5 - x * 2.6) * 0.22 * k); } pa.needsUpdate = true; fl.geometry.computeVertexNormals(); });
+  }));
   const posti = { centro: [0, 2], sinistra: [-3.2, 2], destra: [3.2, 2], dietro: [0, -4], lontano: [10, -2] };
   if (nome === 'tg') Object.assign(posti, { centro: [0, -0.6], sinistra: [-3.2, -0.6], destra: [3.2, -0.6] });
   return { gruppo: g, luci: L, posti, nome, aggiorna(t) { vive.forEach((f) => f(t)); } };

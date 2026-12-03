@@ -9,6 +9,7 @@
 
     python -m auto_ig.richieste nuova "Nuova collezione" [--formato curiosita --resa 2d]   # cartella + richiesta.yaml
     python -m auto_ig.richieste crea <cartella>              # voce + sottotitoli + video
+    python -m auto_ig.richieste fotogrammi <cartella> [--ogni 0.7 | --tempi 0,2.5,24]   # provini, senza rifare la voce
     python -m auto_ig.richieste coda <cartella> [--quando ISO] [--caption "..."]   # in coda come BOZZA
     python -m auto_ig.richieste lista
     python -m auto_ig.richieste foto <cartella> "<ricerca>"            # cerca su Wikimedia (solo PD/CC0)
@@ -229,15 +230,7 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
         raise ValueError(f"{folder.name}: {err}")
     if regole.si_applica(data):
         log(regole.riepilogo(data, seconds))
-    sk = [(r.get("scheda") if isinstance(r, dict) else None) or {} for r in righe]
-    bt = audio.battute(sentences, sk)              # cambi visivi: stessi istanti per scena ed effetti sonori
-    ev = audio.suoni(sentences, sk, bt)            # un suono per ogni evento a schermo (skill regia-reel)
-    if formati.scena(data) == "blocchi3d":         # regia frase per frase: animazioni sulle parole vere (2026-11-28)
-        for x in regia3d.risolvi(righe, sentences):
-            log(f"avviso regia: {x}")
-        reg = regia3d.suoni(righe, sentences)
-        # il suono scritto nella regia vince su quello automatico dello stacco: niente doppioni (orecchie, 2026-12-01)
-        ev = sorted([e for e in ev if all(abs(e[0] - r[0]) >= 0.12 for r in reg)] + reg, key=lambda e: e[0])
+    bt, ev = _eventi(data, righe, sentences, log)
     if err := regole.errore_attacco(data, sentences[0].start if sentences else 0.0, ev):
         raise ValueError(f"{folder.name}: {err}")  # voce da subito, niente boom iniziale (Antonio, 2026-11-23)
     au = data.get("audio") or {}
@@ -264,24 +257,91 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
     if formati.narratore(data):                    # gruccia narratrice: labiale ed espressioni dall'audio vero
         narra = labiale.param(labiale.traccia(o["wav"], sentences, righe, bt, v.get("pronuncia"),
                                               data.get("narratore")))
-    render_fn(formati.scena(data), {"testo": scene_text, "colore": colors["sfondo"], "accento": colors["accento"],
-                              "voce": "1", "fine": f"{seconds:.2f}", "schede": formati.schede(righe, cz),
-                              "formato": data.get("formato") or "",
-                              # inizio di ogni frase: le scene a più atti si sincronizzano con la voce
-                              "atti": ",".join(f"{x.start:.2f}" for x in sentences),
-                              "fini": ",".join(f"{x.end:.2f}" for x in sentences),   # bocca che parla
-                              "battute": audio.battute_param(bt),
-                              "pop": audio.pop_param(ev),        # opzione A/B/C che rimbalza sul suo pop
-                              "outfit": str(data.get("outfit") or ""),
-                              "cornice": str(data.get("cornice") or ""),   # preset cornice della foto (foto2d.js)
-                              "mascotte": "1" if data.get("mascotte") is True else "0",
-                              "narratore": narra},
+    render_fn(formati.scena(data), _parametri(data, righe, sentences, seconds, cz, bt, ev, narra),
               max(3.0, seconds), o["mp4"].parent, progress=progress, audio=traccia, ass=o["ass"], name="video",
               quality=str(data.get("qualita") or "alta"), log=log)
     from .video import VIDEO_DIR
     shutil.rmtree(VIDEO_DIR / "_foto", ignore_errors=True)
     set_state(folder, "generato")
     return o["mp4"]
+
+
+def _eventi(data: dict, righe: list, sentences: list, log: Callable[[str], None] = lambda m: None):
+    """(battute, effetti sonori). Nel 3D mette anche `al` nei nodi della regia (in place su `righe`)."""
+    sk = [(r.get("scheda") if isinstance(r, dict) else None) or {} for r in righe]
+    bt = audio.battute(sentences, sk)              # cambi visivi: stessi istanti per scena ed effetti sonori
+    ev = audio.suoni(sentences, sk, bt)            # un suono per ogni evento a schermo (skill regia-reel)
+    if formati.scena(data) == "blocchi3d":         # regia frase per frase: animazioni sulle parole vere (2026-11-28)
+        for x in regia3d.risolvi(righe, sentences):
+            log(f"avviso regia: {x}")
+        reg = regia3d.suoni(righe, sentences)
+        # il suono scritto nella regia vince su quello automatico dello stacco: niente doppioni (orecchie, 2026-12-01)
+        ev = sorted([e for e in ev if all(abs(e[0] - r[0]) >= 0.12 for r in reg)] + reg, key=lambda e: e[0])
+    return bt, ev
+
+
+def _parametri(data: dict, righe: list, sentences: list, seconds: float, cz, bt, ev, narra: str = "") -> dict:
+    """Parametri della scena (query string della pagina three.js), uguali per il video e per i fotogrammi."""
+    colors = data["colori"]
+    scene_text = data.get("testo_scena") or (data.get("titolo", "") if formati.scena(data) == "testo" else "")
+    return {"testo": scene_text, "colore": colors["sfondo"], "accento": colors["accento"],
+            "voce": "1", "fine": f"{seconds:.2f}", "schede": formati.schede(righe, cz),
+            "formato": data.get("formato") or "",
+            # inizio di ogni frase: le scene a più atti si sincronizzano con la voce
+            "atti": ",".join(f"{x.start:.2f}" for x in sentences),
+            "fini": ",".join(f"{x.end:.2f}" for x in sentences),   # bocca che parla
+            "battute": audio.battute_param(bt),
+            "pop": audio.pop_param(ev),        # opzione A/B/C che rimbalza sul suo pop
+            "outfit": str(data.get("outfit") or ""),
+            "cornice": str(data.get("cornice") or ""),   # preset cornice della foto (foto2d.js)
+            "mascotte": "1" if data.get("mascotte") is True else "0",
+            "narratore": narra}
+
+
+def fotogrammi(folder: Path, tempi: list[float] | None = None, ogni: float = 0.7, quality: str = "bozza",
+               log: Callable[[str], None] = lambda m: None) -> Path:
+    """Striscia di fotogrammi di un reel GIÀ generato (palestra 2026-12-03): riusa voce, tempi e sottotitoli di out/,
+    rifà solo la scena con il copione e i preset di adesso. Serve a provare una correzione di regia o di codice in un
+    minuto invece di rifare voce e video. Ritorna il foglio dei provini (out/fotogrammi/provini.jpg)."""
+    import subprocess
+    import wave
+    from .video import render_fotogrammi
+    data = load(folder)
+    o = outputs(folder)
+    if not o["tempi"].exists():
+        raise SystemExit(f"{folder.name}: manca out/tempi.json, prima `crea`")
+    sentences = [voce.Sentence(**{**x, "words": [voce.Word(**w) for w in x["words"]]})
+                 for x in json.loads(o["tempi"].read_text())]
+    with wave.open(str(o["wav"])) as w:
+        seconds = w.getnframes() / w.getframerate() + (1.0 if data.get("formato") else 0.0)
+    righe = formati.copione(data)
+    cz = censura.da_richiesta(data)
+    bt, ev = _eventi(data, righe, sentences, log)
+    _prepara_foto(folder)
+    tempi = tempi or [round(i * ogni, 2) for i in range(int(seconds / ogni) + 1)]
+    dest = o["mp4"].parent / "fotogrammi"
+    shutil.rmtree(dest, ignore_errors=True)
+    dest.mkdir(parents=True)
+    try:
+        file = render_fotogrammi(formati.scena(data), _parametri(data, righe, sentences, seconds, cz, bt, ev),
+                                 seconds, tempi, dest, quality=quality, log=log)
+    finally:
+        from .video import VIDEO_DIR
+        shutil.rmtree(VIDEO_DIR / "_foto", ignore_errors=True)
+    shutil.copy(o["ass"], dest / o["ass"].name)
+    for f, t in zip(file, tempi):                  # sottotitoli veri sopra (stesso .ass del video) e il tempo
+        tmp = dest / f"s_{f.name}"
+        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f.name, "-vf",
+                        f"setpts=PTS+{t:.3f}/TB,scale=1080:1920,ass={o['ass'].name},"
+                        f"drawtext=text='{t:.1f} s':x=24:y=24:fontsize=56:fontcolor=white:box=1:boxcolor=black@0.6",
+                        "-frames:v", "1", "-q:v", "3", tmp.name], check=True, cwd=dest)
+        tmp.replace(f)
+    col = 6
+    foglio = dest / "provini.jpg"
+    subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", "f%03d.jpg", "-vf",
+                    f"scale=270:480,tile={col}x{-(-len(file) // col)}:padding=4", "-frames:v", "1", "-q:v", "3",
+                    foglio.name], check=True, cwd=dest)
+    return foglio
 
 
 def audio_seme(folder: Path) -> int:
@@ -378,6 +438,9 @@ def main() -> None:
     a.add_argument("--formato", choices=list(formati.catalogo()["formati"]), default="")
     a.add_argument("--resa", choices=formati.RESE, default="")
     b = sub.add_parser("crea"); b.add_argument("cartella")
+    f = sub.add_parser("fotogrammi"); f.add_argument("cartella")
+    f.add_argument("--ogni", type=float, default=0.7); f.add_argument("--tempi", default="", help="es. 0,2.5,24")
+    f.add_argument("--qualita", choices=["bozza", "alta"], default="bozza")
     c = sub.add_parser("coda"); c.add_argument("cartella"); c.add_argument("--quando"); c.add_argument("--caption")
     sub.add_parser("lista")
     d = sub.add_parser("foto"); d.add_argument("cartella"); d.add_argument("ricerca")
@@ -392,6 +455,10 @@ def main() -> None:
                 print(f"\r{i}/{n} fotogrammi", end="", flush=True)
         mp4 = build(resolve(args.cartella), progress=prog, log=lambda m: print("\n" + m))
         print(f"\nVideo: {mp4.relative_to(ROOT)}")
+    elif args.cmd == "fotogrammi":
+        tempi = [float(x) for x in args.tempi.split(",")] if args.tempi else None
+        foglio = fotogrammi(resolve(args.cartella), tempi, args.ogni, args.qualita, log=print)
+        print(f"Provini: {foglio.relative_to(ROOT)} (fotogrammi singoli nella stessa cartella)")
     elif args.cmd == "coda":
         post = enqueue(resolve(args.cartella), args.quando, args.caption)
         print(f"In coda come BOZZA {post.id} per {post.when} (da approvare nella UI)")

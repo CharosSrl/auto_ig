@@ -23,6 +23,23 @@ class TestIdee(unittest.TestCase):
             x = idee.estrai([dict(y) for y in r], rng=random.Random(seme))
             self.assertNotIn(x["categoria"], ("scarpe", "marchi"))
 
+    def test_recenti_data_dalla_cartella(self):
+        # palestra 2026-12-03: le idee fatte senza `data` erano invisibili al controllo varietà
+        r = _righe()
+        r[0].update(stato="fatta", cartella="richieste/2026-11-20-a")
+        r[2].update(stato="fatta", cartella="richieste/2026-12-01-b")
+        self.assertEqual(idee.recenti(r), ["marchi", "scarpe"])
+
+    def test_recenti_conta_i_reel_non_le_idee(self):
+        # due idee dello stesso reel occupano un posto solo tra gli ultimi 3
+        r = _righe()
+        r[0].update(stato="fatta", cartella="richieste/2026-11-20-a")
+        r[1].update(stato="fatta", cartella="richieste/2026-12-03-c")
+        r[3].update(stato="fatta", cartella="richieste/2026-12-03-c")
+        r[2].update(stato="fatta", cartella="richieste/2026-12-01-b")
+        r[4].update(stato="fatta", cartella="richieste/2026-11-01-d")
+        self.assertEqual(idee.recenti(r), ["cura", "marchi", "scarpe"])
+
     def test_foglio_valido(self):
         righe = idee.leggi()
         self.assertGreaterEqual(len(righe), 700)

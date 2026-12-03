@@ -1,7 +1,7 @@
 # 02 · Gancio
 
 Tutti i nostri reel perdevano il 45-50% del pubblico nei primi 2 s (lezione 3). Il gancio è la battuta più importante.
-**Prima leggi `10-scalpore.md`**: dal 2026-11-24 il gancio è divisivo, brainrot, con parolacce ammesse.
+**Prima leggi `14-gancio-ansia.md`** (2026-12-03: il gancio non riassume la storia, apre sulla scena e tace il perché; vince sul resto dove si contraddice), poi `10-scalpore.md`: dal 2026-11-24 il gancio è divisivo, brainrot, con parolacce ammesse.
 
 - **Nasce dal fatto più sorprendente** della storia, quello che fa dire "ma dai!". Mai una presentazione
   ("Oggi parliamo di…", "Lo sapevi che…").

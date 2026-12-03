@@ -47,7 +47,9 @@ Si giudica dai dati (`marca/lezioni.md` regola 9).
 - **Sfida, non lezione.** "Scommetto che sbagli." / "Quasi tutti dicono la A." al posto di "Oggi scopriamo…".
 - **Iperbole vera.** "Questo cappotto ha fatto due guerre" va bene solo se è vero.
 - **Ironia secca, mai cattiva.** Una battuta breve dopo la risposta ("Altro che marketing.") e nessuna presa in giro di chi guarda.
-- **Ritmo da botta e risposta.** Domanda → pausa (il conto) → risposta → premio (la foto).
+- **Ritmo da botta e risposta solo nel quiz**: domanda → pausa (il conto) → risposta → premio (la foto). Nelle storie
+  e curiosità no (Antonio, 2026-12-03): si racconta con frasi legate e una svolta "ma", mai domande di due parole
+  ("I ricchi?"). Regole: `scrittura/regole/13-storytelling.md`.
 - **Chiaro al primo ascolto** (Antonio, 17/11: "non si capisce niente"). Frasi intere da 6 a 14 parole, mai frammenti
   telegrafici. La risposta dice la lettera e il perché in una frase sola. Voce a 1.0 con le pause, sottotitoli a blocco.
   "Secco" vuol dire corto e chiaro, non a pezzi (`marca/lezioni.md` regola 13).

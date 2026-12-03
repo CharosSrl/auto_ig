@@ -1,5 +1,6 @@
 // PRESET blocchi — scarpe 3D sotto le gambe (coordinate della gamba: anca in 0, piede da y=-2; davanti = +z).
-//   creaScarpa(THREE, tipo, colore, colore2) -> Group      SCARPE: sneaker, alte, stivali, anfibi, crocs, tacchi, ciabatte, scalzo
+//   creaScarpa(THREE, tipo, colore, colore2) -> Group      SCARPE: sneaker, alte, stivali, anfibi, crocs, tacchi, ciabatte, scalzo,
+//   fibbia (scarpa bassa del Settecento col fibbione d'argento e il tacco rosso), zoccoli (di legno, da lavoro) — 2026-12-04; wallabee (Clarks, para color miele: colore2) — 2026-12-04
 import { boxTondo, plastica, tono } from './geometria.js';
 
 export const SCARPE = ['sneaker', 'alte', 'stivali', 'anfibi', 'crocs', 'tacchi', 'ciabatte', 'scalzo'];
@@ -11,6 +12,38 @@ export function creaScarpa(THREE, tipo, colore = '#f2f2f2', colore2) {
   const Y = -2, c2 = colore2 || tono(colore, -0.35);
   switch (tipo) {
     case 'scalzo': break;
+    case 'fibbia': {                                      // nobile: pelle nera lucida, linguetta alta, fibbione, tacco rosso
+      box(1.0, 0.1, 1.3, 0.04, '#2a1a14', 0, Y + 0.17, 0.14);
+      box(0.98, 0.3, 1.24, 0.14, colore, 0, Y + 0.33, 0.12, { roughness: 0.25 });
+      box(0.9, 0.22, 0.4, 0.12, tono(colore, 0.08), 0, Y + 0.3, 0.62, { roughness: 0.25 });
+      box(0.84, 0.4, 0.12, 0.05, colore, 0, Y + 0.62, 0.32, { roughness: 0.25 }).rotation.x = -0.25;   // linguetta
+      box(0.56, 0.34, 0.08, 0.04, '#e8eaee', 0, Y + 0.5, 0.42, { metalness: 0.8, roughness: 0.2 });       // fibbia
+      box(0.36, 0.18, 0.1, 0.03, colore, 0, Y + 0.5, 0.45);
+      box(0.4, 0.2, 0.36, 0.04, colore2 || '#c8262e', 0, Y + 0.1, -0.36);                               // tacco
+      break;
+    }
+    case 'zoccoli': {                                     // legno chiaro con le venature, punta tonda e un po' alzata
+      const legno = colore || '#a8743f';
+      box(1.08, 0.34, 1.42, 0.16, tono(legno, -0.12), 0, Y + 0.17, 0.12, { roughness: 0.85 });
+      box(1.04, 0.42, 1.0, 0.24, legno, 0, Y + 0.46, 0.22, { roughness: 0.8 });
+      box(0.94, 0.3, 0.42, 0.15, tono(legno, 0.1), 0, Y + 0.4, 0.68, { roughness: 0.8 }).rotation.x = -0.2;
+      box(1.1, 0.05, 1.04, 0.02, tono(legno, -0.35), 0, Y + 0.66, 0.2);
+      break;
+    }
+    case 'wallabee': {                                    // Clarks Wallabee (2026-12-04): para spessa color miele, camoscio,
+      // punta tonda bassa, il grembiule del mocassino col bordo rialzato, collo da polacchina, fiocco di cuoio
+      const para = colore2 || '#d79b4f';
+      box(1.1, 0.3, 1.42, 0.1, para, 0, Y + 0.15, 0.12, { roughness: 0.6 });
+      box(1.12, 0.05, 1.44, 0.02, tono(colore, -0.2), 0, Y + 0.31, 0.12, { roughness: 0.95 });              // cucitura sulla para
+      box(1.0, 0.72, 0.8, 0.22, colore, 0, Y + 0.66, -0.12, { roughness: 1 });                               // quartiere alto
+      box(1.02, 0.36, 0.86, 0.17, colore, 0, Y + 0.46, 0.38, { roughness: 1 });                              // avampiede tondo
+      box(0.74, 0.06, 0.62, 0.03, tono(colore, 0.08), 0, Y + 0.65, 0.42, { roughness: 1 });                  // grembiule
+      for (const sx of [-1, 1]) box(0.05, 0.07, 0.6, 0.02, tono(colore, -0.3), sx * 0.37, Y + 0.66, 0.42);   // il bordo rialzato
+      box(0.74, 0.07, 0.05, 0.02, tono(colore, -0.3), 0, Y + 0.66, 0.72);
+      box(0.46, 0.05, 0.06, 0.02, '#6a3f20', 0, Y + 0.78, 0.1).rotation.x = -0.3;                           // fiocco di cuoio
+      box(0.08, 0.04, 0.24, 0.02, '#6a3f20', 0.12, Y + 0.7, 0.28); box(0.08, 0.04, 0.22, 0.02, '#6a3f20', -0.1, Y + 0.7, 0.27);
+      break;
+    }
     case 'sneaker': case 'alte': {
       const alta = tipo === 'alte' ? 0.32 : 0;
       box(1.08, 0.16, 1.36, 0.06, '#fbfbf6', 0, Y + 0.08, 0.12);                       // suola chiara

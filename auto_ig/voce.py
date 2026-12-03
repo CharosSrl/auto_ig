@@ -36,6 +36,8 @@ TONES = {
     "triste": {"speed": 0.95, "noise": None, "noise_w": None, "highlight": "#8FB8FF", "scale": 104, "shake": 0},
     # Antonio, 2026-12-01 (ElevenLabs): "arrabbiato, frustrato, triste, curioso"
     "frustrata": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": "#FF9F43", "scale": 110, "shake": 1},
+    # 2026-12-03 (14-gancio-ansia): il gancio parte lanciato, teso
+    "tesa": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": "#FFD166", "scale": 112, "shake": 1},
 }
 
 
@@ -201,6 +203,7 @@ GEMINI_TONI = {
     "arrabbiata": "Tono arrabbiato e indignato, come chi rimprovera un amico: deciso, energico, ma senza urlare.",
     "triste": "Tono triste e imbarazzato: più piano, un po' abbattuto, come chi ammette una figuraccia.",
     "felice": "Tono felice e divertito, col sorriso nella voce.",
+    "tesa": "Tono teso e urgente, come chi racconta una scena che sta succedendo adesso: parti lanciato, tutto d'un fiato.",
 }
 
 
@@ -301,8 +304,17 @@ ELEVEN_VOCI = {         # voci premade (multilingue), provate in italiano il 202
     "eric": "cjVigY5qzO86Huf0OWal", "adam": "pNInz6obpgDQGcFmaJgB", "will": "bIHbv24MWmeRgasZH58o",
 }
 ELEVEN_TAG = {"": "", "normale": "", "curiosa": "[curious]", "arrabbiata": "[angry]", "triste": "[sad]",
-              "frustrata": "[frustrated]", "felice": "[excited]"}
+              "frustrata": "[frustrated]", "felice": "[excited]",
+              "tesa": "[panicked] [breathing heavily]"}
+# tesa (Antonio, 2026-12-04, sui campioni: "panico è incredibile… ha aggiunto un sospiro! le altre sono simili"):
+# Brian in italiano ignora quasi i tag di emozione ([urgent], [whispers] non cambiano niente), ma esegue i tag di
+# suono (il fiato). Solo con stability 0 (creativa): con 0.5 i tag si sentono poco.
 ELEVEN_STABILITA = 0.5  # v3: 0 creativa, 0.5 naturale, 1 robusta (con 1 i tag di tono si sentono poco)
+ELEVEN_STABILITA_TONO = {"tesa": 0.0}   # toni che vanno recitati: stability creativa (2026-12-04)
+
+
+def eleven_stabilita(tone: str) -> float:
+    return ELEVEN_STABILITA_TONO.get(tone, ELEVEN_STABILITA)
 
 
 def is_eleven(name: str) -> bool:
@@ -321,7 +333,7 @@ def eleven_testo(text: str, tone: str) -> str:
     return f"{tag} {text}" if tag else text
 
 
-def _eleven_post(voice_id: str, text: str, post=None) -> bytes:
+def _eleven_post(voice_id: str, text: str, post=None, stabilita: float = ELEVEN_STABILITA) -> bytes:
     """Una chiamata text-to-speech: ritorna il PCM 16 bit mono a 24 kHz."""
     import requests
     from .config import load_dotenv
@@ -331,7 +343,7 @@ def _eleven_post(voice_id: str, text: str, post=None) -> bytes:
     if not api_key:
         raise RuntimeError("Manca ELEVEN_LABS_API_KEY nel .env (voce ElevenLabs)")
     body = {"text": text, "model_id": ELEVEN_MODELLO, "language_code": "it",
-            "voice_settings": {"stability": ELEVEN_STABILITA}}
+            "voice_settings": {"stability": stabilita}}
     errore = ""
     for tentativo in range(6):
         r = post(ELEVEN_URL.format(voice_id), headers={"xi-api-key": api_key}, json=body, timeout=180)
@@ -351,12 +363,12 @@ def _eleven_post(voice_id: str, text: str, post=None) -> bytes:
 
 def _eleven_synth(voice_name: str, text: str, tone: str) -> tuple[bytes, int, int, int]:
     """Una battuta letta da ElevenLabs v3 col tag del suo tono (dalla cache se già fatta)."""
-    voice_id, testo = eleven_voice_id(voice_name), eleven_testo(text, tone)
-    key = hashlib.sha1(f"{ELEVEN_MODELLO}|{voice_id}|{ELEVEN_STABILITA}|{testo}".encode()).hexdigest()[:20]
+    voice_id, testo, stab = eleven_voice_id(voice_name), eleven_testo(text, tone), eleven_stabilita(tone)
+    key = hashlib.sha1(f"{ELEVEN_MODELLO}|{voice_id}|{stab}|{testo}".encode()).hexdigest()[:20]
     cached = CACHE_DIR / f"eleven-{key}.wav"
     if not cached.exists():
         try:
-            pcm = _eleven_post(voice_id, testo)
+            pcm = _eleven_post(voice_id, testo, stabilita=stab)
         except RuntimeError as e:
             raise RuntimeError(f"{e} — frase: '{text}'") from None
         CACHE_DIR.mkdir(parents=True, exist_ok=True)

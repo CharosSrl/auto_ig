@@ -75,11 +75,12 @@ SUONO_FAI = {"salta": "boing", "gira": "whoosh_lungo", "gonfia": "gonfia", "sven
              "srotola": "stoffa", "monta": "tela", "timbro": "timbro", "acqua": "acqua", "suola": "swish", "abbaia": "bau",
              "scuoti": "stoffa", "apri": "strappo", "chiudi": "strappo", "aggancia": "strappo", "tira": "strappo",
              "accendi": "tic", "giusta": "ding", "mostra": "carta", "dondola": "tela", "trema": "swish", "sotto": "stoffa",
-             "aria": "gonfia", "calpesta": "passi", "vola": "whoosh_lungo", "scivola": "neve"}
+             "aria": "gonfia", "calpesta": "passi", "vola": "whoosh_lungo", "scivola": "neve",
+             "brucia": "fuoco", "tingi": "acqua", "batte": "martelletto", "sbiadisce": "swish"}
 SUONO_TIPO_FAI = {("cartellino", "dondola"): "cassa", ("rivista", "trema"): "carta", ("tenda", "trema"): "tela",
                   ("saccoAPelo", "salta"): "stoffa", ("cane", "salta"): "bau",
                   ("sneaker", "scivola"): "passi", ("sneaker", "asola"): "strappo", ("sneaker", "brilla"): "ding",
-                  ("sneaker", "vescica"): "pop_morbido"}
+                  ("sneaker", "vescica"): "pop_morbido", ("calzoni", "allunga"): "stoffa", ("calzoni", "accorcia"): "stoffa"}
 SUONO_ENTRA = {"pop": "pop", "cade": "pop_morbido", "vola": "whoosh_lungo"}
 SUONO_TIPO_ENTRA = {("rivista", "cade"): "carta", ("cartellino", "pop"): "cassa"}
 SUONO_POSA = {"salta": "boing", "strappa": "strappo"}

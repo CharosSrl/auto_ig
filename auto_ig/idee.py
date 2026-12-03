@@ -19,6 +19,7 @@ from __future__ import annotations
 import argparse
 import csv
 import random
+import re
 from datetime import date
 from pathlib import Path
 
@@ -50,10 +51,27 @@ def _trova(righe: list[dict], id_: str) -> dict:
     raise SystemExit(f"idea {id_} non trovata")
 
 
+def _data(r: dict) -> str:
+    """Data dell'idea; se manca, quella nel nome della cartella del reel (richieste/AAAA-MM-GG-…)."""
+    if r.get("data"):
+        return r["data"]
+    m = re.search(r"(\d{4}-\d{2}-\d{2})", r.get("cartella") or "")
+    return m.group(1) if m else ""
+
+
 def recenti(righe: list[dict], n: int = 3) -> list[str]:
-    """Categorie delle ultime n idee estratte o fatte (per data, poi per ordine nel foglio)."""
-    usate = [(r["data"], i, r["categoria"]) for i, r in enumerate(righe) if r["stato"] in ("estratta", "fatta") and r["data"]]
-    return [c for _, _, c in sorted(usate)[-n:]]
+    """Categorie degli ultimi n REEL (estratte o fatte, per data). Un reel che ha usato due idee (stessa cartella)
+    conta una volta sola: prima due idee dello stesso reel riempivano due dei tre posti. Palestra 2026-12-03: le idee
+    fatte senza data erano invisibili e la varietà vedeva solo l'ultima categoria."""
+    reel: dict[str, tuple[str, int, set]] = {}
+    for i, r in enumerate(righe):
+        if r["stato"] not in ("estratta", "fatta") or not (d := _data(r)):
+            continue
+        k = r.get("cartella") or f"#{r['id']}"
+        d0, i0, cat = reel.get(k, (d, i, set()))
+        reel[k] = (max(d0, d), max(i0, i), cat | {r["categoria"]})
+    ultimi = sorted(reel.values(), key=lambda x: (x[0], x[1]))[-n:]
+    return sorted({c for _, _, cat in ultimi for c in cat})
 
 
 def estrai(righe: list[dict], categoria: str | None = None, formato: str | None = None,

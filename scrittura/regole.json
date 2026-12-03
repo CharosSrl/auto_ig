@@ -18,6 +18,14 @@
     "min": 4,
     "max": 7
   },
+  "_storytelling": "studio 2026-12-03 (57 short virali misurati, 13-storytelling): i virali fanno quasi zero domande (mediana 1 per video, 0 sotto le 3 parole), frasi lunghe e varie (mediana 15,6 parole, scarto 7,5) e quasi sempre una svolta 'ma'. Antonio 2026-12-03: 'domanda-risposta… domande di due parole, tipo I ricchi?'",
+  "storytelling": {
+    "domanda_corta_max_parole": 3,
+    "domande_max": 2,
+    "svolta": ["ma", "però", "invece", "eppure", "solo che", "peccato che", "tranne che"],
+    "frase_lunga_min": 11,
+    "scarto_min": 2.5
+  },
   "parole": {
     "gancio_max": 14,
     "battuta_min": 4,
@@ -30,10 +38,19 @@
     "parole_al_secondo": 2.6,
     "pausa": 0.4,
     "coda": 1.0,
-    "max": 25.0
+    "max": 25.0,
+    "margine": 22.0,
+    "tesa_extra": 1.5,
+    "_tesa_extra": "2026-12-04: Brian col tono tesa ([panicked] [breathing heavily]) sospira prima di parlare e legge a 2,7 parole/s: 8,0 s contro 6,2 per la stessa frase",
+    "_margine": "palestra 2026-12-03: la voce vera di Brian si scosta dalla stima da -1,8 a +4 s; sopra 22 s stimati arriva un avviso"
   },
   "_toni": "Antonio, 2026-11-28: ogni battuta col suo tono (dal 2026-12-01 voce ElevenLabs v3, tag audio; frustrata = lamentela, sbuffo). curiosa = domande e rehook; normale = racconto e risposta; arrabbiata = rimproveri e indignazione; triste = imbarazzo e momenti giù",
-  "toni": ["normale", "curiosa", "arrabbiata", "frustrata", "triste", "felice"],
+  "toni": ["normale", "curiosa", "tesa", "arrabbiata", "frustrata", "triste", "felice"],
+  "_gancio_ansia": "studio 2026-12-03 (54 short virali, 14-gancio-ansia; Antonio: 'un hook che non ti riassume tutto all'inizio… deve mettere ansia, curiosità'): il gancio mostra la scena e tace il perché, il segreto si dice solo nella risposta, il gancio si dice d'un fiato e lanciato",
+  "gancio_ansia": {
+    "spiega": ["perché", "il motivo", "ecco come", "ecco perché", "per questo", "il segreto è", "il trucco è", "serve a", "servono a"],
+    "toni_gancio": ["tesa", "curiosa", "arrabbiata", "frustrata"]
+  },
   "cta_obbligatoria": "Segui la pagina e metti like!",
   "_cta": "Antonio, 2026-11-22: la CTA di TUTTI i video è seguire la pagina e mettere like (06-cta-e-caption).",
   "strutture_valutate": 3,
@@ -115,7 +132,9 @@
     "uniforme",
     "bomber",
     "giubbotto",
-    "piumino"
+    "piumino",
+    "pantaloni",
+    "calzoni"
   ],
   "numeri_in_lettere": [
     "due",

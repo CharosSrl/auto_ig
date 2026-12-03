@@ -2,7 +2,7 @@
 //   aggiungiAccessorio(THREE, av, nome, opz)     ACCESSORI: occhiali, occhialiSole, cuffie, catenina, orecchini, zaino, borsa, telefono, cartello
 import { boxTondo, plastica, tono, tela } from './geometria.js';
 
-export const ACCESSORI = ['occhiali', 'occhialiSole', 'cuffie', 'catenina', 'orecchini', 'zaino', 'borsa', 'telefono', 'cartello'];
+export const ACCESSORI = ['occhiali', 'occhialiSole', 'cuffie', 'catenina', 'orecchini', 'zaino', 'borsa', 'telefono', 'cartello', 'benda'];
 
 const ORO = { color: '#e8b84a', roughness: 0.25, metalness: 0.85 };
 
@@ -58,6 +58,12 @@ export function aggiungiAccessorio(THREE, av, nome, o = {}) {
       const tel = mesh(boxTondo(THREE, 0.42, 0.8, 0.07, 0.06), P('#1b1b1f', { roughness: 0.3 }), 0, 0, 0);
       const sch = mesh(new THREE.PlaneGeometry(0.36, 0.72), new THREE.MeshBasicMaterial({ color: o.schermo || '#7fc8ff' }), 0, 0, 0.04);
       g.position.set(0, -1.85, 0.42); g.rotation.x = -0.9; av.braccioD.add(g); g.userData.schermo = sch; break;
+    }
+    case 'benda': {                                   // benda da pirata sull'occhio destro, col laccio intorno alla testa
+      const nero = P('#141216', { roughness: 0.6 });
+      const pz = mesh(new THREE.CircleGeometry(0.17, 24), nero, -0.19, 0.08, 0.655); pz.scale.y = 0.85; pz.rotation.y = -0.3;
+      const laccio = mesh(new THREE.TorusGeometry(0.66, 0.025, 6, 48), nero, 0, 0.12, 0); laccio.rotation.set(Math.PI / 2 + 0.25, 0, 0);
+      av.testa.add(g); break;
     }
     case 'cartello': {
       const testo = o.testo || 'NO', col = o.colore || '#fff6e0';

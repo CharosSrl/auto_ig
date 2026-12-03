@@ -268,5 +268,35 @@
     "url_file": "https://cdn.freesound.org/previews/51/51491_21830-hq.mp3",
     "durata_fonte": 12.102,
     "tenuti_s": 2.6
+  },
+  "forbici": {
+    "titolo": "Scissors2.wav",
+    "autore": "Godowan",
+    "pagina": "https://freesound.org/people/Godowan/sounds/240474",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/240/240474_1662097-hq.mp3",
+    "durata_fonte": 0.583,
+    "tenuti_s": 1.0
+  },
+  "martelletto": {
+    "titolo": "wood hammer, gavel, knock, pound, jury, court.mp3",
+    "autore": "JohnsonBrandEditing",
+    "pagina": "https://freesound.org/people/JohnsonBrandEditing/sounds/173941",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/173/173941_3229685-hq.mp3",
+    "durata_fonte": 3.612,
+    "tenuti_s": 1.0
+  },
+  "fuoco": {
+    "titolo": "Waving Torch.wav",
+    "autore": "spookymodem",
+    "pagina": "https://freesound.org/people/spookymodem/sounds/249809",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/249/249809_3756348-hq.mp3",
+    "durata_fonte": 4.295,
+    "tenuti_s": 2.0
   }
 }

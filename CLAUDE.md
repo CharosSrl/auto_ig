@@ -63,9 +63,22 @@ divisivi… senza scalpore la gente non si ferma a vedere i video." Regole in `s
 Tutte le regole di scrittura stanno in `scrittura/`: struttura a domanda aperta (gancio → attesa → rehook → attesa
 → risposta per ultima che chiude con una domanda a scelta, "Tu lo usi? Sì o no?" (Antonio, 2026-12-03), poi CTA sempre
 "Segui la pagina e metti like!": Antonio, 2026-11-22), gancio, lingua da ragazzo di 20 anni, fatti con fonte, ritmo e durata, CTA e
-caption, varietà, e il diario delle correzioni di Antonio (`regole/08-errori-di-antonio.md`). Le soglie misurabili
+caption, varietà, e il diario delle correzioni di Antonio (`regole/08-errori-di-antonio.md`).
+**Si racconta, non si interroga** (Antonio, 2026-12-03: "domanda-risposta… domande di due parole, tipo I ricchi?"):
+frasi legate da "ma / così / e da quel giorno", una svolta, frasi lunghe alternate a secche, al massimo 2 domande più la
+chiusura a scelta, mai domande di 1-3 parole (il build si ferma). Regole e studio di 57 short virali:
+`scrittura/regole/13-storytelling.md`. Le soglie misurabili
 sono in `scrittura/regole.json` e le controlla `auto_ig/copione.py`. Ogni nuova correzione di Antonio sul copione va
 subito nel diario (e, se si misura, in `regole.json`). Esempi veri: `scrittura/esempi/`.
+
+## Gancio che non spoilera: ansia e curiosità (Antonio, 2026-12-03: "un hook che non ti riassume tutto all'inizio… deve mettere ansia, curiosità")
+
+Il gancio apre sulla scena nel momento peggiore o più strano: mostra l'effetto e tace il perché ("È caduta davanti a un
+camion, il camion le passa sopra, e lei si rialza senza un graffio"). Mai un riassunto della storia ("La polizia ti
+dava del ladro perché avevi le Clarks"). Quello che il gancio tace va nel campo `segreto` del copione, con le parole che
+lo svelano: si dicono solo nella risposta, altrimenti il build si ferma. Il gancio si dice d'un fiato, con tono `tesa`
+(Brian sospira col fiato corto prima di parlare: `[panicked] [breathing heavily]`, stability 0; Antonio 2026-12-04:
+"panico è incredibile"). Gli altri tag di emozione su Brian in italiano si sentono appena. Regole e studio di 54 short virali: `scrittura/regole/14-gancio-ansia.md`.
 
 ## Gancio vivo dal fotogramma 0 (obbligatorio; Antonio, 2026-11-20: il reel jeans/acqua "è andato bene")
 

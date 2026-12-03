@@ -66,6 +66,32 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
     alta, niente logo; `piede: true` mette il calzino con la gamba che sfuma (scivola con `volte`/`periodo`: il
     tallone esce a ogni passo; vescica; brilla: l'occhiello in più si illumina; asola: il laccio fa il heel lock e
     il tallone resta bloccato) (2026-12-04, `preset/blocchi/oggetti3d_corsa.js`). Avatar `tuCorsa`.
+  - `calzoni` sulla gruccia con le mollette, due vite nello stesso oggetto: `lungo: 0` = culotte di seta a sbuffo con
+    la fascia al ginocchio, i bottoncini d'oro e la fibbia; `lungo: 1` = pantaloni lunghi di cotone a righe. Fai:
+    allunga | accorcia (le gambe crescono o rientrano e la stoffa cambia con un lampo), gira, sventola; `colore`,
+    `righe`, `fondo` (2026-12-04, `preset/blocchi/oggetti3d_rivoluzione.js`).
+  - `vestitoCarta`, l'abito di carta anni '60 sulla gruccia di Cintre: trapezio senza maniche, carta goffrata con la
+    stampa a bandana (`stampa: 'optical'` per le righe op-art), dentro bianco, giromanica e orlo bordati; `lungo: 1`
+    è lungo al polpaccio. Fai: taglia (entrano le forbici, fanno il giro dell'orlo e la striscia cade a terra:
+    il vestito diventa corto, ~1,1 s, suono `forbici`), gira, sventola, salta; `colore`.
+    `rotolo` di carta igienica goffrata (srotola: rotola in avanti di `dist` lasciando la scia col tratteggio; la
+    scia si vede solo se rotola di traverso rispetto alla camera, `ry` ~1,3; salta, gira). `buste` di posta aerea
+    col francobollo (`n`, default 28; piovono: cadono svolazzando e fanno il mucchio; invisibili prima, `gia: true`
+    per averle già a terra) (2026-12-04, `preset/blocchi/oggetti3d_carta.js`). Suono nuovo `forbici` (CC0).
+  - `legno`, la catasta di legno di campeggio: corteccia a fessure, i tagli rossi del durame con anelli e crepe (brucia:
+    fiamme, braci, fumo e luce arancione, il legno si annerisce; salta, gira); `drappo`, stoffa nera sulla gruccia di
+    Cintre (sbiadisce: dal nero al marroncino slavato, `durata`; tingi: torna nero; sventola, gira; `sbiadito: true`);
+    `tinozza` del tintore con doghe, cerchi, bagno nero e vapore (tingi: il bastone tira su la stoffa che gocciola;
+    bolle); `martelletto` del giudice (batte: due colpi) (2026-12-04, `preset/blocchi/oggetti3d_nero.js`). Suoni nuovi
+    `fuoco` e `martelletto` (CC0).
+- **Protagonista nel finale** (palestra 2026-12-03): l'oggetto con `"protagonista": true` (se manca, quello inquadrato
+  dalla prima camera del gancio) torna da solo nella CTA, sotto il cartello, col cast di lato: il finale richiama il
+  fotogramma 0. Prima restavano solo cane, velcro, maglietta e Crocs: sneaker, bomber e piumino sparivano.
+- **Camera `zona` e `tieni`** (palestra 2026-12-03): `zona: {y0, y1}` cambia la parte d'immagine in cui deve stare
+  tutto (i `dettaglio` e `dallAlto` senza `sopra` usano da soli la metà alta, sopra i sottotitoli); `tieni: [chi…]`
+  aggiunge avatar o oggetti che la camera deve tenere interi.
+- **Comparse tagliate** (palestra 2026-12-03): il build stampa "avviso inquadratura: X (comparsa) tagliato" anche per
+  gli avatar del cast mezzi fuori dal bordo (prima solo soggetto e oggetti). Si sposta la comparsa o si apre la camera.
 - **Camera `sopra`** (2026-12-04): nei `dettaglio` alza l'oggetto di quella frazione dell'immagine (es. 0.15), così
   sta sopra i sottotitoli. Nei dettagli tieni `dist` sui 9: la camera si mette da sola alla distanza giusta, ma con
   `dist` troppo corto non riesce ad allontanarsi abbastanza e dà "avviso inquadratura".
@@ -77,7 +103,25 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
   campoLargo, dalBasso, orbita, carrello, dettaglio, dallAlto (2026-12-03: a piombo dall'alto su `chi`, `dist` = quota). `chi` può essere un avatar o l'`id` di un oggetto.
 - **Ambienti**: citta, aula, cameretta, negozio, parco, tg, montagna, laboratorio, macro, nave, fabbrica (paesino
   di montagna innevato con la fabbrica, 2026-12-01), pista (pista da sci con slalom, skilift e baita, 2026-12-02), bosco (pini fitti con una radura e un ventaglio
-  aperto verso la camera) e base (base aerea: piazzale, pista, hangar, torre), 2026-12-03.
+  aperto verso la camera) e base (base aerea: piazzale, pista, hangar, torre), 2026-12-03; parigi (piazza del
+  Settecento: selciato, palazzi di pietra con la mansarda d'ardesia, persiane, balconcini, tricolori che sventolano,
+  lampioni a lanterna, carretto e barili; pomeriggio dorato), 2026-12-04. Prato vero (fili e ciuffi d'erba) in citta,
+  parco e montagna dal 2026-12-03.
+- **Avatar del Settecento** (2026-12-04): `nobile` (parrucca bianca coi boccoli e il codino, marsina azzurra con le
+  falde e il jabot, culotte con le calze, scarpe con la fibbia e il tacco rosso), `nobileLungo` (lo stesso coi
+  pantaloni lunghi), `sanculotto`, `sanculotto2`, `sanculotta` (berretto frigio rosso con la coccarda, carmagnola,
+  pantaloni a righe, zoccoli). Pezzi: capelli `parrucca`, cappello `frigio`, sopra `marsina`/`carmagnola`, sotto
+  `culotte` (`calze`) e `righe`, scarpe `fibbia` e `zoccoli`.
+- **Anni '60** (2026-12-04): set `ufficio` (ufficio di una ditta di carta: parquet, parete acqua, boiserie, insegna
+  "CARTA SOFFICE", finestra con le tende arancioni, orologio, scrivania con telefono a disco, macchina da scrivere e
+  lampada, scaffale di rotoli); avatar `tuCarta` (caschetto nero, lentiggini, t-shirt col cuore, jeans) e
+  `dirigente` (giacca grigia, camicia, occhiali). Nell'ufficio la camera `mezzoBusto` sul dirigente con `angolo`
+  negativo finisce contro la parete: tienila positiva.
+
+- **Seicento inglese** (2026-12-04): set `londra` (la piazza di `parigi` con le bandiere di San Giorgio); avatar
+  `tuNero` (felpa nera), `pirata` (tricorno, benda, giacca rossa), `tintore`, `re` (corona, mantello cremisi). Pezzi:
+  cappelli `tricorno` e `corona`, accessorio `benda`. Una comparsa con le braccia alzate (esulta) esce dal bordo nei
+  `dettaglio`: meglio `indica`, o tienila con `tieni`.
 
 **Se la storia nomina una cosa che non esiste, la si costruisce** in `preset/blocchi/oggetti3d.js`, con la skill
 `illustrazione-2d`: forma prima, luce da una parte, colori pieni. Poi la si prova con una striscia di fotogrammi.
@@ -104,7 +148,11 @@ le persone e l'ambientazione, ma se si parla di un oggetto, quell'oggetto deve e
   una critica onesta: se a colpo d'occhio sembra un giocattolo a mattoncini, si rifà.
 
 ## Controllo prima di consegnare
-Si fa una striscia di fotogrammi ogni 0,6-0,8 s e si controlla:
+Si fa una striscia di fotogrammi ogni 0,6-0,8 s, già coi sottotitoli veri e il tempo scritto sopra:
+`python -m auto_ig.richieste fotogrammi richieste/<cartella> [--ogni 0.7] [--tempi 0,2.5]` (palestra 2026-12-03;
+rifà solo i fotogrammi, senza rifare voce e video, e salva il foglio `out/fotogrammi/provini.jpg`). Gli oggetti e gli
+avatar nuovi si fotografano prima nei laboratori con `python -m auto_ig.video.lab avatar|oggetti3d "<query>" out.png`.
+Si controlla:
 - ogni frase mostra quello che dice;
 - nessuna inquadratura è vuota o dentro un oggetto;
 - gli oggetti sono in campo;

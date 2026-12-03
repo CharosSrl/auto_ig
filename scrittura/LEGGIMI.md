@@ -10,6 +10,10 @@ suoni e animazione restano nelle skill `regia-reel`, `animazione-personaggi-2d` 
    (2026-11-25: il gancio attacca chi guarda, voce maschile calma), poi
    `regole/01-struttura.md` → `07-varieta.md` e `09-attenzione.md`, in ordine. Per i reel 3D anche
    `regole/12-regia-frase-per-frase.md` (2026-11-28: ogni frase ha la sua animazione sulle parole).
+   **Sempre `regole/13-storytelling.md`** (2026-12-03: si racconta con frasi legate e una svolta, niente botta e
+   risposta né domande di due parole).
+   **Sempre `regole/14-gancio-ansia.md`** (2026-12-03: il gancio non riassume, apre sulla scena e tace il perché;
+   il `segreto` si dice solo nella risposta; vince su 10 e 11 dove si contraddicono).
 3. `../marca/lezioni.md`: i dati degli Insights. Se una lezione nuova contraddice una regola qui, vince la lezione
    e si aggiorna la regola.
 4. Un esempio in `esempi/` dello stesso formato.

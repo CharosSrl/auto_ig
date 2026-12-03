@@ -3,7 +3,8 @@
 <style>html,body{margin:0;background:#000;overflow:hidden}</style></head><body>
 <script type="module">
 // SCENA blocchi3d — reel 3D con avatar a blocchi (preset/blocchi). Antonio, 2026-11-25: gli avatar sono FIGURANTI
-// muti che mimano la storia; parla solo la gruccia narratrice (voce maschile), in basso a destra.
+// muti che mimano la storia; parla solo la voce fuori campo. La gruccia narratrice in basso a destra c'è solo se
+// Antonio la chiede (`narratore: true`, spenta di default dal 2026-11-29).
 // Parametri come cartoon2d: schede (JSON, una per frase), atti, fini, battute, narratore, accento, durata.
 // Regia per frase (scheda.scena3d):
 //   {set, cast: [{chi, dove:[x,z], ry, posa, espr, da:[x,z], a:[x,z], poi:{posa, espr, dopo}}], camera: {tipo, chi, verso, ...}, effetto, su}
@@ -15,6 +16,8 @@
 //   cast[].parte: {al}                          quando parte la camminata da → a (default: subito)
 //   oggetti: [{tipo, id, dove, entra:{al, come}, azioni:[{al, fai}], ...}]   (preset/blocchi/oggetti3d.js)
 //   camere: [{tipo, chi, ..., al}]             stacchi di camera dentro la frase (chi può essere anche l'id di un oggetto)
+//     zona: {y0, y1, x0, x1}                   la parte della zona sicura dove mettere il soggetto (camera.js, ZONA_*)
+//     tieni: [id o avatar]                      cose da tenere INTERE in campo insieme al soggetto (es. chi balla vicino all'oggetto)
 // Ogni frame: prima la scena 3D, poi sopra la tela 2D trasparente (flash, CTA, narratore; niente titolo in alto né barra).
 import { start } from './common.js';
 import { tempiAtti } from '../preset/regia.js';
@@ -25,7 +28,7 @@ import { narratore, statoNarratore, caricaTraccia, posNarratore } from '../prese
 import { creaAvatar } from '../preset/blocchi/corpo.js';
 import { RICETTE, casuale } from '../preset/blocchi/ricette.js';
 import { creaAmbiente } from '../preset/blocchi/ambienti.js';
-import { inquadra, scatola } from '../preset/blocchi/camera.js';
+import { inquadra, scatola, comparseTagliate, ZONA_CTA } from '../preset/blocchi/camera.js';
 import { mescolaPose, easeInOut } from '../preset/blocchi/pose.js';
 import { creaEffetto } from '../preset/blocchi/effetti.js';
 import { creaOggetto } from '../preset/blocchi/oggetti3d.js';
@@ -53,6 +56,18 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
   const NARRA = caricaTraccia(p.narratore), POSN = NARRA && posNarratore(NARRA);
   const iCta = S.findIndex((x) => x.tipo === 'cta'), inchino = iCta >= 0 ? (inizi[iCta] ?? null) : null;
 
+  // --- l'oggetto protagonista: quello con `protagonista: true`, se no quello che la prima camera del gancio inquadra,
+  // se no il primo oggetto del gancio. Torna nel finale, così il video richiama il fotogramma 0 (regola 12).
+  const PROTAGONISTA = (() => {
+    const tutti = S.flatMap((x) => (x.scena3d && x.scena3d.oggetti) || []);
+    const sc0 = (S[0] && S[0].scena3d) || {}, ogg0 = sc0.oggetti || [];
+    const cam0 = (sc0.camere && sc0.camere[0]) || sc0.camera || {};
+    const def = tutti.find((o) => o.protagonista) || ogg0.find((o) => (o.id || o.tipo) === cam0.chi) || ogg0[0];
+    if (!def) return null;
+    const cam = (cam0.chi === (def.id || def.tipo)) ? cam0 : { tipo: 'dettaglio', chi: def.id || def.tipo, dist: 9, alto: 2, angolo: 0.3 };
+    return { def, cam };
+  })();
+
   // --- regia di ogni frase (con i default se manca scena3d) ---
   let ultimoSet = 'cameretta';
   const REGIA_PREC = [];
@@ -66,6 +81,20 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
       d.cast = prima.cast.map((c, k) => ({ chi: c.chi, dove: c.a || c.dove || [k ? 2.4 : -2.2, 1.5], ry: k ? -0.3 : 0.3, posa: 'balla', espr: 'risata' }));
       d.oggetti = (prima.oggetti || []).filter((o) => ['cane', 'scarpaVelcro', 'maglietta', 'crocs'].includes(o.tipo)).map((o) => ({ ...o, entra: null, azioni: [], da: null, a: null, dove: o.a || o.dove }));   // il cane resta a far festa
       d.camera = d.cast.length > 1 ? { tipo: 'gruppo', chi: d.cast[0].chi, verso: d.cast[1].chi, dist: 24 } : { tipo: 'figura', chi: d.cast[0].chi, dist: 22 };
+      // palestra 2026-12-03: prima sneaker, bomber, anfibio e piumino sparivano nel finale (lista fissa qui sopra).
+      // Ora torna l'oggetto protagonista, fermo, con la camera del fotogramma 0 e chi balla tenuto in campo con lui.
+      const P = PROTAGONISTA, idP = P && (P.def.id || P.def.tipo);
+      if (P && !d.oggetti.some((o) => (o.id || o.tipo) === idP)) {
+        const dP = P.def.a || P.def.dove || [0, 0, 0];
+        d.oggetti.push({ ...JSON.parse(JSON.stringify(P.def)), entra: null, azioni: [], da: null, a: null, dove: dP });
+        // chi balla si mette accanto all'oggetto (prima restava dov'era e la camera doveva allargarsi tantissimo);
+        // al massimo due: con quattro in fila (sanculotti) la camera si apriva e l'oggetto diventava un puntino
+        d.cast = d.cast.slice(0, 2);
+        d.cast.forEach((c, k) => { c.dove = [dP[0] - 4.5 - k * 3, (dP.length > 2 ? dP[2] : dP[1]) + 1.5]; c.ry = 0.5; });
+        d.camera = { ...P.cam, al: 0, parola: undefined, suono: undefined, sopra: undefined, dist: Math.max(P.cam.dist || 9, 16), fov: 48, tieni: d.cast.map((c) => c.chi) };
+      }
+      d.camera = { ...d.camera, zona: ZONA_CTA };   // tutto sotto il cartello, che prima copriva la faccia di chi balla
+      d.camere = null;
     }
     if (!d.cast) d.cast = [];
     if (!d.cast.length && !(d.oggetti && d.oggetti.length)) d.cast = [{ chi: 'tu', dove: [0, 1.5], posa: s.tipo === 'cta' ? 'balla' : 'fermo', espr: s.tipo === 'rehook' ? 'sorpresa' : 'neutra' }];
@@ -197,9 +226,19 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
         else if (cs.tipo !== 'dettaglio') cs.scatole.push(box(av.root, camD.chi));
         if (cs.verso && cs.tipo === 'gruppo') cs.scatole.push(box(cs.verso.root, camD.verso));
       }
+      for (const k of camD.tieni || []) {          // altre cose da tenere intere insieme al soggetto
+        if (OG[k]) cs.scatole.push(box(OG[k].gruppo, k));
+        else if (presenti.has(k)) cs.scatole.push(box(avatar(k).root, k));
+      }
       cs.scatole = cs.scatole.filter(Boolean);
       cs.oggetti = Object.entries(OG).filter(([k, o]) => o.gruppo.visible && o.gruppo.parent && k !== (ogCam ? camD.chi : null)).map(([k, o]) => box(o.gruppo, k)).filter(Boolean);
       const tagliati = inquadra(THREE, cam, cs, cu, t);
+      // comparse: gli avatar che non sono il soggetto non muovono la camera, ma tagliati sul bordo vanno segnalati
+      const tenuti = new Set([camD.chi, camD.verso, ...(camD.tieni || [])]);
+      // nei piani stretti un vicino tagliato dal bordo è normale: si controllano solo i piani larghi e i dettagli
+      const stretto = ['primoPiano', 'mezzoBusto', 'quinta', 'dalBasso'].includes(cs.tipo);
+      const comparse = stretto ? [] : d.cast.filter((c) => !tenuti.has(c.chi)).map((c) => box(avatar(c.chi).root, c.chi + ' (comparsa)')).filter(Boolean);
+      tagliati.push(...comparseTagliate(THREE, cam, comparse));
       if (tagliati.length) (window.tagliati ||= []).push({ t: +t.toFixed(2), cosa: tagliati });
       // 1) scena 3D
       renderer.autoClear = true; if (POST) POST.render(scene, cam, t); else renderer.render(scene, cam); renderer.autoClear = false;

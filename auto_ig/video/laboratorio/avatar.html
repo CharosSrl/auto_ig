@@ -21,14 +21,18 @@ import { inquadra } from '../preset/blocchi/camera.js';
 
 const q = new URLSearchParams(location.search);
 const foglio = q.get('foglio') || 'personaggi';
-const base = RICETTE[q.get('ricetta') || 'tu'];
+const base = RICETTE[q.get('ricetta') || 'tu'];   // &ricetta=nobile
 const T = +(q.get('t') || 1.3);
 
 // ogni cella: {ricetta, posa, opz, espr, bocca, camera:{tipo,...}, set, etichetta}
 const celle = [];
 const conRicetta = (mod) => JSON.parse(JSON.stringify({ ...base, ...mod }));
 switch (foglio) {
-  case 'personaggi': for (const k in RICETTE) celle.push({ ricetta: RICETTE[k], etichetta: k, camera: { tipo: 'figura' }, espr: 'felice' }); break;
+  case 'personaggi': {   // &ricette=a,b solo quelle; &angolo=2.8 per vederle da dietro
+    const solo = q.get('ricette') ? q.get('ricette').split(',') : Object.keys(RICETTE), ang = q.get('angolo') ? +q.get('angolo') : undefined;
+    for (const k of solo) celle.push({ ricetta: RICETTE[k], etichetta: k, camera: { tipo: q.get('camera') || 'figura', ...(ang != null ? { angolo: ang } : {}) }, espr: 'felice', posa: q.get('posa') || undefined });
+    break;
+  }
   case 'casuali': for (let i = 1; i <= 12; i++) celle.push({ ricetta: casuale(i), etichetta: 'comparsa ' + i, camera: { tipo: 'figura' } }); break;
   case 'capelli':
     for (const c of CAPELLI) celle.push({ ricetta: conRicetta({ capelli: c, cappello: null }), etichetta: c, camera: { tipo: 'primoPiano', angolo: 0.55, dist: 7 } });
@@ -47,7 +51,7 @@ switch (foglio) {
   case 'scarpe': for (const s of SCARPE) celle.push({ ricetta: conRicetta({ scarpe: { tipo: s, colore: s === 'anfibi' ? '#141414' : s === 'crocs' ? '#8fd6b4' : s === 'tacchi' ? '#c0213a' : s === 'stivali' ? '#7a4a2a' : '#f7f7f7', colore2: '#e9463c' } }), etichetta: s, camera: { tipo: 'dettaglio', piedi: true, dist: 6 } }); break;
   case 'accessori': for (const a of ACCESSORI) celle.push({ ricetta: conRicetta({ accessori: [a === 'cartello' ? { nome: a, testo: 'BASTA!' } : a] }), etichetta: a, posa: a === 'telefono' ? 'telefono' : a === 'cartello' ? 'fermo' : 'fermo', camera: { tipo: ['zaino', 'borsa', 'cartello'].includes(a) ? 'figura' : 'primoPiano', angolo: a === 'zaino' ? 2.4 : 0.5, dist: ['zaino', 'borsa', 'cartello'].includes(a) ? 15 : 7 } }); break;
   case 'pose': for (const p of POSE_NOMI) celle.push({ ricetta: base, posa: p, opz: { u: 0.6, fase: 1.2, energia: 0.9 }, espr: p === 'facepalm' || p === 'disperato' ? 'triste' : p === 'esulta' || p === 'balla' ? 'risata' : 'neutra', etichetta: p, camera: { tipo: 'figura', angolo: 0.6 } }); break;
-  case 'ambienti': for (const a of AMBIENTI) celle.push({ set: a, ricetta: base, etichetta: a, camera: { tipo: 'set' }, amica: true }); break;
+  case 'ambienti': for (const a of (q.get('ambienti') ? q.get('ambienti').split(',') : AMBIENTI)) celle.push({ set: a, ricetta: base, etichetta: a, camera: { tipo: 'set' }, amica: true }); break;
 }
 
 const lunga = ['personaggi', 'casuali', 'pose', 'sotto', 'ambienti'].includes(foglio);

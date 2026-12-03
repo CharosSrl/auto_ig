@@ -16,6 +16,7 @@ import argparse
 import copy
 import json
 import re
+import statistics
 import sys
 from pathlib import Path
 
@@ -42,7 +43,9 @@ def stima_secondi(c: dict, r: dict | None = None) -> float:
     s = (r or regole())["secondi"]
     testi = [b.get("voce", "") for b in c.get("battute") or []] + [c.get("cta", "")]
     n = sum(len(str(t).split()) for t in testi)
-    return n / s["parole_al_secondo"] + s["pausa"] * (len(testi) - 1) + s["coda"]
+    # tono tesa (2026-12-04): sospiro prima delle parole e lettura più lenta, circa 1,5 s in più per battuta
+    tese = sum(1 for b in c.get("battute") or [] if b.get("tono") == "tesa")
+    return n / s["parole_al_secondo"] + s["pausa"] * (len(testi) - 1) + s["coda"] + s.get("tesa_extra", 0) * tese
 
 
 # --- controllo dello schema (a mano: niente dipendenze) ------------------------------------------
@@ -158,6 +161,34 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
     if tu and not any(w in tu for w in parole(g["voce"])):
         av.append("gancio non parla a chi guarda: serve la seconda persona su una sua abitudine ('Cosa cazzo succede "
                   "se metti…', 'Perché cazzo fai ancora…') (11-attacco-a-te, Antonio 2026-11-25)")
+    # gancio che non spoilera (14-gancio-ansia; Antonio 2026-12-03: "un hook che non ti riassume tutto all'inizio…
+    # deve mettere ansia, curiosità"): scena senza perché, segreto taciuto fino alla risposta, detto d'un fiato
+    GA = r.get("gancio_ansia")
+    if GA:
+        gl = g["voce"].lower()
+        spiega = [w for w in GA["spiega"] if re.search(rf"(?<![\w']){re.escape(w)}(?![\w'])", gl)]
+        if spiega:
+            av.append(f"il gancio spiega ('{spiega[0]}'): mostra la scena e taci il perché fino alla risposta "
+                      "(14-gancio-ansia)")
+        if re.search(r"[.?!…]\s+\S", g["voce"].strip()):
+            av.append("il gancio ha un punto o una domanda a metà: dillo d'un fiato, una frase legata da virgole e 'e' "
+                      "(nei virali nessuna pausa nei primi 3 s; 14-gancio-ansia)")
+        if g.get("tono") not in GA["toni_gancio"]:
+            av.append(f"tono del gancio '{g.get('tono') or 'mancante'}': il gancio parte lanciato, "
+                      f"{' | '.join(GA['toni_gancio'])} (Brian su 'normale' scende di tono; 14-gancio-ansia)")
+        seg = c.get("segreto")
+        if not isinstance(seg, dict) or not str(seg.get("cosa") or "").strip() or not seg.get("parole"):
+            (errs if cta_fissa else av).append(
+                "manca 'segreto': {cosa: quello che il gancio tace, parole: [le parole che lo svelano]}; "
+                "non si dicono prima della risposta (14-gancio-ansia)")
+        else:
+            for i, b in enumerate(bt[:-1], 1):
+                bl = b["voce"].lower()
+                for w in seg["parole"]:
+                    w = str(w).lower().strip()
+                    if w and re.search(rf"(?<![\w']){re.escape(w)}", bl):
+                        errs.append(f"battuta {i}: '{w}' svela il segreto prima della risposta: la gente se ne va "
+                                    "appena ce l'ha (14-gancio-ansia)")
     # lingua (03-lingua)
     vietate = [re.compile(rf"(?<![\w']){re.escape(v)}(?![\w'])", re.I) for v in r["vietate"]]
     sempre = [re.compile(rf"(?<![\w']){v}(?![\w'])", re.I) for v in r.get("vietate_sempre", [])]
@@ -232,11 +263,43 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
         k = b.get("fatto")
         if not isinstance(k, int) or not 0 <= k < len(fatti):
             errs.append(f"battuta {i} ({b['ruolo']}): indica il 'fatto' su cui si basa (indice in fatti[], 04-fatti)")
+    # storytelling (13-storytelling, studio 2026-12-03; Antonio: "domanda-risposta… domande di due parole, tipo I ricchi?")
+    S = r.get("storytelling")
+    if S:
+        def frasi(t):
+            return [f.strip() for f in re.findall(r"[^.?!…]+[.?!…]*", t) if parole(f)]
+        tutte = [f for b in bt for f in frasi(b["voce"])]
+        chiusura = []                                   # la domanda a scelta finale (Antonio 2026-12-03) è libera
+        for f in reversed(frasi(bt[-1]["voce"])):
+            if not f.endswith("?"):
+                break
+            chiusura.append(f)
+        domande = [f for f in tutte if f.endswith("?") and f not in chiusura]
+        corte = [f for f in domande if len(parole(f)) <= S["domanda_corta_max_parole"]]
+        if corte:
+            (errs if cta_fissa else av).append(
+                f"domande di {S['domanda_corta_max_parole']} parole o meno ({' · '.join(corte)}): è il botta e risposta "
+                "che Antonio non vuole; racconta la frase intera, con un 'ma' o un 'e così' (13-storytelling)")
+        if len(domande) > S["domande_max"]:
+            av.append(f"{len(domande)} domande oltre alla chiusura (max {S['domande_max']}: gancio e rehook): nei virali la "
+                      "storia si racconta, non si interroga (13-storytelling)")
+        low = " ".join(b["voce"] for b in bt).lower()
+        if not any(re.search(rf"(?<![\w']){re.escape(w)}(?![\w'])", low) for w in S["svolta"]):
+            av.append("nessuna svolta ('ma', 'però', 'invece', 'solo che'): quasi tutti i virali ne hanno una che "
+                      "ribalta la storia (13-storytelling)")
+        lun = [len(parole(f)) for f in tutte]
+        if lun and (max(lun) < S["frase_lunga_min"] or statistics.pstdev(lun) < S["scarto_min"]):
+            av.append(f"frasi tutte corte e uguali (max {max(lun)} parole, scarto {statistics.pstdev(lun):.1f}): alterna una "
+                      f"frase lunga ({S['frase_lunga_min']}+ parole) e una secca (13-storytelling)")
     # durata (05-ritmo)
     tot = sum(len(t.split()) for t in [b["voce"] for b in bt] + [c["cta"]])
     sec = stima_secondi(c, r)
     if sec > r["secondi"]["max"]:
         errs.append(f"durata stimata {sec:.1f} s ({tot} parole): oltre {r['secondi']['max']:.0f} s, accorcia (05-ritmo)")
+    elif sec > r["secondi"].get("margine", 99):
+        # palestra 2026-12-03: Brian varia da -1,8 a +4 s sulla stima (sanculotti: 24,9 stimati, 28,9 veri)
+        av.append(f"durata stimata {sec:.1f} s: la voce vera può durare fino a 4 s in più, sopra i "
+                  f"{r['secondi']['margine']:.0f} s conviene accorciare prima del build (05-ritmo)")
     elif tot > P["totale_max"]:
         av.append(f"{tot} parole in tutto: rischi di superare i 25 s (05-ritmo)")
     # caption (06)
@@ -334,6 +397,7 @@ def da_richiesta(data: dict) -> dict:
 MODELLO = {
     "idea": "la storia in una riga: perché fa dire 'ma che cazzo?!'",
     "scalpore": "perché il gancio divide o sciocca (10-scalpore)",
+    "segreto": {"cosa": "quello che il gancio tace fino alla risposta (14-gancio-ansia)", "parole": []},
     "formato": "curiosita",
     "richiesta_antonio": "",
     "fatti": [{"fatto": "", "fonte": "", "url": ""}],
