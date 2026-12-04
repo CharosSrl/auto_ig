@@ -40,11 +40,13 @@ divisivi… senza scalpore la gente non si ferma a vedere i video." Regole in `s
   il build blocca le altre. **Dal 2026-12-01 tutto il text-to-speech è ElevenLabs** (Antonio: "con lui dovrai creare
   tutti i text to speech"): `elevenlabs-<voce>` con il modello `eleven_v3`, `ELEVEN_LABS_API_KEY` nel `.env`, solo
   nell'header `xi-api-key`. La chiave ha solo il permesso text-to-speech: niente elenco voci, effetti sonori o quota.
-  La voce fissa è `elevenlabs-brian` (`regole.VOCE`; Antonio, 2026-12-01: "brian penso che sia la voce in assoluto
-  che fitti di più"); una voce della Voice Library si usa con `elevenlabs-<voice_id>`. Ogni battuta ha il suo `tono`, reso con un tag audio v3:
-  curiosa per domande e rehook, normale per racconto e risposta, arrabbiata per rimproveri e indignazione, frustrata
-  per lamentele e sbuffi, triste per l'imbarazzo (`scrittura/regole/03-lingua.md`). `copione controlla` avvisa se
-  manca. Riserve: `gemini-charon` (Gemini-TTS, `GEMINI_API_KEY`, header `x-goog-api-key`) e `chirp3-charon`;
+  **Dal 2026-12-04 una sola configurazione, "sempre e solo questa"** (`voce.ELEVEN_IMPOSTAZIONI`): voce Corrado
+  Noventa (`elevenlabs-corrado`, id `J098KweijcPPrlgo1irz`, `regole.VOCE`), `eleven_v3`, lingua `it`, stability 0,
+  similarity boost 0,8, style 0,6, speaker boost attivo, speed non impostata (velocità normale), mp3 44,1 kHz 128 kbps.
+  Ogni battuta comincia con un tag di tono, solo questi quattro: `arrabbiata` = `[angry]` per il gancio,
+  `infastidita` = `[annoyed]` e `sarcastica` = `[sarcastic]` per il corpo, `felice` = `[excited]` per la chiusura
+  (la CTA è sempre `felice`). `copione controlla` si ferma su un tono fuori posto (`scrittura/regole/03-lingua.md`).
+  Riserve, solo se ElevenLabs è giù: `gemini-charon` (Gemini-TTS, `GEMINI_API_KEY`, header `x-goog-api-key`) e `chirp3-charon`;
 - **sottotitoli sempre in sync con faster-whisper** (Antonio, 2026-11-26: "ora è in sync… dovrai usarlo per tutti i
   prossimi video"): `voce.speak` prende i tempi veri di ogni parola con `allinea_whisper` (modello small, offline).
   Se nel build compare "avviso voce: faster-whisper non disponibile" o "whisper riconosce solo…", va sistemato
@@ -76,9 +78,8 @@ subito nel diario (e, se si misura, in `regole.json`). Esempi veri: `scrittura/e
 Il gancio apre sulla scena nel momento peggiore o più strano: mostra l'effetto e tace il perché ("È caduta davanti a un
 camion, il camion le passa sopra, e lei si rialza senza un graffio"). Mai un riassunto della storia ("La polizia ti
 dava del ladro perché avevi le Clarks"). Quello che il gancio tace va nel campo `segreto` del copione, con le parole che
-lo svelano: si dicono solo nella risposta, altrimenti il build si ferma. Il gancio si dice d'un fiato, con tono `tesa`
-(Brian sospira col fiato corto prima di parlare: `[panicked] [breathing heavily]`, stability 0; Antonio 2026-12-04:
-"panico è incredibile"). Gli altri tag di emozione su Brian in italiano si sentono appena. Regole e studio di 54 short virali: `scrittura/regole/14-gancio-ansia.md`.
+lo svelano: si dicono solo nella risposta, altrimenti il build si ferma. Il gancio si dice d'un fiato, con tono `arrabbiata`
+(`[angry]`, voce Corrado; Antonio 2026-12-04). Regole e studio di 54 short virali: `scrittura/regole/14-gancio-ansia.md`.
 
 ## Gancio vivo dal fotogramma 0 (obbligatorio; Antonio, 2026-11-20: il reel jeans/acqua "è andato bene")
 

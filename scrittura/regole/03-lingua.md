@@ -40,19 +40,20 @@ La voce di Google non ha un comando per l'enfasi: recita la punteggiatura. Quind
   scorre da una battuta all'altra: le battute devono legarsi come un discorso solo.
 
 ## Un tono per battuta (Antonio, 2026-11-28: la voce con i toni "è molto meglio")
-Dal 2026-12-01 la voce è ElevenLabs v3 (`regole.VOCE`): ogni battuta si recita nel tono scritto nel campo `tono`
-del copione, che diventa un tag audio in testa alla frase ([curious], [angry], [frustrated], [sad]). Riserva:
-`gemini-charon`.
-`copione controlla` avvisa se una battuta non ce l'ha (la legge piatta) e si ferma su un tono che non esiste.
-- **curiosa**: le domande, il gancio a domanda, il rehook ("Ma di che colore è davvero?").
-- **normale**: il racconto e la risposta ("Una mamma lo fotografa per un matrimonio.").
-- **arrabbiata**: rimproveri e indignazione ("E litigano tutti, pure le star!").
-- **frustrata**: lamentele, sbuffi, "ogni volta la stessa storia" (Antonio, 2026-12-01).
-- **tesa**: il gancio che mette ansia, una scena che sta succedendo adesso: Brian sospira col fiato corto e poi parla (tag v3 `[panicked] [breathing heavily]`, stability 0; Antonio 2026-12-04: "panico è incredibile"; 14-gancio-ansia).
-- **triste**: imbarazzo e momenti giù ("Quasi tutti dicevano bianco e oro… pure tu, eh?").
-- `felice` esiste, ma va usato poco.
+Dal 2026-12-04 la voce è Corrado Noventa su ElevenLabs v3, con una sola configurazione (Antonio: "d'ora in poi usa
+questa configurazione per elevenlabs, sempre e solo questa"; `voce.ELEVEN_IMPOSTAZIONI`). Ogni battuta si recita nel
+tono scritto nel campo `tono` del copione, che diventa un tag tra parentesi quadre a inizio riga. I toni sono solo
+quattro, ognuno al suo posto:
+- **arrabbiata** `[angry]`: il gancio, sempre e solo lui ("Sfondano la vetrina, delle donne svengono, e tu sei in mezzo.").
+- **infastidita** `[annoyed]`: il corpo, quando la storia scoccia ("Altrove, si picchiano in fila.").
+- **sarcastica** `[sarcastic]`: il corpo, quando la storia è assurda o il rehook prende in giro ("Ma c'è chi si disegna una riga dietro le gambe.").
+- **felice** `[excited]`: la chiusura, cioè l'ultima battuta (la risposta con la domanda a scelta) e la CTA, che lo ha sempre.
 
-Si alternano: due battute di fila nello stesso tono, se non è normale, perdono forza. La punteggiatura conta
+`copione controlla` si ferma su un tono che non esiste o fuori posto: il gancio non arrabbiato, `felice` prima
+della chiusura, `arrabbiata` nel corpo. L'ultima battuta può restare `infastidita` o `sarcastica`. I vecchi toni
+(curiosa, normale, frustrata, triste, tesa) non si usano più. Riserva solo se ElevenLabs è giù: `gemini-charon`.
+
+Nel corpo si alternano infastidita e sarcastica: due battute di fila nello stesso tono perdono forza. La punteggiatura conta
 ancora, perché il tono decide il colore della frase e i puntini decidono dove respira.
 
 **Prova finale:** se il copione, letto ad alta voce, non lo racconteresti a un amico, va riscritto.

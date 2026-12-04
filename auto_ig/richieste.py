@@ -61,7 +61,7 @@ audio: {{musica: {audio}, sfx: {audio}}}   # base musicale e effetti sonori gene
 
 # Voce (locale) e copione: una riga = una frase detta e mostrata a schermo
 voce:
-  modello: elevenlabs-brian  # la voce di Cintre (Antonio, 2026-12-01): ElevenLabs v3, un tono per battuta
+  modello: elevenlabs-corrado  # la voce di Cintre (Antonio, 2026-12-04): Corrado Noventa, eleven_v3, un tono per battuta
                           # (ELEVEN_LABS_API_KEY nel .env) | gemini-charon (riserva: Gemini-TTS, GEMINI_API_KEY)
                           # | chirp3-charon (riserva: Chirp 3 HD, GOOGLE_TTS_API_KEY, senza toni) | qwen3-vivian (Qwen3-TTS locale, lenta) | it_IT-paola-medium (Piper, istantanea)
   velocita: 1.0           # 1.0 nei reel (Antonio, 2026-11-25: "metti la voce a 1x", naturale)
@@ -70,7 +70,7 @@ voce:
 # cornice: oro            # cornice della foto: polaroid | oro | pellicola | nastro (default: quiz oro, curiosità polaroid)
 # censura: true           # parole forti (morte, guerra...) censurate a schermo e in caption (m*rte), intere nella voce;
                           # lista = parole in più da censurare | false = nessuna censura
-copione:                  # riga semplice, oppure {{testo: "...", tono: arrabbiata|felice, scheda: {{tipo: ..., titolo: ...}}}}
+copione:                  # riga semplice, oppure {{testo: "...", tono: arrabbiata|infastidita|sarcastica|felice, scheda: {{tipo: ..., titolo: ...}}}}
 {copione}
 
 # Pubblicazione (facoltativa): usata da "coda", entra sempre come BOZZA

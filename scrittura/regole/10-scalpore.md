@@ -57,7 +57,7 @@ Prima → dopo:
 ## Tono (brainrot)
 - **Voce maschile Charon a 1.0** (Antonio, 2026-11-25: "più calma… deve scandire bene ogni parola", poi "metti la voce a
   1x… troppo meccanico"; prima Aoede a 1.2). Dal 2026-12-01 è ElevenLabs v3 (`regole.VOCE`), con un tono per
-  battuta: curiosa, normale, arrabbiata, frustrata, triste (03-lingua). Di base resta calma e impassibile anche sulle parolacce
+  battuta; dal 2026-12-04 voce Corrado Noventa e solo 4 toni: arrabbiata nel gancio, infastidita e sarcastica nel corpo, felice in chiusura (03-lingua). Di base resta calma e impassibile anche sulle parolacce
   (11-attacco-a-te); l'arrabbiata serve per l'indignazione, non per urlare tutto il reel. I sottotitoli a blocco aiutano a capire.
 - **Slang ammesso**: bro, fra, tipo, POV, aura, rizz, cringe, flex, red flag, "no ma", "ma che cazzo", "letteralmente".
   Senza esagerare fino a non capire niente: una frase deve reggere anche al primo ascolto.

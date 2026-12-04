@@ -174,8 +174,8 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
             av.append("il gancio ha un punto o una domanda a metà: dillo d'un fiato, una frase legata da virgole e 'e' "
                       "(nei virali nessuna pausa nei primi 3 s; 14-gancio-ansia)")
         if g.get("tono") not in GA["toni_gancio"]:
-            av.append(f"tono del gancio '{g.get('tono') or 'mancante'}': il gancio parte lanciato, "
-                      f"{' | '.join(GA['toni_gancio'])} (Brian su 'normale' scende di tono; 14-gancio-ansia)")
+            errs.append(f"tono del gancio '{g.get('tono') or 'mancante'}': il gancio è "
+                        f"{' | '.join(GA['toni_gancio'])} ([angry]; Antonio 2026-12-04, 03-lingua)")
         seg = c.get("segreto")
         if not isinstance(seg, dict) or not str(seg.get("cosa") or "").strip() or not seg.get("parole"):
             (errs if cta_fissa else av).append(
@@ -243,6 +243,12 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
             av.append(f"battuta {i}: manca 'tono' ({' | '.join(sorted(toni))}): la voce la legge piatta (03-lingua)")
         elif toni and b["tono"] not in toni:
             errs.append(f"battuta {i}: tono '{b['tono']}' non valido ({' | '.join(sorted(toni))}) (03-lingua)")
+        elif i > 1 and r.get("toni_corpo"):
+            # Antonio, 2026-12-04: [annoyed] e [sarcastic] per il corpo, [excited] solo per la chiusura
+            ok = r["toni_chiusura"] if i == len(bt) else r["toni_corpo"]
+            if b["tono"] not in ok:
+                errs.append(f"battuta {i}: tono '{b['tono']}' qui non va ({' | '.join(ok)}): [angry] solo nel gancio, "
+                            "[excited] solo in chiusura (Antonio 2026-12-04, 03-lingua)")
     for i, b in enumerate(bt, 1):
         n = len(b["voce"].split())
         if b["ruolo"] not in ("rehook", "conto") and not P["battuta_min"] <= n <= P["battuta_max"]:

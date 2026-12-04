@@ -63,7 +63,9 @@ Il gancio dei virali parte **lanciato**: più veloce e più alto del resto, senz
 lento, come chi annuncia. La voce resta a 1.0 (Antonio, 2026-11-25), quindi la velocità si prende dal testo e dal
 tono:
 - una frase d'un fiato (regola 7): Brian la legge a 3,1-3,2 parole al secondo, contro 2,8 dei nostri ganci a pezzi;
-- il tono del gancio è **`tesa`**: tag v3 `[panicked] [breathing heavily]` con stability 0 (creativa). Antonio,
+- il tono del gancio è **`arrabbiata`** (`[angry]`, voce Corrado Noventa) dal 2026-12-04: Antonio ha fissato una
+  configurazione ElevenLabs unica, "sempre e solo questa" (03-lingua). Prima, con Brian, era `tesa`:
+- (storico, voce Brian) tag v3 `[panicked] [breathing heavily]` con stability 0 (creativa). Antonio,
   2026-12-04, sui campioni: "panico è incredibile… ha aggiunto un sospiro! le altre sono simili". Brian in italiano
   ignora quasi i tag di emozione (`[urgent]`, `[curious]`, `[excited]` e perfino `[whispers]` suonano uguali), ma
   esegue i tag di **suono**: il fiato corto prima della frase è l'ansia. Costa tempo: il sospiro occupa i primi

@@ -45,11 +45,14 @@
     "_margine": "palestra 2026-12-03: la voce vera di Brian si scosta dalla stima da -1,8 a +4 s; sopra 22 s stimati arriva un avviso"
   },
   "_toni": "Antonio, 2026-11-28: ogni battuta col suo tono (dal 2026-12-01 voce ElevenLabs v3, tag audio; frustrata = lamentela, sbuffo). curiosa = domande e rehook; normale = racconto e risposta; arrabbiata = rimproveri e indignazione; triste = imbarazzo e momenti giù",
-  "toni": ["normale", "curiosa", "tesa", "arrabbiata", "frustrata", "triste", "felice"],
+  "_toni_corrado": "Antonio, 2026-12-04: 'd'ora in poi usa questa configurazione per elevenlabs, sempre e solo questa': voce Corrado Noventa e un tag a inizio riga, [angry] per il gancio, [annoyed] e [sarcastic] per il corpo, [excited] per la chiusura. Gli altri toni non si usano più",
+  "toni": ["arrabbiata", "infastidita", "sarcastica", "felice"],
+  "toni_corpo": ["infastidita", "sarcastica"],
+  "toni_chiusura": ["felice", "infastidita", "sarcastica"],
   "_gancio_ansia": "studio 2026-12-03 (54 short virali, 14-gancio-ansia; Antonio: 'un hook che non ti riassume tutto all'inizio… deve mettere ansia, curiosità'): il gancio mostra la scena e tace il perché, il segreto si dice solo nella risposta, il gancio si dice d'un fiato e lanciato",
   "gancio_ansia": {
     "spiega": ["perché", "il motivo", "ecco come", "ecco perché", "per questo", "il segreto è", "il trucco è", "serve a", "servono a"],
-    "toni_gancio": ["tesa", "curiosa", "arrabbiata", "frustrata"]
+    "toni_gancio": ["arrabbiata"]
   },
   "cta_obbligatoria": "Segui la pagina e metti like!",
   "_cta": "Antonio, 2026-11-22: la CTA di TUTTI i video è seguire la pagina e mettere like (06-cta-e-caption).",

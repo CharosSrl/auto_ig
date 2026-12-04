@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import hashlib
 import io
+import json
 import os
 import re
 import subprocess
@@ -38,6 +39,9 @@ TONES = {
     "frustrata": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": "#FF9F43", "scale": 110, "shake": 1},
     # 2026-12-03 (14-gancio-ansia): il gancio parte lanciato, teso
     "tesa": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": "#FFD166", "scale": 112, "shake": 1},
+    # Antonio, 2026-12-04 (voce Corrado): [angry] gancio, [annoyed] e [sarcastic] corpo, [excited] chiusura
+    "infastidita": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": "#FF9F43", "scale": 110, "shake": 1},
+    "sarcastica": {"speed": 1.0, "noise": None, "noise_w": None, "highlight": "#C792EA", "scale": 110, "shake": 0},
 }
 
 
@@ -204,6 +208,8 @@ GEMINI_TONI = {
     "triste": "Tono triste e imbarazzato: più piano, un po' abbattuto, come chi ammette una figuraccia.",
     "felice": "Tono felice e divertito, col sorriso nella voce.",
     "tesa": "Tono teso e urgente, come chi racconta una scena che sta succedendo adesso: parti lanciato, tutto d'un fiato.",
+    "infastidita": "Tono infastidito, scocciato, come chi non ci può credere.",
+    "sarcastica": "Tono sarcastico e beffardo, col ghigno nella voce.",
 }
 
 
@@ -294,27 +300,22 @@ def _gemini_synth(voce_nome: str, text: str, tone: str) -> tuple[bytes, int, int
 
 # --- ElevenLabs (Antonio, 2026-12-01: "con lui dovrai creare tutti i text to speech") ---------------------------
 # modello: "elevenlabs-<nome>" (nome da ELEVEN_VOCI) oppure "elevenlabs-<voice_id>" per una voce aggiunta dalla
-# Voice Library sul sito. Eleven v3 recita il tono di ogni battuta con un tag audio in testa ([curious], [angry]…).
+# Voice Library sul sito. Eleven v3 recita il tono di ogni battuta con un tag audio in testa ([angry], [annoyed]…).
 # Chiave in .env: ELEVEN_LABS_API_KEY, solo nell'header xi-api-key. La chiave ha solo il permesso text_to_speech:
 # niente elenco voci, quota, effetti sonori (2026-12-01), quindi gli id delle voci stanno qui.
-ELEVEN_URL = "https://api.elevenlabs.io/v1/text-to-speech/{}?output_format=pcm_24000"
+ELEVEN_URL = "https://api.elevenlabs.io/v1/text-to-speech/{}?output_format=mp3_44100_128"
 ELEVEN_MODELLO = "eleven_v3"
 ELEVEN_VOCI = {         # voci premade (multilingue), provate in italiano il 2026-12-01: whisper le capisce tutte
     "brian": "nPczCjzI2devNBz1zQrb", "liam": "TX3LPaxmHKxFdv7VOQHJ", "chris": "iP95p4xoKVk53GoZ742B",
     "eric": "cjVigY5qzO86Huf0OWal", "adam": "pNInz6obpgDQGcFmaJgB", "will": "bIHbv24MWmeRgasZH58o",
+    "corrado": "J098KweijcPPrlgo1irz",   # Corrado Noventa (Voice Library): la voce di Cintre dal 2026-12-04
 }
-ELEVEN_TAG = {"": "", "normale": "", "curiosa": "[curious]", "arrabbiata": "[angry]", "triste": "[sad]",
-              "frustrata": "[frustrated]", "felice": "[excited]",
-              "tesa": "[panicked] [breathing heavily]"}
-# tesa (Antonio, 2026-12-04, sui campioni: "panico è incredibile… ha aggiunto un sospiro! le altre sono simili"):
-# Brian in italiano ignora quasi i tag di emozione ([urgent], [whispers] non cambiano niente), ma esegue i tag di
-# suono (il fiato). Solo con stability 0 (creativa): con 0.5 i tag si sentono poco.
-ELEVEN_STABILITA = 0.5  # v3: 0 creativa, 0.5 naturale, 1 robusta (con 1 i tag di tono si sentono poco)
-ELEVEN_STABILITA_TONO = {"tesa": 0.0}   # toni che vanno recitati: stability creativa (2026-12-04)
-
-
-def eleven_stabilita(tone: str) -> float:
-    return ELEVEN_STABILITA_TONO.get(tone, ELEVEN_STABILITA)
+# Configurazione unica (Antonio, 2026-12-04: "d'ora in poi usa questa configurazione per elevenlabs, sempre e solo
+# questa"): Corrado Noventa, eleven_v3, it, stability 0, similarity 0,8, style 0,6, speaker boost, velocità normale
+# (speed non impostata), mp3 44,1 kHz 128 kbps. Un tag di tono a inizio riga, solo questi quattro:
+# [angry] gancio, [annoyed] e [sarcastic] corpo, [excited] chiusura.
+ELEVEN_IMPOSTAZIONI = {"stability": 0.0, "similarity_boost": 0.8, "style": 0.6, "use_speaker_boost": True}
+ELEVEN_TAG = {"arrabbiata": "[angry]", "infastidita": "[annoyed]", "sarcastica": "[sarcastic]", "felice": "[excited]"}
 
 
 def is_eleven(name: str) -> bool:
@@ -333,8 +334,8 @@ def eleven_testo(text: str, tone: str) -> str:
     return f"{tag} {text}" if tag else text
 
 
-def _eleven_post(voice_id: str, text: str, post=None, stabilita: float = ELEVEN_STABILITA) -> bytes:
-    """Una chiamata text-to-speech: ritorna il PCM 16 bit mono a 24 kHz."""
+def _eleven_post(voice_id: str, text: str, post=None) -> bytes:
+    """Una chiamata text-to-speech: ritorna l'mp3 (44,1 kHz, 128 kbps)."""
     import requests
     from .config import load_dotenv
     load_dotenv()
@@ -343,7 +344,7 @@ def _eleven_post(voice_id: str, text: str, post=None, stabilita: float = ELEVEN_
     if not api_key:
         raise RuntimeError("Manca ELEVEN_LABS_API_KEY nel .env (voce ElevenLabs)")
     body = {"text": text, "model_id": ELEVEN_MODELLO, "language_code": "it",
-            "voice_settings": {"stability": stabilita}}
+            "voice_settings": dict(ELEVEN_IMPOSTAZIONI)}
     errore = ""
     for tentativo in range(6):
         r = post(ELEVEN_URL.format(voice_id), headers={"xi-api-key": api_key}, json=body, timeout=180)
@@ -363,17 +364,23 @@ def _eleven_post(voice_id: str, text: str, post=None, stabilita: float = ELEVEN_
 
 def _eleven_synth(voice_name: str, text: str, tone: str) -> tuple[bytes, int, int, int]:
     """Una battuta letta da ElevenLabs v3 col tag del suo tono (dalla cache se già fatta)."""
-    voice_id, testo, stab = eleven_voice_id(voice_name), eleven_testo(text, tone), eleven_stabilita(tone)
-    key = hashlib.sha1(f"{ELEVEN_MODELLO}|{voice_id}|{stab}|{testo}".encode()).hexdigest()[:20]
+    voice_id, testo = eleven_voice_id(voice_name), eleven_testo(text, tone)
+    imp = json.dumps(ELEVEN_IMPOSTAZIONI, sort_keys=True)
+    key = hashlib.sha1(f"{ELEVEN_MODELLO}|{voice_id}|{imp}|{ELEVEN_URL}|{testo}".encode()).hexdigest()[:20]
     cached = CACHE_DIR / f"eleven-{key}.wav"
     if not cached.exists():
         try:
-            pcm = _eleven_post(voice_id, testo, stabilita=stab)
+            mp3 = _eleven_post(voice_id, testo)
         except RuntimeError as e:
             raise RuntimeError(f"{e} — frase: '{text}'") from None
         CACHE_DIR.mkdir(parents=True, exist_ok=True)
-        with wave.open(str(cached), "wb") as w:
-            w.setnchannels(1); w.setsampwidth(2); w.setframerate(24000); w.writeframes(pcm)
+        src = cached.with_suffix(".mp3")
+        src.write_bytes(mp3)
+        try:                                            # mp3 → WAV mono 16 bit 44,1 kHz per il resto della catena
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(src), "-ac", "1", "-ar", "44100",
+                            "-sample_fmt", "s16", str(cached)], check=True)
+        finally:
+            src.unlink(missing_ok=True)
     with wave.open(str(cached), "rb") as rf:
         pcm, rate = rf.readframes(rf.getnframes()), rf.getframerate()
     return _trim(pcm, rate), rate, 2, 1

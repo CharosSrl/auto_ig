@@ -49,10 +49,11 @@ class CopioneTest(unittest.TestCase):
         c = buono()
         c["battute"][0]["voce"] = "Il fondatore di Prada vietò alle donne di lavorare. Ecco perché."
         c["battute"][0]["tono"] = "normale"
-        av = " | ".join(copione.controlla(c)[1])
+        errs, av = copione.controlla(c)
+        av = " | ".join(av)
         self.assertIn("il gancio spiega", av)
         self.assertIn("d'un fiato", av)
-        self.assertIn("tono del gancio", av)
+        self.assertIn("tono del gancio", " | ".join(errs))     # Antonio 2026-12-04: il gancio è sempre [angry]
 
     def test_avviso_storia_senza_svolta_e_frasi_uguali(self):
         c = buono()
@@ -156,6 +157,19 @@ class CopioneTest(unittest.TestCase):
         self.assertFalse(any("battuta 2: manca 'tono'" in x for x in av))
         c["battute"][0]["tono"] = "isterica"
         self.assertIn("tono 'isterica' non valido", self.errori(c))
+
+    def test_toni_corrado(self):
+        """Antonio, 2026-12-04: [angry] gancio, [annoyed] e [sarcastic] corpo, [excited] solo in chiusura."""
+        self.assertEqual(self.errori(buono()), "")
+        c = buono()
+        c["battute"][1]["tono"] = "felice"
+        self.assertIn("battuta 2: tono 'felice' qui non va", self.errori(c))
+        c = buono()
+        c["battute"][2]["tono"] = "arrabbiata"
+        self.assertIn("battuta 3: tono 'arrabbiata' qui non va", self.errori(c))
+        c = buono()
+        c["battute"][0]["tono"] = "sarcastica"
+        self.assertIn("tono del gancio 'sarcastica'", self.errori(c))
 
     def test_regia_frase_per_frase_3d(self):
         """Antonio, 2026-11-28: nel 3D ogni frase ha la sua animazione sulle parole."""

@@ -6,7 +6,8 @@
     "cosa": "come la nipote fa sfondare Prada: con il nylon dei bauli del nonno",
     "parole": [
       "nylon"
-    ]
+    ],
+    "chi_lo_conosce": "Prada la conosce chiunque: borse e occhiali nei negozi di ogni città, e Miuccia Prada è la stilista più famosa d'Italia"
   },
   "richiesta_antonio": "fai un video \"Lo sapevi?\" su Prada",
   "fatti": [
@@ -95,7 +96,8 @@
             }
           ]
         }
-      }
+      },
+      "tono": "arrabbiata"
     },
     {
       "ruolo": "attesa",
@@ -126,12 +128,14 @@
             "capelli": "#3b2a1a"
           }
         ]
-      }
+      },
+      "tono": "infastidita"
     },
     {
       "ruolo": "rehook",
       "voce": "Così, indovina a chi tocca?",
-      "schermo": "Indovina a chi tocca…"
+      "schermo": "Indovina a chi tocca…",
+      "tono": "sarcastica"
     },
     {
       "ruolo": "svolta",
@@ -164,7 +168,8 @@
             "quando": 1.4
           }
         ]
-      }
+      },
+      "tono": "infastidita"
     },
     {
       "ruolo": "risposta",
@@ -182,7 +187,8 @@
           "icona": "borsa",
           "etichetta": "borse"
         }
-      }
+      },
+      "tono": "felice"
     }
   ],
   "cta": "Segui la pagina e metti like!",
