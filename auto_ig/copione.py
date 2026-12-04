@@ -182,6 +182,17 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
                 "manca 'segreto': {cosa: quello che il gancio tace, parole: [le parole che lo svelano]}; "
                 "non si dicono prima della risposta (14-gancio-ansia)")
         else:
+            # Antonio, 2026-12-04 sul reel ASOS: "ma chi è asos poi?" / "tu sei asos?": il segreto deve essere noto a
+            # un ragazzo italiano, e chi guarda è una persona nella scena, mai l'azienda (14-gancio-ansia, 8-9)
+            if not str(seg.get("chi_lo_conosce") or "").strip():
+                errs.append("manca 'segreto.chi_lo_conosce': dove l'ha già visto un ragazzo italiano di 16 anni. "
+                            "Se non lo conosce, la svolta vale zero (14-gancio-ansia, regola 8)")
+            for i, b in enumerate(bt, 1):
+                for w in seg["parole"]:
+                    w = str(w).lower().strip()
+                    if w and re.search(rf"(?<![\w'])(tu\s+)?sei\s+(\w+\s+){{0,2}}{re.escape(w)}", b["voce"].lower()):
+                        errs.append(f"battuta {i}: 'sei … {w}': chi guarda diventa l'azienda. Il 'tu' è una persona "
+                                    "nella scena, mai il marchio (14-gancio-ansia, regola 9)")
             for i, b in enumerate(bt[:-1], 1):
                 bl = b["voce"].lower()
                 for w in seg["parole"]:
@@ -397,7 +408,7 @@ def da_richiesta(data: dict) -> dict:
 MODELLO = {
     "idea": "la storia in una riga: perché fa dire 'ma che cazzo?!'",
     "scalpore": "perché il gancio divide o sciocca (10-scalpore)",
-    "segreto": {"cosa": "quello che il gancio tace fino alla risposta (14-gancio-ansia)", "parole": []},
+    "segreto": {"cosa": "quello che il gancio tace fino alla risposta (14-gancio-ansia)", "parole": [], "chi_lo_conosce": "dove l'ha già visto un ragazzo italiano (regola 8)"},
     "formato": "curiosita",
     "richiesta_antonio": "",
     "fatti": [{"fatto": "", "fonte": "", "url": ""}],

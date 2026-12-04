@@ -76,7 +76,7 @@ SUONO_FAI = {"salta": "boing", "gira": "whoosh_lungo", "gonfia": "gonfia", "sven
              "scuoti": "stoffa", "apri": "strappo", "chiudi": "strappo", "aggancia": "strappo", "tira": "strappo",
              "accendi": "tic", "giusta": "ding", "mostra": "carta", "dondola": "tela", "trema": "swish", "sotto": "stoffa",
              "aria": "gonfia", "calpesta": "passi", "vola": "whoosh_lungo", "scivola": "neve",
-             "brucia": "fuoco", "tingi": "acqua", "batte": "martelletto", "sbiadisce": "swish"}
+             "brucia": "fuoco", "tingi": "acqua", "batte": "martelletto", "sbiadisce": "swish", "esplodi": "esplosione", "crolla": "impatto"}
 SUONO_TIPO_FAI = {("cartellino", "dondola"): "cassa", ("rivista", "trema"): "carta", ("tenda", "trema"): "tela",
                   ("saccoAPelo", "salta"): "stoffa", ("cane", "salta"): "bau",
                   ("sneaker", "scivola"): "passi", ("sneaker", "asola"): "strappo", ("sneaker", "brilla"): "ding",

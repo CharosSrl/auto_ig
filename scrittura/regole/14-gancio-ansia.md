@@ -39,6 +39,17 @@ avuto tutto nella prima frase e scorre. "Il tuo bomber è arancione dentro" spie
    virali i primi 3 s non hanno **nessuna** pausa, nei nostri una. La prima frase dei virali dura 5 s (15 parole);
    da noi si sta comunque sotto le 14 parole del gancio e si continua la scena nella battuta dopo.
 
+8. **Il segreto è una cosa che chi guarda conosce già** (Antonio, 2026-12-04, sul reel ASOS: "ma chi è asos poi?").
+   La svolta funziona solo se ribalta qualcosa che il ragazzo ha in testa: un marchio che porta o vede ovunque
+   (Nike, Adidas, Zara, Shein, Converse, Levi's, Vans…), un oggetto che ha addosso. Un nome che in Italia non conosce
+   nessuno non svela niente: si scarta l'idea. Nel copione: `segreto.chi_lo_conosce` dice dove l'ha visto un ragazzo
+   italiano di 16 anni (il build si ferma se manca).
+9. **Il "tu" è una persona, mai l'azienda.** Sei il cliente, il commesso, il ragazzo alla festa: "tu sei ASOS" non
+   vuol dire niente (il build si ferma su "tu sei / sei" + parola del segreto). Se la storia è di un'azienda, la si
+   racconta in terza persona ("un sito piccolo…") o con te dentro come persona.
+10. **La rivelazione si dice intera.** "Quel sito era ASOS" e poi il perché in una frase legata, non frammenti
+   ("visto sullo schermo"). La domanda a scelta finale si capisce da sola, senza il video ("Tu lo sapevi? Sì o no?").
+
 ## Come si dice (misure sui 54 virali contro i nostri 6 reel 3D, Brian)
 
 | Primi 3 s | Virali (mediana) | Noi |

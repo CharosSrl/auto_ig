@@ -298,5 +298,55 @@
     "url_file": "https://cdn.freesound.org/previews/249/249809_3756348-hq.mp3",
     "durata_fonte": 4.295,
     "tenuti_s": 2.0
+  },
+  "esplosione": {
+    "titolo": "big explosion",
+    "autore": "lowpolygon",
+    "pagina": "https://freesound.org/people/lowpolygon/sounds/654171",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/654/654171_3475745-hq.mp3",
+    "durata_fonte": 4.872,
+    "tenuti_s": 2.6
+  },
+  "vetro_rotto": {
+    "titolo": "Glass Shattering and Falling",
+    "autore": "221Beimesche",
+    "pagina": "https://freesound.org/people/221Beimesche/sounds/336425",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/336/336425_4663534-hq.mp3",
+    "durata_fonte": 3.691,
+    "tenuti_s": 1.8
+  },
+  "pugno": {
+    "titolo": "Punch Hit 1.wav",
+    "autore": "joe_anderson22",
+    "pagina": "https://freesound.org/people/joe_anderson22/sounds/439747",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/439/439747_3507073-hq.mp3",
+    "durata_fonte": 1.022,
+    "tenuti_s": 0.8
+  },
+  "matita": {
+    "titolo": "scribble.mp3",
+    "autore": "indigosierra",
+    "pagina": "https://freesound.org/people/indigosierra/sounds/82610",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/82/82610_1316563-hq.mp3",
+    "durata_fonte": 4.115,
+    "tenuti_s": 1.6
+  },
+  "folla": {
+    "titolo": "Crowd Screaming",
+    "autore": "DigestContent",
+    "pagina": "https://freesound.org/people/DigestContent/sounds/459101",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/459/459101_8541784-hq.mp3",
+    "durata_fonte": 17.598,
+    "tenuti_s": 2.5
   }
 }

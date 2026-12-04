@@ -84,6 +84,26 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
     `tinozza` del tintore con doghe, cerchi, bagno nero e vapore (tingi: il bastone tira su la stoffa che gocciola;
     bolle); `martelletto` del giudice (batte: due colpi) (2026-12-04, `preset/blocchi/oggetti3d_nero.js`). Suoni nuovi
     `fuoco` e `martelletto` (CC0).
+  - `serbatoio` di benzina: lamiera bianca a corsi con le saldature e la scritta BENZINA col rombo del pericolo, tetto a
+    cupola, scala a chiocciola, ringhiera, valvola rossa; ai piedi esce il vapore (vivo dal fotogramma 0). Fai: esplodi
+    (lampo, palla di fuoco, onda d'urto, detriti, tetto che vola, poi fiamme e colonna di fumo che resta; `colonna` =
+    altezza) | trema; `esploso: true` per le scene dopo. `scatoloni`: pila di pacchi da spedire, quelli in cima aperti
+    coi vestiti (crolla: i pacchi cadono e i vestiti volano; `crollato: true`, `vestiti: 0`). `giaccaPelle`: la giacca
+    rossa di pelle anni '70 sulla gruccia di Cintre, collo a punta coi revers, 4 bottoni (gira, sventola, salta,
+    brilla) (2026-12-05, `preset/blocchi/oggetti3d_deposito.js`). Suono nuovo `esplosione` (CC0). Set `deposito`: zona
+    industriale all'alba d'inverno (magazzino di lamiera con le baie di carico, albero di Natale, furgoni, rete,
+    serbatoi dietro, lampioni al sodio). L'esplosione non va sulla prima parola: parte sulla seconda o terza (niente
+    boom iniziale, 2026-11-23). Nei piani larghi del gancio usa `zona: {y0: 0.13, y1: 0.5}` così la scena sta sopra i
+    sottotitoli.
+  - `gamba` da vetrina sul piedistallo con la décolleté rossa anni '40 (disegna: la matita traccia la riga dietro la gamba
+    dall'alto in basso; vesti: la calza di nylon velata sale dal piede, la riga resta e diventa la cucitura; gira, salta,
+    brilla; `riga: true`, `calza: true`; la riga si vede con `ry` ~3,25 cioè di spalle). `vetrina` di grande magazzino
+    anni '40 (verde e oro, insegna `testo`, tenda rossa, scatoline col fiocco; rompi: il vetro va in cocci verso
+    l'interno; `rotta: true`). `paracadute` militare a spicchi con la cassa (scendi, sventola) (2026-12-05,
+    `preset/blocchi/oggetti3d_nylon.js`). Avatar `signora40`, `signora40b`, `signora40c`. Suoni nuovi `vetro_rotto`,
+    `folla`, `pugno`, `matita` (CC0). Nella `cameretta` i `dettaglio` finiscono dietro le pareti: per un oggetto
+    da guardare da vicino usa `negozio`. Una folla davanti alla vetrina la copre: comparse ai lati, camera `gruppo`
+    su `vetrina` con `tieni: [tu]`.
 - **Protagonista nel finale** (palestra 2026-12-03): l'oggetto con `"protagonista": true` (se manca, quello inquadrato
   dalla prima camera del gancio) torna da solo nella CTA, sotto il cartello, col cast di lato: il finale richiama il
   fotogramma 0. Prima restavano solo cane, velcro, maglietta e Crocs: sneaker, bomber e piumino sparivano.

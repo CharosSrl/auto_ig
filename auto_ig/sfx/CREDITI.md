@@ -33,16 +33,20 @@ Scaricati con `python -m auto_ig.sfx.scarica` (2026-12-01): ricerca su Openverse
 | `cassa.wav` | [Cash register](https://freesound.org/people/MaoDin204/sounds/721774) (freesound) | MaoDin204 | CC0 |
 | `ding.wav` | [Ping Ping.wav](https://freesound.org/people/MATRIXXX_/sounds/445058) (freesound) | MATRIXXX_ | CC0 |
 | `elicottero.wav` | [Helicopter](https://freesound.org/people/alegemaate/sounds/413655) (freesound) | alegemaate | CC0 |
+| `esplosione.wav` | [big explosion](https://freesound.org/people/lowpolygon/sounds/654171) (freesound) | lowpolygon | CC0 |
+| `folla.wav` | [Crowd Screaming](https://freesound.org/people/DigestContent/sounds/459101) (freesound) | DigestContent | CC0 |
 | `forbici.wav` | [Scissors2.wav](https://freesound.org/people/Godowan/sounds/240474) (freesound) | Godowan | CC0 |
 | `fuoco.wav` | [Waving Torch.wav](https://freesound.org/people/spookymodem/sounds/249809) (freesound) | spookymodem | CC0 |
 | `gonfia.wav` | [Balloon-Inflate-27.wav](https://freesound.org/people/Gniffelbaf/sounds/82156) (freesound) | Gniffelbaf | CC0 |
 | `impatto.wav` | [Low impact.wav](https://freesound.org/people/AudioPapkin/sounds/430978) (freesound) | AudioPapkin | CC0 |
 | `jet.wav` | [airliner_approach_2.aif](https://freesound.org/people/Heigh-hoo/sounds/51491) (freesound) | Heigh-hoo | CC0 |
 | `martelletto.wav` | [wood hammer, gavel, knock, pound, jury, court.mp3](https://freesound.org/people/JohnsonBrandEditing/sounds/173941) (freesound) | JohnsonBrandEditing | CC0 |
+| `matita.wav` | [scribble.mp3](https://freesound.org/people/indigosierra/sounds/82610) (freesound) | indigosierra | CC0 |
 | `monete.wav` | [coin drop on concrete](https://freesound.org/people/PetervH/sounds/324760) (freesound) | PetervH | CC0 |
 | `neve.wav` | [Footsteps Snow 1.wav](https://freesound.org/people/HenKonen/sounds/682132) (freesound) | HenKonen | CC0 |
 | `passi.wav` | [footsteps - wood stairs 03.wav](https://freesound.org/people/Anthousai/sounds/398783) (freesound) | Anthousai | CC0 |
 | `porta.wav` | [door - open 01.wav](https://freesound.org/people/Anthousai/sounds/398750) (freesound) | Anthousai | CC0 |
+| `pugno.wav` | [Punch Hit 1.wav](https://freesound.org/people/joe_anderson22/sounds/439747) (freesound) | joe_anderson22 | CC0 |
 | `risveglio.wav` | [Fantasy_ui_Button_3.wav](https://freesound.org/people/ZenithInfinitiveStudios/sounds/376745) (freesound) | ZenithInfinitiveStudios | CC0 |
 | `rullo.wav` | [drum roll](https://freesound.org/people/owowowwo/sounds/197763) (freesound) | owowowwo | CC0 |
 | `salita.wav` | [reversed riser .wav](https://freesound.org/people/NOTOTO84/sounds/275512) (freesound) | NOTOTO84 | CC0 |
@@ -53,5 +57,6 @@ Scaricati con `python -m auto_ig.sfx.scarica` (2026-12-01): ricerca su Openverse
 | `timbro.wav` | [Stamp](https://freesound.org/people/kermite607/sounds/362624) (freesound) | kermite607 | CC0 |
 | `vento.wav` | [Wind gust](https://freesound.org/people/wintuh/sounds/471854) (freesound) | wintuh | CC0 |
 | `vetro.wav` | [Glass Clinking 2.mp3](https://freesound.org/people/antwash/sounds/118563) (freesound) | antwash | CC0 |
+| `vetro_rotto.wav` | [Glass Shattering and Falling](https://freesound.org/people/221Beimesche/sounds/336425) (freesound) | 221Beimesche | CC0 |
 | `whoosh_lungo.wav` | [Swosh swoosh whoosh air sound, free, high quality](https://freesound.org/people/qubodup/sounds/60026) (freesound) | qubodup | CC0 |
 | `zip.wav` | [Zipper Zip](https://freesound.org/people/uEffects/sounds/324659) (freesound) | uEffects | CC0 |

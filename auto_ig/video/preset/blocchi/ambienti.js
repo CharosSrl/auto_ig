@@ -4,7 +4,7 @@
 // I personaggi stanno intorno all'origine e guardano verso +z (verso la camera).
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -288,6 +288,57 @@ function lanterna(THREE, g, x, y, z) {
   const l = new THREE.PointLight('#ffb45a', 14, 10, 2); a.add(l);
 }
 
+
+// --- zona industriale all'alba d'inverno (2026-12-05, storia di ASOS e dell'esplosione di Buncefield) --------------
+// magazzino di lamiera ondulata con le baie di carico, un portone aperto e acceso con i pacchi dentro, l'albero di
+// Natale vicino alla porta degli uffici, i furgoni, la rete di recinzione e, dietro, i serbatoi bianchi del deposito.
+function texOndulata(THREE, col) {
+  const t = tela(THREE, 256, 64, (c, w, h) => { for (let x = 0; x < w; x += 16) { const gr = c.createLinearGradient(x, 0, x + 16, 0); gr.addColorStop(0, tono(col, -0.22)); gr.addColorStop(0.5, tono(col, 0.12)); gr.addColorStop(1, tono(col, -0.22)); c.fillStyle = gr; c.fillRect(x, 0, 16, h); } });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+function texSerranda(THREE) {
+  return tela(THREE, 128, 256, (c, w, h) => { c.fillStyle = '#b8bec4'; c.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 10) { c.fillStyle = 'rgba(60,66,72,0.5)'; c.fillRect(0, y, w, 2); c.fillStyle = 'rgba(255,255,255,0.4)'; c.fillRect(0, y + 2, w, 1); } });
+}
+function furgone(THREE, g, x, z, ry = 0, col = '#f2f2ee') {
+  const f = new THREE.Group(); f.position.set(x, 0, z); f.rotation.y = ry; g.add(f);
+  cubo(THREE, f, 2.4, 2.6, 4.2, col, 0, 1.9, -0.6, { r: 0.15 });                                        // cassone
+  cubo(THREE, f, 2.3, 1.7, 1.8, col, 0, 1.45, 2.3, { r: 0.25 });                                        // cabina
+  cubo(THREE, f, 2.1, 0.8, 0.1, P(THREE, '#233247', { roughness: 0.1 }), 0, 1.85, 3.18, { r: 0.05, ombra: false });   // parabrezza
+  for (const [xx, zz] of [[-1.15, 2.2], [1.15, 2.2], [-1.15, -1.6], [1.15, -1.6]]) { const r = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 0.35, 18), P(THREE, '#1c1d20')); r.rotation.z = Math.PI / 2; r.position.set(xx, 0.5, zz); f.add(r); }
+  for (const xx of [-0.8, 0.8]) cubo(THREE, f, 0.4, 0.22, 0.08, P(THREE, '#fff6d8', { emissive: '#ffe9b0', emissiveIntensity: 1.2 }), xx, 1.0, 3.22, { r: 0.04, ombra: false });
+  return f;
+}
+function alberoNatale(THREE, g, x, z, s = 1) {
+  const a = new THREE.Group(); a.position.set(x, 0, z); a.scale.setScalar(s); g.add(a);
+  cubo(THREE, a, 1.2, 0.9, 1.2, '#b5302a', 0, 0.45, 0, { r: 0.08 });                                    // vaso
+  cubo(THREE, a, 0.4, 0.8, 0.4, '#6b4428', 0, 1.2, 0, { r: 0.05 });
+  const r = rnd(23), cols = ['#ffd23f', '#ff4d4d', '#4dc3ff', '#ffffff'];
+  for (let i = 0; i < 4; i++) {
+    const c = new THREE.Mesh(new THREE.ConeGeometry(2.0 - i * 0.42, 1.9, 9), P(THREE, ['#1f5a36', '#236640', '#28734a', '#2d7f52'][i], { flatShading: true })); c.position.y = 2.2 + i * 1.05; c.castShadow = true; a.add(c);
+    for (let k = 0; k < 7 - i; k++) {                                                                     // lucine
+      const an = r() * 6.28, rr = (2.0 - i * 0.42) * 0.62, b = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 6), P(THREE, cols[k % 4], { emissive: cols[k % 4], emissiveIntensity: 2.2 }));
+      b.position.set(rr * Math.cos(an), 1.9 + i * 1.05, rr * Math.sin(an)); a.add(b);
+    }
+  }
+  const st = new THREE.Mesh(new THREE.OctahedronGeometry(0.35), P(THREE, '#ffd23f', { emissive: '#ffb800', emissiveIntensity: 2 })); st.position.y = 6.2; a.add(st);
+  const l = new THREE.PointLight('#ffcf8a', 10, 9, 2); l.position.y = 3.5; a.add(l);
+  return a;
+}
+function serbatoioLontano(THREE, g, x, z, R = 5, H = 6) {
+  const s = new THREE.Group(); s.position.set(x, 0, z); g.add(s);
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(R, R, H, 40), P(THREE, '#e4e7e8', { roughness: 0.5, metalness: 0.2 })); m.position.y = H / 2; m.castShadow = true; m.receiveShadow = true; s.add(m);
+  const t = new THREE.Mesh(new THREE.SphereGeometry(R * 1.6, 40, 8, 0, Math.PI * 2, 0, 0.66), P(THREE, '#cfd4d6', { roughness: 0.5 })); t.position.y = H - R * 1.6 * Math.cos(0.66); s.add(t);
+  for (const y of [H * 0.33, H * 0.66]) { const a = new THREE.Mesh(new THREE.TorusGeometry(R + 0.02, 0.04, 6, 48), P(THREE, '#a7adb2')); a.rotation.x = Math.PI / 2; a.position.y = y; s.add(a); }
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(R - 0.1, 0.05, 6, 48), P(THREE, '#f2c02e')); ring.rotation.x = Math.PI / 2; ring.position.y = H + 0.9; s.add(ring);
+  return s;
+}
+function lampioneSodio(THREE, g, x, z, ry = 0) {
+  const l = new THREE.Group(); l.position.set(x, 0, z); l.rotation.y = ry; g.add(l);
+  cubo(THREE, l, 0.25, 9, 0.25, '#4a4f57', 0, 4.5, 0, { r: 0.04 });
+  cubo(THREE, l, 0.16, 0.16, 2.2, '#4a4f57', 0, 9, 1.0, { r: 0.04 });
+  cubo(THREE, l, 0.7, 0.25, 1.1, P(THREE, '#ffb45a', { emissive: '#ff9a2e', emissiveIntensity: 2.4 }), 0, 8.85, 2.0, { r: 0.06, ombra: false });
+  return l;
+}
 
 // --- Giamaica e New York (2026-12-04, storia delle Clarks) -------------------------------------------------------
 // palma: tronco ad anelli che si piega, ciuffo di foglie a pettine che ricadono, noci di cocco
@@ -818,6 +869,59 @@ const COSTRUTTORI = {
     for (let i = 0; i < 20; i++) { const a = new THREE.Group(); a.position.set(-90 + i * 9 + r() * 4, 0, -64 - r() * 10); g.add(a); cubo(THREE, a, 0.6, 2, 0.6, '#6b4428', 0, 1, 0); const c = new THREE.Mesh(new THREE.ConeGeometry(2, 5, 7), P(THREE, '#3d6b3a', { flatShading: true })); c.position.y = 4; a.add(c); }
     return { cielo: '#a9d4ff', nebbia: ['#f0dcc4', 70, 220] };
   },
+  deposito(THREE, g) {
+    // asfalto con le strisce dei parcheggi e qualche chiazza bagnata (luce dell'alba che ci si specchia)
+    const asf = tela(THREE, 1024, 1024, (c, w, h) => {
+      c.fillStyle = '#4b4f56'; c.fillRect(0, 0, w, h); const r2 = rnd(4);
+      for (let i = 0; i < 14000; i++) { const k = 60 + r2() * 40; c.fillStyle = `rgba(${k},${k},${k + 6},0.5)`; c.fillRect(r2() * w, r2() * h, 2, 2); }
+      for (let i = 0; i < 10; i++) { c.fillStyle = 'rgba(30,34,42,0.35)'; c.beginPath(); c.ellipse(r2() * w, r2() * h, 30 + r2() * 70, 12 + r2() * 30, r2() * 3, 0, 6.28); c.fill(); }
+    });
+    asf.wrapS = asf.wrapT = THREE.RepeatWrapping; asf.repeat.set(14, 14);
+    const suolo = new THREE.Mesh(new THREE.PlaneGeometry(400, 400), new THREE.MeshStandardMaterial({ color: '#ffffff', map: asf, roughness: 0.75, metalness: 0.05 })); suolo.rotation.x = -Math.PI / 2; suolo.receiveShadow = true; g.add(suolo);
+    for (let i = 0; i < 9; i++) { const st = new THREE.Mesh(new THREE.PlaneGeometry(0.2, 5), P(THREE, '#e9e3cf')); st.rotation.x = -Math.PI / 2; st.position.set(-16 + i * 3.2, 0.02, 7); g.add(st); }
+    // il magazzino: lamiera ondulata azzurro-grigia, tetto, baie di carico con le serrande, una aperta e accesa
+    const M = new THREE.Group(); M.position.set(-7, 0, -13); g.add(M);
+    const ond = texOndulata(THREE, '#7f93a8'); ond.repeat.set(12, 1);
+    cubo(THREE, M, 26, 9, 12, P(THREE, '#ffffff', { map: ond, roughness: 0.55, metalness: 0.2 }), 0, 4.5, 0, { r: 0.05 });
+    cubo(THREE, M, 26.6, 0.5, 12.6, '#5b6572', 0, 9.2, 0, { r: 0.05 });
+    cubo(THREE, M, 26, 1.0, 0.3, '#e2e4e6', 0, 8.3, 6.05, { r: 0.04 });                                     // fascia in alto
+    insegna(THREE, M, 'MAGAZZINO', -6, 7.2, 6.25, 7.5, 1.5, { sfondo: '#1f3550', colore: '#ffffff' });
+    const ser = texSerranda(THREE);
+    for (const [k, x] of [[0, 2], [1, 6.5], [2, 11]]) {
+      cubo(THREE, M, 4.0, 4.6, 0.2, '#3a4048', x, 2.3 + 1.1, 6.02, { r: 0.03 });                             // telaio
+      if (k === 1) {                                                                                       // aperta: dentro acceso coi pacchi
+        cubo(THREE, M, 3.6, 4.3, 0.1, P(THREE, '#ffe2b0', { emissive: '#ffc77a', emissiveIntensity: 0.9 }), x, 3.35, 5.9, { r: 0, ombra: false });
+        for (let j = 0; j < 6; j++) cubo(THREE, M, 1.0, 0.8, 0.8, '#c49a64', x - 1.1 + (j % 3) * 1.1, 1.6 + Math.floor(j / 3) * 0.85, 5.6, { r: 0.04 });
+        cubo(THREE, M, 3.6, 0.9, 0.12, P(THREE, '#ffffff', { map: ser }), x, 5.2, 6.15, { r: 0.02 });       // serranda alzata
+      } else cubo(THREE, M, 3.6, 4.3, 0.12, P(THREE, '#ffffff', { map: ser, metalness: 0.3, roughness: 0.5 }), x, 3.35, 6.1, { r: 0.02 });
+      cubo(THREE, M, 4.2, 1.2, 1.6, '#8c8f93', x, 0.6, 6.9, { r: 0.04 });                                  // banchina
+      cubo(THREE, M, 0.3, 1.0, 0.3, '#f2c02e', x - 1.9, 1.4, 7.6, { r: 0.04 }); cubo(THREE, M, 0.3, 1.0, 0.3, '#f2c02e', x + 1.9, 1.4, 7.6, { r: 0.04 });
+    }
+    // porta degli uffici con le finestre accese e l'albero di Natale (mancano due settimane)
+    cubo(THREE, M, 2.0, 3.0, 0.2, P(THREE, '#ffe9b8', { emissive: '#ffd08a', emissiveIntensity: 0.7 }), -10, 1.5, 6.1, { r: 0.03 });
+    finestra(THREE, M, -6.2, 2.4, 6.1, 2.4, 1.6, { luce: true }); finestra(THREE, M, -2.6, 2.4, 6.1, 2.4, 1.6, { luce: false });
+    alberoNatale(THREE, g, -14.5, -4.2, 0.85);
+    // pallet coi pacchi e i furgoni
+    for (const [x, z] of [[3.5, -4.2], [5.8, -4.6]]) { cubo(THREE, g, 2.0, 0.25, 1.6, '#a77d4c', x, 0.13, z, { r: 0.02 }); for (let j = 0; j < 4; j++) cubo(THREE, g, 0.9, 0.7, 0.7, '#c49a64', x - 0.45 + (j % 2) * 0.92, 0.6 + Math.floor(j / 2) * 0.72, z, { r: 0.03 }); }
+    furgone(THREE, g, -19, -2, 0.3); furgone(THREE, g, 13, -3, -0.5, '#dfe6ee');
+    // recinzione con la rete: pali e rete semitrasparente, dietro il magazzino
+    const rete = tela(THREE, 128, 128, (c, w, h) => { c.clearRect(0, 0, w, h); c.strokeStyle = 'rgba(200,205,210,0.8)'; c.lineWidth = 2; for (let k = -h; k < w; k += 16) { c.beginPath(); c.moveTo(k, 0); c.lineTo(k + h, h); c.moveTo(k + h, 0); c.lineTo(k, h); c.stroke(); } });
+    rete.wrapS = rete.wrapT = THREE.RepeatWrapping; rete.repeat.set(40, 1.5);
+    const mr = new THREE.Mesh(new THREE.PlaneGeometry(140, 3.4), new THREE.MeshStandardMaterial({ map: rete, transparent: true, side: THREE.DoubleSide, depthWrite: false })); mr.position.set(10, 1.7, -24); g.add(mr);
+    for (let x = -60; x <= 80; x += 6) cubo(THREE, g, 0.15, 3.6, 0.15, '#7a8088', x, 1.8, -24, { r: 0.03 });
+    // il deposito dietro: serbatoi bianchi, tubi su rastrelliere
+    for (const [x, z, R, H] of [[14, -40, 5.5, 6.5], [28, -36, 4.5, 5.5], [40, -48, 6, 7], [-2, -52, 5, 6], [22, -58, 6.5, 7.5], [54, -40, 5, 6]]) serbatoioLontano(THREE, g, x, z, R, H);
+    for (let i = 0; i < 3; i++) { const t = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 60, 12), P(THREE, '#9aa1a8', { metalness: 0.5, roughness: 0.4 })); t.rotation.z = Math.PI / 2; t.position.set(25, 1.6 + i * 0.8, -29); g.add(t); }
+    for (let x = -4; x <= 54; x += 6) cubo(THREE, g, 0.3, 3.4, 0.3, '#6c727a', x, 1.7, -29, { r: 0.03 });
+    // lampioni al sodio accesi (è ancora quasi buio)
+    for (const [x, z, ry] of [[-17, 3, 0.3], [8, 4, -0.3], [20, -8, -0.6], [-26, -6, 0.6]]) lampioneSodio(THREE, g, x, z, ry);
+    for (const [x, z] of [[8, 6], [-17, 5]]) { const l = new THREE.PointLight('#ff9a3c', 26, 16, 1.8); l.position.set(x, 8.2, z); g.add(l); }
+    // colline basse e alberi spogli lontani
+    const r = rnd(43);
+    for (let i = 0; i < 8; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(28 + r() * 18, 16, 10), P(THREE, '#3e4a5e', { flatShading: true })); m.scale.y = 0.3; m.position.set(-150 + i * 42, -3, -120 - r() * 30); g.add(m); }
+    for (let i = 0; i < 18; i++) { const a = new THREE.Group(); a.position.set(-80 + i * 9 + r() * 4, 0, -70 - r() * 10); g.add(a); cubo(THREE, a, 0.4, 4, 0.4, '#3b3430', 0, 2, 0); for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 2.4, 5), P(THREE, '#3b3430')); b.position.set((k - 1) * 0.6, 4.4, 0); b.rotation.z = (k - 1) * 0.6; a.add(b); } }
+    return { cielo: '#2a3352', nebbia: ['#59607e', 50, 190] };
+  },
   // il mondo visto al microscopio: fondo scuro con un alone e bollicine che galleggiano
   macro(THREE, g) {
     const fondo = tela(THREE, 512, 512, (c, w, h) => { const gr = c.createRadialGradient(w / 2, h * 0.45, 20, w / 2, h / 2, w * 0.7); gr.addColorStop(0, '#3b5f7a'); gr.addColorStop(0.6, '#16283d'); gr.addColorStop(1, '#070d18'); c.fillStyle = gr; c.fillRect(0, 0, w, h); });
@@ -849,6 +953,10 @@ export const UMORI = {
   base: { sole: ['#ffd6a2', 4.1, [-24, 14, 22]], cielo: ['#5b8fd6', '#ffe0bc'], hemi: ['#9fbbe6', '#9c8f78', 0.72], fill: ['#a0b8ff', 0.38], contro: ['#ffe0b8', 1.7],
     nebbia: '#f0dcc4', post: { caldo: 0.75, freddo: 0.4, bloom: 0.5 } },
   parigi: { ...TRAMONTO, nebbia: '#f0d6b4' }, londra: { ...TRAMONTO, nebbia: '#e8d2b8' },
+  // deposito: alba d'inverno, le 6 di mattina di dicembre: cielo blu scuro che diventa rosa-arancio sull'orizzonte,
+  // sole bassissimo e freddo, i lampioni al sodio ancora accesi
+  deposito: { sole: ['#ffb898', 2.4, [-30, 7, -26]], cielo: ['#1c2747', '#f0946a'], hemi: ['#7d8fc4', '#3b3d47', 0.85], fill: ['#9fb4ff', 0.55], contro: ['#ffb07a', 1.9],
+    nebbia: '#6c6a86', post: { caldo: 0.55, freddo: 0.85, bloom: 0.7, esposizione: 1.1 } },
   kingston: { ...TRAMONTO, sole: ['#ffae5e', 4.4, [-26, 12, 24]], nebbia: '#f6c896', post: { caldo: 0.95, freddo: 0.4, bloom: 0.55 } }, newyork: { ...TRAMONTO, nebbia: '#efcfb0' },
   cameretta: INTERNO, aula: INTERNO, ufficio: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
   tg: { post: { caldo: 0.2, freddo: 0.3, bloom: 0.55, vignetta: 0.25 } }, quiz: { post: { caldo: 0.3, bloom: 0.6 } }, macro: { post: { caldo: 0.2, bloom: 0.6 } },
@@ -902,6 +1010,7 @@ export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
   const vive = [];
   if (U && o.particelle !== false) {
     if (nome === 'fabbrica' || nome === 'pista') vive.push(particelle(THREE, scene, { n: 900, size: 0.16, cade: 1.4, deriva: 0.6 }));
+    else if (nome === 'deposito') vive.push(particelle(THREE, scene, { n: 240, colore: '#d6defa', size: 0.06, cade: 0.25, deriva: 0.8, opacita: 0.5, box: [-20, 20, 0.5, 12, -12, 14] }));   // pulviscolo freddo dell'alba
     else if (U === TRAMONTO || U === UMORI.nave || nome === 'bosco' || nome === 'base' || nome === 'parigi' || nome === 'londra' || nome === 'kingston' || nome === 'newyork') vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
     else if (U.post && INTERNO.post === U.post || nome === 'negozio') vive.push(particelle(THREE, scene, { n: 220, colore: '#ffe2b0', size: 0.06, cade: -0.05, deriva: 0.7, opacita: 0.5, box: [-12, 12, 1, 12, -10, 12] }));
   }

@@ -62,6 +62,11 @@ CATALOGO: dict[str, tuple[str, float, float, float, tuple[str, ...]]] = {
     "forbici":    ("scissors cutting paper", 0.2, 4, 1.0, ("loop", "hair")),
     "fuoco":      ("torch fire", 0.4, 30, 2.0, ("loop", "music", "gun", "alarm")),
     "martelletto": ("gavel", 0.1, 4, 1.0, ("loop", "music")),
+    "vetro_rotto": ("glass shatter", 0.3, 5, 1.8, ("loop", "music", "bottle", "clink")),
+    "folla":      ("crowd shouting", 1.0, 120, 2.5, ("loop", "music", "stadium", "applause", "cheer", "countdown")),
+    "pugno":      ("punch hit", 0.1, 2, 0.8, ("loop", "music", "kick", "drum")),
+    "matita":     ("pencil writing paper", 0.4, 6, 1.6, ("loop", "music", "typing")),
+    "esplosione": ("big explosion", 0.6, 10, 2.6, ("loop", "music", "gun", "cartoon", "laser", "rocket", "railgun")),
 }
 
 
@@ -84,7 +89,7 @@ def decodifica(src: Path) -> Path:
     return out
 
 
-LENTI = {"salita", "vento", "gonfia", "rullo", "passi"}   # crescono piano: l'attacco tardi è giusto
+LENTI = {"folla", "salita", "vento", "gonfia", "rullo", "passi"}   # crescono piano: l'attacco tardi è giusto
 
 
 def controlla(x: np.ndarray, lento: bool = False) -> str | None:

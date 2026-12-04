@@ -10,7 +10,7 @@
     "formato": {"enum": ["curiosita", "quiz", "storia"]},
     "richiesta_antonio": {"type": "string", "description": "le parole di Antonio"},
     "segreto": {"type": "object", "description": "dal 2026-12-03 (regole/14-gancio-ansia.md): quello che il gancio tace e le parole che lo svelano, vietate prima della risposta",
-      "required": ["cosa", "parole"], "properties": {"cosa": {"type": "string"}, "parole": {"type": "array", "items": {"type": "string"}}}},
+      "required": ["cosa", "parole", "chi_lo_conosce"], "properties": {"cosa": {"type": "string"}, "parole": {"type": "array", "items": {"type": "string"}}, "chi_lo_conosce": {"type": "string", "description": "dal 2026-12-04 (14-gancio-ansia, regola 8): dove un ragazzo italiano ha già visto il segreto; se non lo conosce, si scarta l'idea"}}},
     "fatti": {"type": "array", "minItems": 1, "items": {"type": "object", "required": ["fatto", "fonte"],
       "properties": {"fatto": {"type": "string"}, "fonte": {"type": "string"}, "url": {"type": "string"}}}},
     "strutture_valutate": {"type": "array", "minItems": 3, "maxItems": 3, "items": {"type": "object",

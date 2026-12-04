@@ -100,6 +100,16 @@ export const RICETTE = {
   signora2: { pelle: 2, capelli: 'caschetto', colCapelli: '#6b3f22', occhi: 'assonnati',
     sopra: { tipo: 'maglione', colore: '#7fae8c', colore2: '#ffffff' }, sotto: { tipo: 'gonna', colore: '#7a4a2a' },
     scarpe: { tipo: 'anfibi', colore: '#141414' }, accessori: ['occhiali'] },
+  // nylon riots (2026-12-05): le clienti degli anni '40 in fila per le calze, gonna sotto il ginocchio e borsetta
+  signora40: { pelle: 1, capelli: 'ricci', colCapelli: '#3a2210', occhi: 'ciglia',
+    sopra: { tipo: 'maglione', colore: '#2f5a8a', colore2: '#f3ece2' }, sotto: { tipo: 'gonna', colore: '#3a3a44' },
+    scarpe: { tipo: 'anfibi', colore: '#6b1a1c' }, accessori: ['orecchini', 'borsa'] },
+  signora40b: { pelle: 3, capelli: 'chignon', colCapelli: '#1a1210', occhi: 'ciglia',
+    sopra: { tipo: 'maglione', colore: '#b3121f', colore2: '#f3ece2' }, sotto: { tipo: 'gonna', colore: '#2b2b30' },
+    scarpe: { tipo: 'anfibi', colore: '#141414' }, accessori: ['orecchini'] },
+  signora40c: { pelle: 0, capelli: 'caschetto', colCapelli: '#c9a060', occhi: 'grandi',
+    sopra: { tipo: 'maglione', colore: '#d9c49a', colore2: '#7a4a2a' }, sotto: { tipo: 'gonna', colore: '#5a3a2a' },
+    scarpe: { tipo: 'anfibi', colore: '#4a2a1a' }, accessori: ['borsa'] },
   // storia del bomber (2026-12-03): "tu" col bomber verde salvia sulla felpa, il pilota col bomber e il casco in
   // mano no: capelli corti, pantaloni da volo; il pilota2 è il compagno di squadriglia
   tuBomber: { pelle: 2, capelli: 'ciuffo', colCapelli: '#2b1a10', occhi: 'furbi', sopracciglia: 'folte',

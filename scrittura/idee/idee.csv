@@ -143,7 +143,7 @@ id,categoria,idea,formato,fonte,stato,data,cartella,nota
 142,origini,L'orologio da polso era roba da donne: gli uomini usavano quello da tasca,storia,"Wikipedia ""Watch"" (wristlet)",libera,,,
 143,origini,Le cinture: prima si usavano le bretelle,storia,"Wikipedia ""Belt (clothing)""",libera,,,
 144,origini,I guanti: segno di potere nel Medioevo,storia,"Wikipedia ""Glove""",libera,,,
-145,origini,Le calze di nylon: le donne facevano la fila e scoppiavano risse (nylon riots),storia,"Wikipedia ""Nylon riots""",libera,,,
+145,origini,Le calze di nylon: le donne facevano la fila e scoppiavano risse (nylon riots),storia,"Wikipedia ""Nylon riots""",fatta,2026-12-04,richieste/2026-12-05-storia-nylon-rivolte-3d,
 146,origini,Il reggiseno moderno: brevettato da una ragazza con due fazzoletti,storia,"Wikipedia ""Mary Phelps Jacob"" (tono adatto)",libera,,,
 147,origini,Il collant: inventato per la minigonna,storia,"Wikipedia ""Pantyhose""",libera,,,
 148,origini,"La giacca biker (Perfecto): nata per i motociclisti, resa famosa dal cinema",storia,"Wikipedia ""Perfecto motorcycle jacket""",libera,,,
@@ -346,7 +346,7 @@ id,categoria,idea,formato,fonte,stato,data,cartella,nota
 345,marchi,"Timberland, Moncler, Naj-Oleari: la divisa dei paninari",storia,"Wikipedia ""Paninaro""",libera,,,
 346,marchi,Lululemon: il nome scelto perché i giapponesi non sanno dire la L? (dichiarazione del fondatore),storia,"Wikipedia ""Lululemon Athletica"" (polemica)",libera,,,
 347,marchi,"Gap: il nome viene dal ""generation gap""",storia,"Wikipedia ""Gap Inc.""",libera,,,
-348,marchi,"ASOS: ""As Seen On Screen""",curiosita,"Wikipedia ""ASOS""",libera,,,
+348,marchi,"ASOS: ""As Seen On Screen""",curiosita,"Wikipedia ""ASOS""",scartata,2026-12-04,richieste/2026-12-05-storia-asos-esplosione-3d,"ASOS in Italia non lo conosce nessuno: la svolta finale vale zero (Antonio 2026-12-04, 'chi è asos poi?')"
 349,marchi,Vinted: nata in Lituania perché una ragazza traslocava con troppi vestiti,storia,"Wikipedia ""Vinted""",libera,,,
 350,marchi,Abercrombie & Fitch: vendeva armi e attrezzatura da caccia,storia,"Wikipedia ""Abercrombie & Fitch""",libera,,,
 351,marchi,Abercrombie e i commessi a petto nudo: il marchio poi ha cambiato tutto,storia,"Wikipedia ""Abercrombie & Fitch"" (tono adatto)",libera,,,
