@@ -5,6 +5,9 @@ regole che dovrai leggere ogni volta". Questa cartella è la fonte unica delle r
 suoni e animazione restano nelle skill `regia-reel`, `animazione-personaggi-2d` e `motion-design`.
 
 ## Ordine di lettura (ogni volta, tutto)
+0. **`regole/15-frasi-chiare.md`, prima di tutto** (Antonio, 2026-12-04: "scritto male, pensato peggio… voglio che
+   questi errori di grammatica, di sintassi, di semantica non li fai più"): storia in fila, niente pezzi laterali,
+   ogni frase si capisce da sola, italiano completo. Vince su tutte le altre regole.
 1. `regole/08-errori-di-antonio.md`: le correzioni di Antonio, per non ripetere gli errori.
 2. `regole/10-scalpore.md` (svolta del 2026-11-24: gancio divisivo, brainrot, parolacce) e `regole/11-attacco-a-te.md`
    (2026-11-25: il gancio attacca chi guarda, voce maschile calma), poi
@@ -25,8 +28,10 @@ suoni e animazione restano nelle skill `regia-reel`, `animazione-personaggi-2d` 
 2. **Fatti**: ognuno con la sua fonte in `fatti[]`. Quello che non è verificato non si dice.
 3. **3 strutture** in `strutture_valutate[]`: se ne sceglie una e si scrive il perché.
 4. **Almeno 3 ganci** (meglio 5) in `ganci_valutati[]`: se ne sceglie uno e si scrive il perché degli scartati.
-5. **Battute** in `battute[]`: ognuna con il suo `ruolo` (gancio → attesa → rehook → attesa → risposta) e il
-   `fatto` su cui si basa.
+4b. **Storia in fila** in `autocontrollo.storia_in_fila`: la storia in ordine, 2-4 frasi semplici, PRIMA delle
+   battute (15-frasi-chiare).
+5. **Battute** in `battute[]`: ognuna con il suo `ruolo` (gancio → attesa → rehook → attesa → risposta), il
+   `fatto` su cui si basa e `capisce` (cosa capisce chi sente solo quella frase, e come segue dalla precedente).
 6. **Autocontrollo**: rileggere ad alta voce e compilare `autocontrollo`.
 7. `python -m auto_ig.copione controlla richieste/<cartella>`: errori = si riscrive; avvisi = si valutano e si dicono
    ad Antonio.

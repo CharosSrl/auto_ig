@@ -54,6 +54,12 @@
     "spiega": ["perché", "il motivo", "ecco come", "ecco perché", "per questo", "il segreto è", "il trucco è", "serve a", "servono a"],
     "toni_gancio": ["arrabbiata"]
   },
+  "_frasi_chiare": "Antonio, 2026-12-04: 'scritto male, pensato peggio… è proprio sbagliato l'italiano, come viene costruita una frase'; 'tutto deve essere una storia lineare… niente cose strane' (15-frasi-chiare)",
+  "frasi_chiare": {
+    "vaghe": ["quella roba", "questa roba", "sta roba", "una roba", "la roba", "quella cosa", "questa cosa", "sta cosa", "altrove", "da qualche parte", "un tizio", "una tizia"],
+    "verbi_monchi": ["fingere", "far finta", "fare finta", "sembrare", "farlo", "averle", "averli", "averla", "averlo"],
+    "capisce_min_parole": 8
+  },
   "cta_obbligatoria": "Segui la pagina e metti like!",
   "_cta": "Antonio, 2026-11-22: la CTA di TUTTI i video è seguire la pagina e mettere like (06-cta-e-caption).",
   "strutture_valutate": 3,

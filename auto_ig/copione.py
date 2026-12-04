@@ -319,6 +319,29 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
                   f"{r['secondi']['margine']:.0f} s conviene accorciare prima del build (05-ritmo)")
     elif tot > P["totale_max"]:
         av.append(f"{tot} parole in tutto: rischi di superare i 25 s (05-ritmo)")
+    # frasi chiare (15-frasi-chiare; Antonio, 2026-12-04: "scritto male, pensato peggio… storia lineare")
+    FC = r.get("frasi_chiare")
+    if FC:
+        a0 = c.get("autocontrollo") or {}
+        if len(str(a0.get("storia_in_fila") or "").split()) < 15:
+            errs.append("autocontrollo.storia_in_fila: scrivi prima la storia in ordine, in 2-4 frasi semplici come a un "
+                        "amico; le battute raccontano quella linea e niente pezzi laterali (15-frasi-chiare, regola 1)")
+        for i, b in enumerate(bt, 1):
+            if b.get("ritmo") is not None or b["ruolo"] == "conto":
+                continue
+            if len(str(b.get("capisce") or "").split()) < FC["capisce_min_parole"]:
+                errs.append(f"battuta {i}: manca 'capisce': cosa capisce chi sente SOLO questa frase"
+                            + (" e come segue dalla precedente" if i > 1 else "")
+                            + ". Se non capisce niente senza il segreto, riscrivila (15-frasi-chiare, regola 3)")
+            vl = b["voce"].lower()
+            for v in FC["vaghe"]:
+                if re.search(rf"(?<![\w']){re.escape(v)}(?![\w'])", vl):
+                    errs.append(f"battuta {i}: '{v}' è vago: di' la cosa o chi la fa (15-frasi-chiare, regola 4)")
+            for v in FC["verbi_monchi"]:
+                if re.search(rf"(?<![\w']){re.escape(v)}\s*[.,!?…;:]*\s*$", vl) or \
+                        re.search(rf"(?<![\w']){re.escape(v)}\s*[.!?…;]", vl):
+                    errs.append(f"battuta {i}: '{v}' lasciato a metà: {v} cosa? Completa la frase "
+                                "(15-frasi-chiare, regola 4)")
     # caption (06)
     if not c["caption"].strip():
         errs.append("caption vuota (06-cta-e-caption)")
@@ -408,7 +431,7 @@ def da_richiesta(data: dict) -> dict:
             "parola_forte": {"parola": None, "perche": pf} if pf else {"parola": "", "perche": ""},
             "battute": bt, "cta": data.get("cta") or "", "caption": (data.get("pubblicazione") or {}).get("caption", ""),
             "pronuncia": (data.get("voce") or {}).get("pronuncia") or {},
-            "autocontrollo": {"letto_ad_alta_voce": False, "lo_racconterei_a_un_amico": ""}}
+            "autocontrollo": {"letto_ad_alta_voce": False, "lo_racconterei_a_un_amico": "", "storia_in_fila": ""}}
 
 
 MODELLO = {
@@ -423,15 +446,16 @@ MODELLO = {
     "ganci_valutati": [{"testo": "", "scelto": True, "perche": ""}, {"testo": "", "scelto": False, "perche": ""},
                        {"testo": "", "scelto": False, "perche": ""}],
     "parola_forte": {"parola": None, "perche": ""},
-    "battute": [{"ruolo": "gancio", "voce": "", "schermo": "", "evidenzia": "", "fatto": 0, "scheda": {"grafica": {}}},
-                {"ruolo": "attesa", "voce": "", "schermo": "", "fatto": 0, "scheda": {"tipo": "scena2d"}},
-                {"ruolo": "rehook", "voce": "", "schermo": ""},
-                {"ruolo": "attesa", "voce": "", "schermo": "", "fatto": 0, "scheda": {"tipo": "scena2d"}},
-                {"ruolo": "risposta", "voce": "", "schermo": "", "fatto": 0, "scheda": {"tipo": "confronto"}}],
+    "battute": [{"ruolo": "gancio", "voce": "", "capisce": "", "schermo": "", "evidenzia": "", "fatto": 0, "scheda": {"grafica": {}}},
+                {"ruolo": "attesa", "voce": "", "capisce": "", "schermo": "", "fatto": 0, "scheda": {"tipo": "scena2d"}},
+                {"ruolo": "rehook", "voce": "", "capisce": "", "schermo": ""},
+                {"ruolo": "attesa", "voce": "", "capisce": "", "schermo": "", "fatto": 0, "scheda": {"tipo": "scena2d"}},
+                {"ruolo": "risposta", "voce": "", "capisce": "", "schermo": "", "fatto": 0, "scheda": {"tipo": "confronto"}}],
     "cta": "",
     "caption": "",
     "pronuncia": {},
-    "autocontrollo": {"letto_ad_alta_voce": False, "lo_racconterei_a_un_amico": ""},
+    "autocontrollo": {"letto_ad_alta_voce": False, "lo_racconterei_a_un_amico": "",
+                      "storia_in_fila": "la storia in ordine, 2-4 frasi semplici, senza trucchi (15-frasi-chiare)"},
 }
 
 

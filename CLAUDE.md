@@ -8,6 +8,12 @@ Claude prepara le bozze dei contenuti. Antonio li approva e li mette in coda dal
    sullo scripting… una cartella dedicata con tutte le regole che dovrai leggere ogni volta"). Il copione si scrive
    in `richieste/<cartella>/copione.json` (schema: `scrittura/copione.schema.json`), si controlla con
    `python -m auto_ig.copione controlla richieste/<cartella>` e il build si ferma se non rispetta le regole.
+0a. **Frasi chiare, sopra ogni altra regola** (Antonio, 2026-12-04: "scritto male, pensato peggio… voglio che questi
+   errori di grammatica, di sintassi, di semantica non li fai più in futuro"): `scrittura/regole/15-frasi-chiare.md`.
+   La storia è una linea sola (`autocontrollo.storia_in_fila`, scritta prima delle battute), niente pezzi laterali
+   anche se veri, ogni battuta si capisce da sola senza video né segreto (campo `capisce`), italiano completo:
+   niente "quella roba", niente verbi monchi ("per fingere"). Il segreto si tace nascondendo il perché, mai rendendo
+   vaga la scena. Il build si ferma se mancano i campi o trova parole vaghe.
 0b. **L'argomento**: se Antonio non lo dice, si pesca dal listone delle idee (Antonio, 2026-12-03: "almeno 700 idee…
    per ogni generazione ne scegli una a caso"): `python -m auto_ig.idee estrai` (evita le categorie degli ultimi 3).
    Il fatto si verifica con la fonte prima del copione: se non regge, `idee scarta <id> "motivo"` e se ne estrae

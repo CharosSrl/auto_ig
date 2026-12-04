@@ -23,6 +23,7 @@
       "properties": {
         "ruolo": {"enum": ["gancio", "attesa", "rehook", "svolta", "domanda", "conto", "risposta"]},
         "voce": {"type": "string", "description": "la frase detta"},
+        "capisce": {"type": "string", "description": "dal 2026-12-04 (15-frasi-chiare): cosa capisce chi sente SOLO questa frase e come segue dalla precedente"},
         "schermo": {"type": "string", "description": "titolo a schermo, ≤ 7 parole (diventa scheda.titolo)"},
         "evidenzia": {"type": "string", "description": "parola del titolo in colore accento"},
         "fatto": {"type": "integer", "description": "indice in fatti[] su cui si basa"},
@@ -33,7 +34,8 @@
     "caption": {"type": "string"},
     "pronuncia": {"type": "object", "additionalProperties": {"type": "string"}},
     "censura": {"type": "array", "items": {"type": "string"}},
-    "autocontrollo": {"type": "object", "required": ["letto_ad_alta_voce", "lo_racconterei_a_un_amico"],
-      "properties": {"letto_ad_alta_voce": {"const": true}, "lo_racconterei_a_un_amico": {"type": "string"}}}
+    "autocontrollo": {"type": "object", "required": ["letto_ad_alta_voce", "lo_racconterei_a_un_amico", "storia_in_fila"],
+      "properties": {"letto_ad_alta_voce": {"const": true}, "lo_racconterei_a_un_amico": {"type": "string"},
+        "storia_in_fila": {"type": "string", "description": "dal 2026-12-04 (15-frasi-chiare): la storia in ordine, 2-4 frasi semplici; le battute raccontano solo questa linea"}}}
   }
 }

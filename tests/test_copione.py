@@ -158,6 +158,26 @@ class CopioneTest(unittest.TestCase):
         c["battute"][0]["tono"] = "isterica"
         self.assertIn("tono 'isterica' non valido", self.errori(c))
 
+    def test_frasi_chiare(self):
+        """Antonio, 2026-12-04: "scritto male, pensato peggio… storia lineare… niente cose strane" (15-frasi-chiare)."""
+        c = buono()
+        c["autocontrollo"].pop("storia_in_fila")
+        self.assertIn("storia_in_fila", self.errori(c))
+        c = buono()
+        c["battute"][1].pop("capisce")
+        self.assertIn("battuta 2: manca 'capisce'", self.errori(c))
+        c = buono()
+        c["battute"][1]["voce"] = "Per anni quella roba era sparita, e chi non l'aveva si disegnava una riga per fingere."
+        e = self.errori(c)
+        self.assertIn("'quella roba' è vago", e)
+        self.assertIn("'fingere' lasciato a metà", e)
+        c = buono()
+        c["battute"][1]["voce"] = "Altrove, si picchiano in fila davanti al negozio del paese."
+        self.assertIn("'altrove' è vago", self.errori(c))
+        c = buono()
+        c["battute"][1]["voce"] = "Si disegnano una riga per fingere di averle tutte addosso, ogni giorno."
+        self.assertNotIn("'fingere' lasciato a metà", self.errori(c))
+
     def test_toni_corrado(self):
         """Antonio, 2026-12-04: [angry] gancio, [annoyed] e [sarcastic] corpo, [excited] solo in chiusura."""
         self.assertEqual(self.errori(buono()), "")
