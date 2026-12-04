@@ -206,7 +206,7 @@ id,categoria,idea,formato,fonte,stato,data,cartella,nota
 205,scarpe,Destra e sinistra: per secoli le scarpe erano uguali per tutti e due i piedi,storia,"Wikipedia ""Shoe"" (straights)",libera,,,
 206,scarpe,Le scarpe a punta lunghissima del Medioevo (poulaine) erano limitate per legge,storia,"Wikipedia ""Poulaine""",libera,,,
 207,scarpe,Le chopine veneziane: tacchi alti mezzo metro,storia,"Wikipedia ""Chopine""",libera,,,
-208,scarpe,Luigi XIV vietava i tacchi rossi a chi non era nobile,storia,"Wikipedia ""Louis XIV"" / ""Red heels""",libera,,,
+208,scarpe,Luigi XIV vietava i tacchi rossi a chi non era nobile,storia,"Wikipedia ""Louis XIV"" / ""Red heels""",scartata,2026-12-04,,"Wikipedia: tacco rosso introdotto da Luigi XIII, nessun editto di Luigi XIV verificabile; niente legame vero con Louboutin; tacchi uomini già fatto"
 209,scarpe,La suola rossa di Louboutin: nata con lo smalto dell'assistente,storia,"Wikipedia ""Christian Louboutin""",libera,,,
 210,scarpe,La causa sulla suola rossa (Louboutin contro YSL),storia,"Wikipedia ""Christian Louboutin"" (lawsuit)",libera,,,
 211,scarpe,Le scarpe Oxford: il nome viene dagli studenti,storia,"Wikipedia ""Oxford shoe""",libera,,,
@@ -510,7 +510,7 @@ id,categoria,idea,formato,fonte,stato,data,cartella,nota
 509,divieti,La legge che obbligava a seppellire i morti con vestiti di lana (Inghilterra),storia,"Wikipedia ""Burying in Woollen Acts""",libera,,,
 510,divieti,Le maniche corte vietate in ufficio? Il dress code delle banche,curiosita,notizie dress code,libera,,,
 511,divieti,"Il ""casual Friday"": inventato per vendere camicie hawaiane",storia,"Wikipedia ""Casual Friday"" (Aloha Friday)",libera,,,
-512,divieti,Le borse grandi vietate negli stadi e ai concerti,curiosita,regolamenti eventi,libera,,,
+512,divieti,Le borse grandi vietate negli stadi e ai concerti,curiosita,regolamenti eventi,scartata,2026-12-04,,"nessuna storia con una svolta né un segreto che un ragazzo italiano conosce: è un regolamento, non un racconto"
 513,divieti,"Le scarpe col tacco vietate in alcuni siti archeologici (Grecia, Acropoli)",storia,notizie 2009 divieto tacchi siti archeologici Grecia,libera,,,
 514,divieti,Le infradito vietate a Capri? (ordinanza sul rumore degli zoccoli),curiosita,notizie ordinanza Capri (da verificare),libera,,,"possibile mito: se non regge, fare il reel ""mito o verità"""
 515,divieti,Le ciabatte vietate a Positano/Venezia: le multe ai turisti in costume,curiosita,regolamenti Venezia/Sorrento,libera,,,
@@ -670,7 +670,7 @@ id,categoria,idea,formato,fonte,stato,data,cartella,nota
 669,militare,Le scarpe da ginnastica dei soldati coreani,curiosita,notizie,libera,,,
 670,militare,Le giacche da moto dei corrieri (Perfecto),storia,"Wikipedia ""Perfecto motorcycle jacket""",libera,,,
 671,sport,"La maglia da basket ""canotta"": perché senza maniche",curiosita,storia NBA,libera,,,
-672,sport,I pantaloncini corti NBA erano cortissimi: li allungò Michael Jordan,storia,"storia NBA shorts (Jordan, Fab Five)",libera,,,
+672,sport,I pantaloncini corti NBA erano cortissimi: li allungò Michael Jordan,storia,"storia NBA shorts (Jordan, Fab Five)",fatta,2026-12-04,richieste/2026-12-05-storia-jordan-pantaloncini-3d,
 673,sport,Jordan portava i pantaloncini di North Carolina sotto quelli dei Bulls,storia,Michael Jordan aneddoto,libera,,,
 674,sport,Le fasce per i capelli degli anni 80,curiosita,tendenze,libera,,,
 675,sport,La maglietta di calcio in plastica: perché si appiccica,curiosita,tessuti tecnici,libera,,,
@@ -804,7 +804,7 @@ id,categoria,idea,formato,fonte,stato,data,cartella,nota
 803,icone,Il vestito rosso di Pretty Woman doveva essere nero,storia,notizie costumista Pretty Woman,libera,,,
 804,icone,La giacca di pelle di Danny in Grease,curiosita,cinema,libera,,,
 805,icone,La giacca di Ryan Gosling in Drive (scorpione),curiosita,"Wikipedia ""Drive (2011)""",libera,,,
-806,icone,La felpa di Rocky e la tuta grigia,curiosita,cinema,libera,,,
+806,icone,La felpa di Rocky e la tuta grigia,curiosita,cinema,scartata,2026-12-04,,"Wikipedia Rocky/Sweatpants: nessuna fonte sulla tuta di scena né sul suo effetto sulle tute grigie; la storia verificata è di Stallone, non del capo"
 807,icone,Il papillon di James Bond e lo smoking,curiosita,storia 007,libera,,,
 808,icone,Il maglione natalizio brutto: da vergogna a tradizione,storia,"Wikipedia ""Christmas jumper""",libera,,,
 809,icone,Le Converse di Kurt Cobain e il grunge,storia,"Wikipedia ""Grunge fashion""",libera,,,

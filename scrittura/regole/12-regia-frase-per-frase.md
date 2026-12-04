@@ -104,6 +104,17 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
     `folla`, `pugno`, `matita` (CC0). Nella `cameretta` i `dettaglio` finiscono dietro le pareti: per un oggetto
     da guardare da vicino usa `negozio`. Una folla davanti alla vetrina la copre: comparse ai lati, camera `gruppo`
     su `vetrina` con `tieni: [tu]`.
+  - `pantaloncini` da basket sulla gruccia di Cintre: raso lucido a rombi, elastico col cordino bianco, fascia laterale
+    bianca col filetto, orlo bordato e spacchetto a V; `lungo: 1` larghi al ginocchio, `lungo: 0` cortissimi anni '80;
+    `sotto: true` = dentro gli azzurri di North Carolina (fai: allunga | accorcia | svela: il rosso diventa velo e gli
+    azzurri si accendono | gira | sventola | salta | trema | brilla; `colore`, `bordo`, `svelato: true`). `pallone` da
+    basket con le cuciture vere (`palleggia: true` rimbalza dal fotogramma 0; fai: palleggia | ferma | gira | salta |
+    tiro con `verso`) (2026-12-05, `preset/blocchi/oggetti3d_basket.js`). Set `palazzetto`: campo vero dalla lunetta
+    (personaggi intorno all'origine), canestro col tabellone di vetro dietro (ferro a y 7,9, z -11), LED che scorrono,
+    tribune piene di tifosi che si muovono, stendardi, luce d'arena. Avatar `campione` (23 rosso, pantaloncini lunghi
+    larghi), `cestista80`, `cestista80b`, `cestista80c` (pantaloncini cortissimi), `arbitro`, `tuBasket`; nel vestito
+    `sotto.lungo` / `sotto.corti` per i pantaloncini e `sopra.numero` per la stampa `numero`. Suoni nuovi `fischietto`,
+    `rimbalzo`, `tifo` (CC0).
 - **Protagonista nel finale** (palestra 2026-12-03): l'oggetto con `"protagonista": true` (se manca, quello inquadrato
   dalla prima camera del gancio) torna da solo nella CTA, sotto il cartello, col cast di lato: il finale richiama il
   fotogramma 0. Prima restavano solo cane, velcro, maglietta e Crocs: sneaker, bomber e piumino sparivano.

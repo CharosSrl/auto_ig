@@ -67,6 +67,10 @@ CATALOGO: dict[str, tuple[str, float, float, float, tuple[str, ...]]] = {
     "pugno":      ("punch hit", 0.1, 2, 0.8, ("loop", "music", "kick", "drum")),
     "matita":     ("pencil writing paper", 0.4, 6, 1.6, ("loop", "music", "typing")),
     "esplosione": ("big explosion", 0.6, 10, 2.6, ("loop", "music", "gun", "cartoon", "laser", "rocket", "railgun")),
+    # 2026-12-05, reel dei pantaloncini di Jordan: il palazzetto
+    "fischietto": ("referee whistle", 0.2, 4, 1.0, ("loop", "music", "train", "kettle", "bird")),
+    "rimbalzo":   ("basketball bounce", 0.2, 6, 1.0, ("loop", "music", "dribble")),
+    "tifo":       ("crowd cheer", 1.0, 60, 2.5, ("loop", "music", "countdown")),
 }
 
 

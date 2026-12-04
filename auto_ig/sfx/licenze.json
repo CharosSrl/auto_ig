@@ -348,5 +348,35 @@
     "url_file": "https://cdn.freesound.org/previews/459/459101_8541784-hq.mp3",
     "durata_fonte": 17.598,
     "tenuti_s": 2.5
+  },
+  "fischietto": {
+    "titolo": "Referee whistle sound.wav",
+    "autore": "Rosa-Orenes256",
+    "pagina": "https://freesound.org/people/Rosa-Orenes256/sounds/538422",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/538/538422_11966684-hq.mp3",
+    "durata_fonte": 0.535,
+    "tenuti_s": 1.0
+  },
+  "rimbalzo": {
+    "titolo": "Basketball Bounce",
+    "autore": "vhschool2019",
+    "pagina": "https://freesound.org/people/vhschool2019/sounds/716925",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/716/716925_9589340-hq.mp3",
+    "durata_fonte": 2.5,
+    "tenuti_s": 1.0
+  },
+  "tifo": {
+    "titolo": "Medium crowd cheering 02",
+    "autore": "misjoc",
+    "pagina": "https://freesound.org/people/misjoc/sounds/400586",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/400/400586_3372256-hq.mp3",
+    "durata_fonte": 7.399,
+    "tenuti_s": 2.5
   }
 }

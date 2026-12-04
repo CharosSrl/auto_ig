@@ -4,7 +4,7 @@
 // I personaggi stanno intorno all'origine e guardano verso +z (verso la camera).
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -20,6 +20,7 @@ function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', so
 }
 
 const P = (THREE, c, ex) => plastica(THREE, c, ex);
+const PI = Math.PI, sin = Math.sin;
 function cubo(THREE, g, w, h, d, c, x, y, z, { r = 0.06, ex, ombra = true } = {}) {
   const m = new THREE.Mesh(r ? boxTondo(THREE, w, h, d, r, 2) : new THREE.BoxGeometry(w, h, d), Array.isArray(c) || (c && c.isMaterial) ? c : P(THREE, c, ex));
   m.position.set(x, y, z); m.castShadow = ombra; m.receiveShadow = true; g.add(m); return m;
@@ -869,6 +870,109 @@ const COSTRUTTORI = {
     for (let i = 0; i < 20; i++) { const a = new THREE.Group(); a.position.set(-90 + i * 9 + r() * 4, 0, -64 - r() * 10); g.add(a); cubo(THREE, a, 0.6, 2, 0.6, '#6b4428', 0, 1, 0); const c = new THREE.Mesh(new THREE.ConeGeometry(2, 5, 7), P(THREE, '#3d6b3a', { flatShading: true })); c.position.y = 4; a.add(c); }
     return { cielo: '#a9d4ff', nebbia: ['#f0dcc4', 70, 220] };
   },
+  // palazzetto (2026-12-05, i pantaloncini lunghi di Jordan): il campo da basket visto dalla lunetta. Scala vera
+  // (2,6 unità = 1 m, l'avatar è alto ~2 m): il ferro a 7,9 sopra la linea di fondo, l'area dipinta dal fondo (z -15)
+  // alla lunetta (z 0, dove stanno i personaggi), l'arco da tre; dietro i cartelloni LED, le tribune piene che si
+  // muovono, gli stendardi appesi. Luce da arena: fari bianchi caldi dall'alto, fondo scuro.
+  palazzetto(THREE, g) {
+    const U = 25.6, Z0 = -15, W = 40, D = 80;                                   // pixel per unità; il campo va da z -15 a 65
+    const campo = tela(THREE, 1024, 2048, (c, w, h) => {
+      const r = rnd(12), zpx = (z) => (z - Z0) * U, xpx = (x) => (x + W / 2) * U;
+      for (let x = 0; x < w; x += 22) {                                         // listelli d'acero, giunte sfalsate
+        c.fillStyle = tono('#d9a463', (r() - 0.5) * 0.12); c.fillRect(x, 0, 22, h);
+        c.fillStyle = 'rgba(80,40,10,0.18)'; c.fillRect(x, 0, 1.5, h);
+        for (let y = r() * 300; y < h; y += 260 + r() * 200) c.fillRect(x, y, 22, 1.5);
+      }
+      c.globalAlpha = 0.06; for (let i = 0; i < 9000; i++) { c.fillStyle = r() < 0.5 ? '#000' : '#fff'; c.fillRect(r() * w, r() * h, 3, 1); } c.globalAlpha = 1;
+      const pista = '#b31d2b';
+      // area dipinta e lunetta
+      c.fillStyle = pista; c.fillRect(xpx(-6.35), zpx(-15), 12.7 * U, 15.1 * U);
+      c.strokeStyle = '#ffffff'; c.lineWidth = 9;
+      c.strokeRect(xpx(-6.35), zpx(-15), 12.7 * U, 15.1 * U);
+      c.beginPath(); c.arc(xpx(0), zpx(0.1), 4.7 * U, 0, PI); c.stroke();
+      c.setLineDash([26, 22]); c.beginPath(); c.arc(xpx(0), zpx(0.1), 4.7 * U, PI, 2 * PI); c.stroke(); c.setLineDash([]);
+      // arco da tre (dal ferro, z -10,9) con i due tratti dritti vicino al fondo
+      c.beginPath(); c.moveTo(xpx(-17.2), zpx(-15)); c.lineTo(xpx(-17.2), zpx(-7.3));
+      c.arc(xpx(0), zpx(-10.9), 17.55 * U, PI - 0.21, 0.21, true); c.lineTo(xpx(17.2), zpx(-15)); c.stroke();
+      // semicerchio sotto canestro, linea di fondo, linee laterali, metà campo e cerchio centrale
+      c.beginPath(); c.arc(xpx(0), zpx(-10.9), 3.25 * U, 0, PI); c.stroke();
+      c.lineWidth = 12; c.strokeRect(xpx(-19.4), zpx(-15), 38.8 * U, h);
+      c.beginPath(); c.moveTo(0, zpx(21.4)); c.lineTo(w, zpx(21.4)); c.stroke();
+      c.fillStyle = pista; c.beginPath(); c.arc(xpx(0), zpx(21.4), 4.7 * U, 0, 2 * PI); c.fill(); c.stroke();
+      c.fillStyle = '#ffffff'; c.font = '900 120px system-ui, "DejaVu Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('CNTR', xpx(0), zpx(21.4));
+    });
+    const pav = new THREE.Mesh(new THREE.PlaneGeometry(W, D), new THREE.MeshPhysicalMaterial({ map: campo, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.35 }));
+    pav.rotation.x = -PI / 2; pav.position.set(0, 0.01, Z0 + D / 2); pav.receiveShadow = true; g.add(pav);
+    pavimento(THREE, g, 140, 140, '#2a2c35', 0);                                 // fuori dal campo: pavimento scuro
+    // il canestro: base imbottita, braccio, tabellone di vetro col bordo e il quadrato, ferro arancione e retina
+    const blu = '#1d2b4f';
+    cubo(THREE, g, 2.6, 3.2, 3.4, blu, 0, 1.6, -19.2, { r: 0.4 });
+    cubo(THREE, g, 0.7, 11.6, 0.7, '#cfd3da', 0, 5.8, -19.8, { r: 0.1 });
+    const braccio = cubo(THREE, g, 0.5, 0.5, 7.4, '#cfd3da', 0, 10.6, -16.3, { r: 0.08 }); braccio.rotation.x = -0.18;
+    const vetro = new THREE.Mesh(new THREE.BoxGeometry(4.7, 2.75, 0.08), new THREE.MeshPhysicalMaterial({ color: '#dff1ff', roughness: 0.05, transmission: 0.6, transparent: true, opacity: 0.45, metalness: 0 }));
+    vetro.position.set(0, 9.2, -12.1); g.add(vetro);
+    const bianco = P(THREE, '#ffffff', { roughness: 0.4 });
+    for (const [w, h, x, y] of [[4.8, 0.12, 0, 10.56], [4.8, 0.12, 0, 7.84], [0.12, 2.8, -2.38, 9.2], [0.12, 2.8, 2.38, 9.2],
+      [1.6, 0.09, 0, 9.27], [1.6, 0.09, 0, 8.13], [0.09, 1.2, -0.76, 8.7], [0.09, 1.2, 0.76, 8.7]]) cubo(THREE, g, w, h, 0.1, bianco, x, y, -12.04, { r: 0.02, ombra: false });
+    const arancio = P(THREE, '#ff6a1a', { metalness: 0.4, roughness: 0.35 });
+    const ferro = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.05, 10, 40), arancio); ferro.rotation.x = PI / 2; ferro.position.set(0, 7.9, -11.3); ferro.castShadow = true; g.add(ferro);
+    cubo(THREE, g, 0.3, 0.18, 0.6, arancio, 0, 7.86, -11.9, { r: 0.03 });
+    const rete = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.36, 1.15, 14, 4, true), new THREE.MeshBasicMaterial({ color: '#ffffff', wireframe: true, transparent: true, opacity: 0.85 }));
+    rete.position.set(0, 7.3, -11.3); g.add(rete);
+    // cartelloni LED a bordo campo dietro il fondo
+    const led = tela(THREE, 1024, 64, (c, w, h) => {
+      const col = ['#ce1141', '#1d2b4f', '#f2c230', '#1f7a4a'];
+      for (let i = 0; i < 8; i++) { c.fillStyle = col[i % 4]; c.fillRect(i * w / 8, 0, w / 8, h); c.fillStyle = '#ffffff'; c.font = '900 40px system-ui, "DejaVu Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(i % 2 ? '★ ★ ★' : 'CNTR', i * w / 8 + w / 16, h / 2); }
+    });
+    led.wrapS = THREE.RepeatWrapping; led.repeat.set(3, 1);
+    const tabella = new THREE.Mesh(new THREE.BoxGeometry(60, 1.5, 0.4), [P(THREE, '#111'), P(THREE, '#111'), P(THREE, '#111'), P(THREE, '#111'), new THREE.MeshStandardMaterial({ map: led, emissive: '#ffffff', emissiveMap: led, emissiveIntensity: 0.9 }), P(THREE, '#111')]);
+    tabella.position.set(0, 0.75, -21.5); g.add(tabella);
+    tabella.userData.anima = (t) => { led.offset.x = -t * 0.08; };
+    // tribune: gradoni che salgono dietro il fondo e sui lati, piene di tifosi (instanziati, si muovono)
+    const gradone = P(THREE, '#3a3f4f'), seduta = P(THREE, '#1d2b4f');
+    const tifosi = [];
+    const tribuna = (cx, cz, ry, lungo, file) => {
+      const t = new THREE.Group(); t.position.set(cx, 0, cz); t.rotation.y = ry; g.add(t);
+      for (let i = 0; i < file; i++) {
+        cubo(THREE, t, lungo, 1.3 + i * 1.3, 2.2, gradone, 0, (1.3 + i * 1.3) / 2, -i * 2.2, { r: 0, ombra: false });
+        cubo(THREE, t, lungo, 0.25, 0.7, seduta, 0, 1.4 + i * 1.3, -i * 2.2 + 0.5, { r: 0.05, ombra: false });
+        for (let x = -lungo / 2 + 0.9; x < lungo / 2 - 0.5; x += 1.35) tifosi.push({ t, x: x + (i % 2) * 0.5, y: 1.3 + i * 1.3, z: -i * 2.2 - 0.1, i: tifosi.length });
+      }
+    };
+    tribuna(0, -24, 0, 64, 9);
+    tribuna(-27, 4, PI / 2, 50, 8);
+    tribuna(27, 4, -PI / 2, 50, 8);
+    const r = rnd(31), n = tifosi.length;
+    const corpi = new THREE.InstancedMesh(boxTondo(THREE, 1.0, 1.3, 0.7, 0.12, 2), P(THREE, '#ffffff', { roughness: 0.7 }), n);
+    const teste = new THREE.InstancedMesh(new THREE.SphereGeometry(0.36, 12, 10), P(THREE, '#ffffff', { roughness: 0.6 }), n);
+    const magl = ['#ce1141', '#ce1141', '#ffffff', '#1d1d1f', '#f2c230', '#1d2b4f', '#e9463c', '#7fb2e5'], pelli = ['#ffdcc0', '#f6c7a0', '#e3aa7c', '#c98d5e', '#9c6743', '#6e4429'];
+    const fase = [];
+    tifosi.forEach((q, i) => { corpi.setColorAt(i, new THREE.Color(magl[Math.floor(r() * magl.length)])); teste.setColorAt(i, new THREE.Color(pelli[Math.floor(r() * pelli.length)])); fase.push([r() * 6.28, 0.6 + r() * 1.4, r() < 0.3]); });
+    g.add(corpi, teste);
+    const M4 = new THREE.Matrix4(), v = new THREE.Vector3();
+    const muovi = (tt) => {
+      tifosi.forEach((q, i) => {
+        const [f, vel, salta] = fase[i];
+        const dy = salta ? Math.max(0, sin(tt * 5 * vel + f)) * 0.35 : 0.06 * sin(tt * 2 * vel + f);
+        v.set(q.x, q.y + 0.85 + dy, q.z); q.t.localToWorld(v);
+        M4.makeTranslation(v.x, v.y, v.z); corpi.setMatrixAt(i, M4);
+        M4.makeTranslation(v.x, v.y + 0.95, v.z); teste.setMatrixAt(i, M4);
+      });
+      corpi.instanceMatrix.needsUpdate = true; teste.instanceMatrix.needsUpdate = true;
+    };
+    g.updateMatrixWorld(true); muovi(0);
+    corpi.userData.anima = muovi; corpi.frustumCulled = false; teste.frustumCulled = false;
+    // stendardi dei campionati appesi sopra le tribune: rossi col bordo d'oro e le stelle
+    const stend = tela(THREE, 128, 256, (c, w, h) => {
+      c.fillStyle = '#ce1141'; c.fillRect(0, 0, w, h); c.fillStyle = '#e8c35a'; c.fillRect(0, 0, w, 10); c.fillRect(0, h - 14, w, 14); c.fillRect(0, 0, 8, h); c.fillRect(w - 8, 0, 8, h);
+      c.font = '900 44px system-ui, "DejaVu Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('★', w / 2, h * 0.32); c.fillText('★ ★', w / 2, h * 0.6);
+    });
+    for (const x of [-21, -14, -7, 7, 14, 21]) { const b = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 6.4), P(THREE, '#ffffff', { map: stend, side: THREE.DoubleSide })); b.position.set(x, 21, -30); g.add(b); }
+    // fari dell'arena: pannelli accesi in alto
+    const faro = P(THREE, '#ffffff', { emissive: '#fff4dc', emissiveIntensity: 2.4 });
+    for (const x of [-24, -12, 0, 12, 24]) for (const z of [-14, 6]) cubo(THREE, g, 4, 0.4, 2, faro, x, 30, z, { r: 0.05, ombra: false });
+    return { cielo: '#12141c', nebbia: ['#1a1c26', 70, 170], interno: true };
+  },
   deposito(THREE, g) {
     // asfalto con le strisce dei parcheggi e qualche chiazza bagnata (luce dell'alba che ci si specchia)
     const asf = tela(THREE, 1024, 1024, (c, w, h) => {
@@ -958,6 +1062,9 @@ export const UMORI = {
   deposito: { sole: ['#ffb898', 2.4, [-30, 7, -26]], cielo: ['#1c2747', '#f0946a'], hemi: ['#7d8fc4', '#3b3d47', 0.85], fill: ['#9fb4ff', 0.55], contro: ['#ffb07a', 1.9],
     nebbia: '#6c6a86', post: { caldo: 0.55, freddo: 0.85, bloom: 0.7, esposizione: 1.1 } },
   kingston: { ...TRAMONTO, sole: ['#ffae5e', 4.4, [-26, 12, 24]], nebbia: '#f6c896', post: { caldo: 0.95, freddo: 0.4, bloom: 0.55 } }, newyork: { ...TRAMONTO, nebbia: '#efcfb0' },
+  // palazzetto: fari d'arena bianchi e caldi dall'alto davanti, controluce dalle tribune, fondo scuro, bagliore sui LED
+  palazzetto: { sole: ['#fff0d8', 3.0, [-10, 30, 22]], cielo: ['#0e1018', '#2a2433'], hemi: ['#ffe9cc', '#5a3e2a', 0.75], fill: ['#a9bbff', 0.35], contro: ['#ffe0b8', 1.8],
+    nebbia: '#1a1c26', post: { caldo: 0.7, freddo: 0.35, bloom: 0.45, vignetta: 0.35, esposizione: 0.9 } },
   cameretta: INTERNO, aula: INTERNO, ufficio: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
   tg: { post: { caldo: 0.2, freddo: 0.3, bloom: 0.55, vignetta: 0.25 } }, quiz: { post: { caldo: 0.3, bloom: 0.6 } }, macro: { post: { caldo: 0.2, bloom: 0.6 } },
 };
@@ -1014,6 +1121,8 @@ export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
     else if (U === TRAMONTO || U === UMORI.nave || nome === 'bosco' || nome === 'base' || nome === 'parigi' || nome === 'londra' || nome === 'kingston' || nome === 'newyork') vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
     else if (U.post && INTERNO.post === U.post || nome === 'negozio') vive.push(particelle(THREE, scene, { n: 220, colore: '#ffe2b0', size: 0.06, cade: -0.05, deriva: 0.7, opacita: 0.5, box: [-12, 12, 1, 12, -10, 12] }));
   }
+  if (nome === 'palazzetto' && U && o.particelle !== false) vive.push(particelle(THREE, scene, { n: 220, colore: '#fff0d0', size: 0.06, cade: -0.05, deriva: 0.8, opacita: 0.5, box: [-16, 16, 1, 14, -12, 12] }));
+  g.traverse((x) => { if (x.userData.anima) vive.push(x.userData.anima); });   // animazioni del set (tifosi, LED)
   // bandiere che sventolano (parigi): l'onda cresce verso il bordo libero, deterministica dal tempo
   g.traverse((o) => (o.userData.bandiere || []).forEach((fl) => {
     const pa = fl.geometry.attributes.position, x0 = pa.array.slice();

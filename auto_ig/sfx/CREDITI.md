@@ -34,6 +34,7 @@ Scaricati con `python -m auto_ig.sfx.scarica` (2026-12-01): ricerca su Openverse
 | `ding.wav` | [Ping Ping.wav](https://freesound.org/people/MATRIXXX_/sounds/445058) (freesound) | MATRIXXX_ | CC0 |
 | `elicottero.wav` | [Helicopter](https://freesound.org/people/alegemaate/sounds/413655) (freesound) | alegemaate | CC0 |
 | `esplosione.wav` | [big explosion](https://freesound.org/people/lowpolygon/sounds/654171) (freesound) | lowpolygon | CC0 |
+| `fischietto.wav` | [Referee whistle sound.wav](https://freesound.org/people/Rosa-Orenes256/sounds/538422) (freesound) | Rosa-Orenes256 | CC0 |
 | `folla.wav` | [Crowd Screaming](https://freesound.org/people/DigestContent/sounds/459101) (freesound) | DigestContent | CC0 |
 | `forbici.wav` | [Scissors2.wav](https://freesound.org/people/Godowan/sounds/240474) (freesound) | Godowan | CC0 |
 | `fuoco.wav` | [Waving Torch.wav](https://freesound.org/people/spookymodem/sounds/249809) (freesound) | spookymodem | CC0 |
@@ -47,6 +48,7 @@ Scaricati con `python -m auto_ig.sfx.scarica` (2026-12-01): ricerca su Openverse
 | `passi.wav` | [footsteps - wood stairs 03.wav](https://freesound.org/people/Anthousai/sounds/398783) (freesound) | Anthousai | CC0 |
 | `porta.wav` | [door - open 01.wav](https://freesound.org/people/Anthousai/sounds/398750) (freesound) | Anthousai | CC0 |
 | `pugno.wav` | [Punch Hit 1.wav](https://freesound.org/people/joe_anderson22/sounds/439747) (freesound) | joe_anderson22 | CC0 |
+| `rimbalzo.wav` | [Basketball Bounce](https://freesound.org/people/vhschool2019/sounds/716925) (freesound) | vhschool2019 | CC0 |
 | `risveglio.wav` | [Fantasy_ui_Button_3.wav](https://freesound.org/people/ZenithInfinitiveStudios/sounds/376745) (freesound) | ZenithInfinitiveStudios | CC0 |
 | `rullo.wav` | [drum roll](https://freesound.org/people/owowowwo/sounds/197763) (freesound) | owowowwo | CC0 |
 | `salita.wav` | [reversed riser .wav](https://freesound.org/people/NOTOTO84/sounds/275512) (freesound) | NOTOTO84 | CC0 |
@@ -54,6 +56,7 @@ Scaricati con `python -m auto_ig.sfx.scarica` (2026-12-01): ricerca su Openverse
 | `stoffa.wav` | [Jacket/Cloth Rustle 4](https://freesound.org/people/brandondelehoy/sounds/494788) (freesound) | brandondelehoy | CC0 |
 | `strappo.wav` | [Velcro_fast.aif](https://freesound.org/people/tmkappelt/sounds/85709) (freesound) | tmkappelt | CC0 |
 | `tela.wav` | [Fabric Flap.wav](https://freesound.org/people/akennedybrewer/sounds/389170) (freesound) | akennedybrewer | CC0 |
+| `tifo.wav` | [Medium crowd cheering 02](https://freesound.org/people/misjoc/sounds/400586) (freesound) | misjoc | CC0 |
 | `timbro.wav` | [Stamp](https://freesound.org/people/kermite607/sounds/362624) (freesound) | kermite607 | CC0 |
 | `vento.wav` | [Wind gust](https://freesound.org/people/wintuh/sounds/471854) (freesound) | wintuh | CC0 |
 | `vetro.wav` | [Glass Clinking 2.mp3](https://freesound.org/people/antwash/sounds/118563) (freesound) | antwash | CC0 |

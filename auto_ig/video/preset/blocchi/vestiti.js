@@ -3,11 +3,13 @@
 //   SOPRA: tshirt, canotta, felpa, camicia, giacca, tuta, maglione, piumino (2026-12-01: canali trapuntati lucidi + collo alto),
 //          bomber (2026-12-03: MA-1, nylon con le pieghe, coste in vita/polsi/collo, zip, tasche a patta, taschino sulla
 //          manica; colore2 = coste; `rovescio: true` = messo al contrario, arancione fuori, senza tasche)        stampa: logo, cuore, stella, righe, smile, numero, fulmine
-//   SOTTO: jeans, pantaloni, tuta, pantaloncini, gonna, cargo
+//   SOTTO: jeans, pantaloni, tuta, pantaloncini, gonna, cargo (pantaloncini: `corti: true` = attillati anni '80 a metà
+//          coscia, `lungo: true` = da basket larghi fino al ginocchio con guscio 3D, 2026-12-05); SOPRA `numero` = il numero
+//          della stampa 'numero' (default 23)
 //   Settecento (2026-12-04, sanculotti): SOPRA marsina (giacca lunga coi bottoni, gilet colore2, paramani, falde 3D e
 //   jabot di pizzo) e carmagnola (giacchetta corta da lavoro); SOTTO culotte (calzoni al ginocchio con la fascia
 //   abbottonata, sotto le calze `calze`) e pantaloni `righe: true` (righe verticali colore2)
-import { FACCE, tela, tono, plastica } from './geometria.js';
+import { FACCE, tela, tono, plastica, boxTondo } from './geometria.js';
 
 export const SOPRA = ['tshirt', 'canotta', 'felpa', 'camicia', 'giacca', 'tuta', 'maglione'];   // piumino solo nelle ricette, non nelle comparse
 export const SOTTO = ['jeans', 'pantaloni', 'tuta', 'pantaloncini', 'gonna', 'cargo'];
@@ -28,7 +30,7 @@ function cucitura(ctx, x1, y1, x2, y2, col) {
 }
 function tondoRett(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.roundRect(x, y, w, h, r); }
 
-function stampa(ctx, cx, cy, s, tipo, col, col2) {
+function stampa(ctx, cx, cy, s, tipo, col, col2, num = '23') {
   ctx.save(); ctx.translate(cx, cy);
   ctx.fillStyle = col; ctx.strokeStyle = col; ctx.lineJoin = 'round';
   switch (tipo) {
@@ -49,7 +51,7 @@ function stampa(ctx, cx, cy, s, tipo, col, col2) {
       ctx.strokeStyle = col2; ctx.lineWidth = s * 0.06; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, 0, s * 0.24, 0.3, Math.PI - 0.3); ctx.stroke(); break;
     case 'numero':
       ctx.font = `900 ${s * 0.75}px system-ui, "DejaVu Sans", sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-      ctx.lineWidth = s * 0.06; ctx.strokeStyle = col2; ctx.strokeText('23', 0, 0); ctx.fillText('23', 0, 0); break;
+      ctx.lineWidth = s * 0.06; ctx.strokeStyle = col2; ctx.strokeText(num, 0, 0); ctx.fillText(num, 0, 0); break;
     case 'fulmine':
       ctx.beginPath(); [[0.1, -0.5], [-0.3, 0.05], [-0.02, 0.05], [-0.12, 0.5], [0.3, -0.08], [0.02, -0.08]].forEach(([x, y]) => ctx.lineTo(x * s, y * s));
       ctx.closePath(); ctx.fill(); break;
@@ -185,9 +187,9 @@ function busto(ctx, w, h, faccia, r) {
     ctx.fillStyle = '#e8e8e8'; tondoRett(ctx, w / 2 - 5, h * 0.08, 10, 22, 3); ctx.fill();
   }
   if (so.stampa && so.stampa !== 'righe' && front && so.tipo !== 'camicia') {
-    stampa(ctx, w / 2, so.tipo === 'felpa' ? h * 0.33 : h * 0.42, w * 0.34, so.stampa, so.colore2 || '#ffffff', c);
+    stampa(ctx, w / 2, so.tipo === 'felpa' ? h * 0.33 : h * 0.42, w * 0.34, so.stampa, so.colore2 || '#ffffff', c, so.numero);
   }
-  if (back && so.stampa === 'numero') stampa(ctx, w / 2, h * 0.42, w * 0.5, 'numero', so.colore2 || '#fff', c);
+  if (back && so.stampa === 'numero') stampa(ctx, w / 2, h * 0.42, w * 0.5, 'numero', so.colore2 || '#fff', c, so.numero);
 }
 
 // ---------- braccio ----------
@@ -235,7 +237,7 @@ function gamba(ctx, w, h, faccia, r, lato) {
   ctx.fillStyle = pelle; ctx.fillRect(0, 0, w, h);
   if (faccia === 'sotto') { ctx.fillStyle = '#333'; ctx.fillRect(0, 0, w, h); return; }
   if (so.tipo === 'gonna') return;                         // le gambe restano pelle (o calze), la gonna è 3D
-  const fine = so.tipo === 'pantaloncini' ? h * 0.42 : so.tipo === 'culotte' ? h * 0.52 : h;
+  const fine = so.tipo === 'pantaloncini' ? h * (so.lungo ? 0.62 : so.corti ? 0.2 : 0.42) : so.tipo === 'culotte' ? h * 0.52 : h;
   if (faccia === 'sopra') { ctx.fillStyle = c; ctx.fillRect(0, 0, w, h); return; }
   if (so.tipo === 'culotte') {                           // calze di seta dal ginocchio in giù, con un filo di lucido
     const cz = so.calze || '#f3efe6', gc = ctx.createLinearGradient(0, 0, w, 0);
@@ -327,6 +329,14 @@ export function pezziVestiti(THREE, r, av) {
     f.scale.z = 0.64; f.position.set(0, -0.52, 0); f.castShadow = true; av.anca.add(f); out.push(f);
     const pizzo = plastica(THREE, '#fbf8f1', { roughness: 0.8 });
     for (let i = 0; i < 3; i++) { const j = new THREE.Mesh(new THREE.ConeGeometry(0.2 - i * 0.03, 0.34, 10, 1, true), pizzo); j.position.set(0, 1.86 - i * 0.2, 0.53); j.rotation.x = -0.5; av.busto.add(j); out.push(j); }
+  }
+  if (r.sotto.tipo === 'pantaloncini' && r.sotto.lungo) {   // pantaloncini da basket larghi (2026-12-05): un guscio più largo
+    const so = r.sotto, raso = plastica(THREE, so.colore, { roughness: 0.38 }), bordo = plastica(THREE, so.colore2 || '#ffffff', { roughness: 0.4 });
+    for (const [lato, gr] of [[-1, av.gambaS], [1, av.gambaD]]) {
+      const m = new THREE.Mesh(boxTondo(THREE, 1.16, 1.3, 1.18, 0.1), raso); m.position.set(lato * 0.03, -0.62, 0); m.castShadow = true; gr.add(m); out.push(m);
+      const fascia = new THREE.Mesh(boxTondo(THREE, 0.05, 1.26, 0.34, 0.02), bordo); fascia.position.set(lato * 0.6, -0.62, 0); gr.add(fascia); out.push(fascia);
+      const orlo = new THREE.Mesh(boxTondo(THREE, 1.2, 0.1, 1.22, 0.04), bordo); orlo.position.set(lato * 0.03, -1.24, 0); gr.add(orlo); out.push(orlo);
+    }
   }
   if (r.sotto.tipo === 'gonna') {
     const g = new THREE.CylinderGeometry(1.08, 1.4, 1.0, 32, 1, false);
