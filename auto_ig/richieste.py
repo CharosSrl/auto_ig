@@ -295,7 +295,8 @@ def _parametri(data: dict, righe: list, sentences: list, seconds: float, cz, bt,
             "outfit": str(data.get("outfit") or ""),
             "cornice": str(data.get("cornice") or ""),   # preset cornice della foto (foto2d.js)
             "mascotte": "1" if data.get("mascotte") is True else "0",
-            "narratore": narra}
+            "narratore": narra,
+            "stile": str(data.get("stile") or "")}   # filtro del 3D: film (base) | fumetto | pixel (post.js)
 
 
 def fotogrammi(folder: Path, tempi: list[float] | None = None, ogni: float = 0.7, quality: str = "bozza",

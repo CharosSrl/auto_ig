@@ -21,6 +21,14 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
   Se `suono` manca, l'azione prende il suo suono naturale (`regia3d.SUONO_FAI`); `"suono": false` la lascia muta.
   Il build avvisa con "avviso suono" se un effetto non si sente, copre la voce o ne pesta un altro: va sistemato.
   Vale la skill `regia-reel` §2.
+- **Stile fumetto, di base dal 2026-12-05** (Antonio, sui tre filtri provati: "2 FUMETTO è bellissimo"): `post.js`
+  disegna contorni scuri (il colore stesso, scurito) da profondità e normali e una luce a 3 bande nette sugli oggetti.
+  `stile` nella richiesta: `fumetto` (base) | `film` (quello di prima) | `pixel` (pixel grossi e retino, rende
+  illeggibili le scritte piccole). Sottotitoli e cartello finale stanno sopra, nitidi.
+- **Niente compenetrazioni** (Antonio 2026-12-05: "attento alle collisioni tra oggetti e persone. va bene se si toccano
+  ma niente compenetrazioni"): `preset/blocchi/collisioni.js` controlla ogni fotogramma persona ↔ persona, persona ↔
+  oggetto di scena e persona ↔ mobili del set (scatole orientate, toccarsi entro 0,14 va bene; pavimento escluso).
+  "avviso compenetrazione: A ↔ B" del build si sistema prima di consegnare: si sposta chi entra, o si cambia posa.
 - **Luce da film** (2026-12-01, studio del reel Roblox): ogni set ha la sua ora del giorno
   (`ambienti.js` → `UMORI`):
   - tramonto dorato in città, al parco e in nave;
@@ -120,7 +128,9 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
     armadietti verdi numerati (due aperti con maglia e asciugamano), panca davanti a z 0 e panca dietro a z -5,5 alte
     giuste per la posa `seduto` (chi si siede va a `dove: [x, 0]`), lavagna con lo schema, asciugamani, cesto dei palloni,
     scatole delle scarpe, lampade accese; `insegna` (di base SPOGLIATOIO). Chi sta in piedi va davanti alla panca (z ≥ 3).
-    Tieni i personaggi ad almeno 3,5 unità l'uno dall'altro: più vicini, braccia e corpi si compenetrano.
+    Tieni i personaggi ad almeno 3,5 unità l'uno dall'altro (seduti sulla panca, con gesti: 4,5): più vicini, braccia e
+    corpi si compenetrano. Chi è `seduto` resta seduto anche quando fa un gesto (esulta, indica, facepalm muovono solo
+    braccia e testa) e nel finale balla da seduto; per alzarsi si cammina con `da`/`a`.
   - `tiro`, la scena dei jeans tirati: i jeans in aria a gambe aperte, una fune da ogni orlo a un mulo, i muli girati in
     direzioni opposte (`dist` = metà distanza, default 9,5; `ry` per girare la fila; `tirando: true` tira dal fotogramma 0;
     fai: tira | strappa: i jeans si aprono in due con fili e pezzetti di stoffa, le metà volano coi muli | raglia;

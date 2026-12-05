@@ -33,6 +33,7 @@ import { mescolaPose, easeInOut } from '../preset/blocchi/pose.js';
 import { creaEffetto } from '../preset/blocchi/effetti.js';
 import { creaOggetto } from '../preset/blocchi/oggetti3d.js';
 import { creaPost } from '../preset/blocchi/post.js';
+import { creaCollisioni } from '../preset/blocchi/collisioni.js';
 
 const ESEMPIO = [
   { tipo: 'gancio', titolo: 'Stesse scarpe ogni giorno?', evidenzia: 'scarpe', scena3d: { set: 'cameretta', cast: [{ chi: 'tu', da: [-4, -6], a: [0, 1.5], espr: 'felice' }], camera: { tipo: 'dalBasso', chi: 'tu' } } },
@@ -78,7 +79,8 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
     if ((!d.cast || !d.cast.length) && s.tipo === 'cta' && i > 0) {
       const prima = REGIA_PREC[i - 1];
       d.set = prima.set;
-      d.cast = prima.cast.map((c, k) => ({ chi: c.chi, dove: c.a || c.dove || [k ? 2.4 : -2.2, 1.5], ry: k ? -0.3 : 0.3, posa: 'balla', espr: 'risata' }));
+      d.cast = prima.cast.map((c, k) => ({ chi: c.chi, dove: c.a || c.dove || [k ? 2.4 : -2.2, 1.5], ry: k ? -0.3 : 0.3, posa: 'balla', espr: 'risata',
+        seduto: c.posa === 'seduto' && !(c.da && c.a) }));   // chi era seduto balla da seduto (non dentro la panca)
       d.oggetti = (prima.oggetti || []).filter((o) => ['cane', 'scarpaVelcro', 'maglietta', 'crocs'].includes(o.tipo)).map((o) => ({ ...o, entra: null, azioni: [], da: null, a: null, dove: o.a || o.dove }));   // il cane resta a far festa
       d.camera = d.cast.length > 1 ? { tipo: 'gruppo', chi: d.cast[0].chi, verso: d.cast[1].chi, dist: 24 } : { tipo: 'figura', chi: d.cast[0].chi, dist: 22 };
       // palestra 2026-12-03: prima sneaker, bomber, anfibio e piumino sparivano nel finale (lista fissa qui sopra).
@@ -90,7 +92,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
         // chi balla si mette accanto all'oggetto (prima restava dov'era e la camera doveva allargarsi tantissimo);
         // al massimo due: con quattro in fila (sanculotti) la camera si apriva e l'oggetto diventava un puntino
         d.cast = d.cast.slice(0, 2);
-        d.cast.forEach((c, k) => { c.dove = [dP[0] - 4.5 - k * 3, (dP.length > 2 ? dP[2] : dP[1]) + 1.5]; c.ry = 0.5; });
+        d.cast.forEach((c, k) => { c.dove = [dP[0] - 4.5 - k * 3, (dP.length > 2 ? dP[2] : dP[1]) + 1.5]; c.ry = 0.5; c.seduto = false; });
         d.camera = { ...P.cam, al: 0, parola: undefined, suono: undefined, sopra: undefined, dist: Math.max(P.cam.dist || 9, 16), fov: 48, tieni: d.cast.map((c) => c.chi) };
       }
       d.camera = { ...d.camera, zona: ZONA_CTA };   // tutto sotto il cartello, che prima copriva la faccia di chi balla
@@ -135,7 +137,8 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
 
   const cam = new THREE.PerspectiveCamera(38, 1080 / 1920, 0.1, 500);
   // luce da film (2026-12-01): bagliore, grading caldo, vignetta e grana; ?post=0 per il render "piatto" di prima
-  const POST = p.post === '0' ? null : creaPost(THREE, renderer);
+  const POST = p.post === '0' ? null : creaPost(THREE, renderer, { stile: p.stile || 'fumetto' });   // stile: fumetto (base dal 2026-12-05) | film | pixel
+  const COLL = creaCollisioni(THREE);
   const tela = G.tela2d(THREE, renderer), ctx = tela.ctx;
   tela.scene.children[0].material.transparent = true;
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -156,6 +159,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
       d.cast.forEach((c, k) => {
         const av = avatar(c.chi); if (av.root.parent !== scene) scene.add(av.root);
         const seme = k * 3 + c.chi.length;
+        av.seduto = (c.seduto || c.posa === 'seduto') && !(c.da && c.a);   // gesti da seduto: le gambe restano sulla panca
         let posa = c.posa || 'fermo', o = { u: 1, energia: 0.7 }, espr = c.espr || 'neutra', sg = c.sguardo ?? 0;
         if (c.da && c.a) {                         // cammina da → a: easing all'avvio e all'arrivo, piedi che non scivolano
           const tp = c.parte?.al ?? 0, tc = c.durata ?? (dur - tp) * 0.85, kk = easeInOut(Math.max(0, Math.min(1, (lt - tp) / tc)));
@@ -240,6 +244,11 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
       const comparse = stretto ? [] : d.cast.filter((c) => !tenuti.has(c.chi)).map((c) => box(avatar(c.chi).root, c.chi + ' (comparsa)')).filter(Boolean);
       tagliati.push(...comparseTagliate(THREE, cam, comparse));
       if (tagliati.length) (window.tagliati ||= []).push({ t: +t.toFixed(2), cosa: tagliati });
+      // compenetrazioni persona↔persona, persona↔oggetto, persona↔set (toccarsi va bene; Antonio 2026-12-05)
+      const presentiAv = Object.fromEntries(d.cast.map((c) => [c.chi, avatar(c.chi)]));
+      const vistiOg = Object.fromEntries(Object.entries(OG).filter(([, o]) => o.gruppo.visible && o.gruppo.parent));
+      const dentro = COLL.controlla(scene, presentiAv, vistiOg);
+      if (dentro.length) (window.compenetrati ||= []).push({ t: +t.toFixed(2), cosa: dentro });
       // 1) scena 3D
       renderer.autoClear = true; if (POST) POST.render(scene, cam, t); else renderer.render(scene, cam); renderer.autoClear = false;
 

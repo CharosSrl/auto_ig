@@ -49,3 +49,9 @@ spogliatoi no? e poi i personaggi si compenetrano". Poi: "per il futuro ricorda 
 di creare nuove scene e nuovi oggetti se proprio ti servono". Lezioni: la frase dice il fatto intero ("per quel nome non
 prese un soldo"); il posto che la voce nomina è quello che si vede, e se manca si costruisce (set `spogliatoio`);
 personaggi ad almeno 3,5 unità l'uno dall'altro.
+
+**2026-12-05, filtri e compenetrazioni.** Dopo il reel del trapano di @engineeredwithin1 (3D vero con filtro pixel art,
+non AI) Antonio ha visto tre filtri sul reel Converse: "2 FUMETTO è bellissimo ma oltre alle collisioni tra le persone,
+attento alle collisioni tra oggetti e persone. va bene se si toccano ma niente compenetrazioni… nella terza immagine il
+giocatore si compenetra con la panchina". Lezioni: stile fumetto di base; il build controlla le compenetrazioni con
+oggetti e set; un gesto da seduto non raddrizza le gambe dentro la panca, e nel finale chi è seduto balla da seduto.

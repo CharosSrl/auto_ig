@@ -96,6 +96,11 @@ Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" co
 - Ogni azione ha il suo suono (naturale se manca, `"suono": false` per toglierlo, `liv` vale solo con `suono`
   scritto). Un suono non deve pestare un altro né la voce.
 - Tutto intero nella zona sicura (la camera si adatta); oggetti larghi: più `dist` o `zona {y0, y1}`.
+- **Niente compenetrazioni** (Antonio 2026-12-05): persone con persone, oggetti e mobili si possono toccare, mai entrare
+  l'una nell'altra. "avviso compenetrazione" del build = si sposta o si cambia posa prima di consegnare. Personaggi a
+  ≥ 3,5 unità (seduti con gesti: 4,5); chi è `seduto` resta seduto anche quando gesticola.
+- **Stile fumetto di base** (contorni scuri + luce a bande, `post.js`; Antonio: "è bellissimo"). `stile: film | pixel`
+  nella richiesta solo se Antonio lo chiede.
 - Avatar a blocchi; l'oggetto della storia è quello dettagliato del catalogo. Il "tu" ha un avatar `tu*`.
 - **Scritte su cartelli, etichette, riviste, insegne, timbri** (Antonio 2026-12-05: "i testi vanno out of border e i
   cartelli sono praticamente vuoti"): passano tutte dalla classe `Scritta` di `preset/blocchi/scritte.js`, mai

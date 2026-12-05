@@ -140,6 +140,9 @@ function calcola(nome, t, o = {}) { return (POSE[nome] || POSE.fermo)(t, o); }
 
 function imposta(av, p) {
   const b = av.base;
+  // chi è seduto resta seduto: un gesto (esulta, indica, facepalm…) muove braccia e testa, le gambe restano sulla panca
+  // (Antonio 2026-12-05: "il giocatore si compenetra con la panchina"). Per alzarsi si cammina (da → a).
+  if (av.seduto) { p = { ...p, gSx: -PI / 2, gDx: -PI / 2, gSz: 0, gDz: 0, x: 0, ry: 0, y: Math.min(p.y, 0.04), sy: Math.min(p.sy, 1.02) }; }
   av.root.position.set(b.x + p.x * Math.cos(b.ry), b.y + p.y, b.z - p.x * Math.sin(b.ry));
   av.root.rotation.y = b.ry + p.ry;
   const s = p.sy; av.root.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s));
