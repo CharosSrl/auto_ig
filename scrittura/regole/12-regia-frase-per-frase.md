@@ -123,7 +123,7 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
     `jeans` a cinque tasche sulla gruccia di Cintre (denim col twill, cuciture arancioni, rivetti e bottone di rame,
     risvolto con la cimosa, la pezza di cuoio dietro coi due cavalli, nessun logo né scritta; fai: retro | fronte | gira |
     sventola | salta | trema | brilla | strappa). `pezza` di cuoio grande col disegno impresso dei due cavalli (gira, salta,
-    brilla, trema). `mulo` a blocchi come il cane (da → a; raglia, scalcia, tira). `assegno` del rimborso (vola con `da`,
+    brilla, trema). `mulo` a blocchi come il cane (da → a; raglia, scalcia, tira). `assegno` del rimborso (`nome`, `cifra`, `luogo` in testa, `numero`; vola con `da`,
     invisibile prima; sventola, brilla, gira) (2026-12-05, `preset/blocchi/oggetti3d_jeans.js`). Set `maui` (paese di
     piantagione alle Hawaii: emporio, canna da zucchero, palme, vulcano) e `sanfrancisco` (l'ufficio con l'insegna della
     città e lo scaffale di jeans). Avatar `gestore` (anni '40, cappello di paglia) e `impiegato`. Suoni nuovi `raglio`,

@@ -440,8 +440,9 @@ function texAssegno(THREE, d) {
     c.strokeStyle = '#4c7d5a'; c.lineWidth = 6; c.strokeRect(14, 14, w - 28, h - 28);
     c.lineWidth = 1.5; c.strokeRect(26, 26, w - 52, h - 52);
     c.fillStyle = '#2e4d38';
-    c.font = 'bold 34px Georgia, serif'; c.fillText('SAN FRANCISCO, CALIF.', 50, 82);
-    c.font = '26px Georgia, serif'; c.fillText('No. 1942', w - 190, 82);
+    new Scritta(c, 'assegno (luogo)', { famiglia: FONT.serif, peso: 700 }).scrivi(d.luogo || 'SAN FRANCISCO, CALIF.', { x: 50, y: 52, w: w - 300, h: 42 }, { righe: 1, max: 34, allinea: 'left', colore: '#2e4d38' });
+    new Scritta(c, 'assegno (numero)', { famiglia: FONT.serif, peso: 400 }).scrivi(d.numero || 'No. 1942', { x: w - 200, y: 58, w: 160, h: 34 }, { righe: 1, max: 26, allinea: 'left', colore: '#2e4d38' });
+    c.textAlign = 'left'; c.textBaseline = 'alphabetic'; c.fillStyle = '#2e4d38';
     c.font = '24px Georgia, serif'; c.fillText('PAY TO THE', 50, 175); c.fillText('ORDER OF', 50, 203);
     c.fillRect(190, 205, w - 450, 2);
     new Scritta(c, 'assegno (nome)', { famiglia: FONT.corsivo, peso: 400 }).scrivi(d.nome || 'John Moodie', { x: 200, y: 150, w: w - 470, h: 54 }, { righe: 1, max: 50, stile: 'italic', allinea: 'left', colore: '#1d2f6b' }); c.textAlign = 'left'; c.textBaseline = 'alphabetic';

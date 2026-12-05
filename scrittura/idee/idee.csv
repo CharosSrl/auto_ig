@@ -183,7 +183,7 @@ id,categoria,idea,formato,fonte,stato,data,cartella,nota
 182,scarpe,Il nome Nike viene dalla dea greca della vittoria e lo swoosh costò 35 dollari,storia,"Wikipedia ""Nike, Inc.""; ""Swoosh"" (Carolyn Davidson)",libera,,,
 183,scarpe,La prima suola Nike fatta nella piastra per waffle della moglie,storia,"Wikipedia ""Bill Bowerman""",libera,,,
 184,scarpe,Adidas e Puma: due fratelli litigano e dividono una città in due,storia,"Wikipedia ""Adolf Dassler""; ""Rudolf Dassler""; Herzogenaurach",libera,,,
-185,scarpe,Le Converse All Star prendono il nome da un giocatore che le vendeva (Chuck Taylor),storia,"Wikipedia ""Chuck Taylor (salesman)""",libera,,,
+185,scarpe,Le Converse All Star prendono il nome da un giocatore che le vendeva (Chuck Taylor),storia,"Wikipedia ""Chuck Taylor (salesman)""",fatta,2026-12-05,richieste/2026-12-06-converse-all-star-prendono-nome-3d,
 186,scarpe,Le Stan Smith: prima si chiamavano Haillet,storia,"Wikipedia ""Adidas Stan Smith""",libera,,,
 187,scarpe,Le Superstar di Adidas: la punta a conchiglia e i Run-DMC,storia,"Wikipedia ""Adidas Superstar""",libera,,,
 188,scarpe,Le Air Force 1: la prima scarpa da basket con l'aria,storia,"Wikipedia ""Nike Air Force 1""",libera,,,
@@ -816,7 +816,7 @@ id,categoria,idea,formato,fonte,stato,data,cartella,nota
 815,icone,I Dr. Martens dei punk: le compravano le signore prima,storia,(FATTO: reel DM),fatta,2026-11-24,richieste/2026-11-24-scalpore-dr-martens-casalinghe,
 816,icone,Il bomber degli skinhead e il cambio di significato,storia,"Wikipedia ""Skinhead"" (tono neutro)",libera,,,
 817,icone,I mod e il parka con il bersaglio,storia,"Wikipedia ""Mod (subculture)""",libera,,,
-818,icone,I teddy boy,storia,"Wikipedia ""Teddy Boy""",libera,,,
+818,icone,I teddy boy,storia,"Wikipedia ""Teddy Boy""",scartata,2026-12-05,,segreto non famoso per un sedicenne italiano
 819,icone,I paninari e il Moncler,storia,"Wikipedia ""Paninaro""",libera,,,
 820,icone,Gli emo: frangetta e skinny,storia,"Wikipedia ""Emo"" (moda)",libera,,,
 821,icone,Gli hippie e i pantaloni a zampa,storia,"Wikipedia ""Hippie"" (moda)",libera,,,
