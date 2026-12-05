@@ -114,8 +114,7 @@ class TestTelegram(Base):
         f = self.make()
         richieste.build(f, render_fn=self.render, speak_fn=fake_speak)
         mandati = []
-        app = create_app(self.qf, self.md, Config("", "", "v23.0", "https://cdn/media/"), github_fn=lambda: {},
-                         sync_fn=lambda: "", req_dir=self.base, telegram_fn=mandati.append)
+        app = create_app(self.qf, self.md, Config("", "", "v23.0", "https://cdn/media/"), req_dir=self.base, telegram_fn=mandati.append)
         app.testing = True
         c = app.test_client()
         self.assertIn("Manda su Telegram", c.get("/video").data.decode())

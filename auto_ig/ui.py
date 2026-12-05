@@ -9,14 +9,13 @@ from __future__ import annotations
 import json
 import os
 import threading
-import time
 from datetime import datetime, timedelta
 from pathlib import Path
 
 import requests
 from flask import Flask, abort, flash, redirect, render_template, request, send_from_directory, url_for
 
-from . import images, planner, queue, richieste, sync, telegram, video as vid
+from . import images, planner, queue, richieste, telegram, video as vid
 from .video.__main__ import add_reel_to_queue
 from .config import MEDIA_DIR, QUEUE_FILE, Config
 from .publish_due import SAFE_DAILY_LIMIT, make_client, publish_one
@@ -52,13 +51,6 @@ def orario(iso) -> str:
     return f"{GIORNI[dt.weekday()]} {dt:%d/%m} alle {dt:%H:%M}"
 
 
-def stesso_orario(a, b) -> bool:
-    try:
-        return queue.Post("", str(a), "image", []).when_dt() == queue.Post("", str(b), "image", []).when_dt()
-    except ValueError:
-        return False
-
-
 def default_when() -> str:
     """Prossime 18:00 (oggi se mancano almeno 30 minuti, altrimenti domani), ora locale."""
     now = datetime.now()
@@ -79,7 +71,7 @@ def media_base_ok(cfg: Config) -> bool:
 
 def create_app(queue_file: Path = QUEUE_FILE, media_dir: Path = MEDIA_DIR, cfg: Config | None = None,
                search_fn=default_search, client_factory=make_client, check_url=None,
-               sync_fn=sync.sync, align_fn=sync.allineamento, github_fn=sync.coda_github, render_fn=vid.render, plan_file: Path = planner.PLAN_FILE,
+               render_fn=vid.render, plan_file: Path = planner.PLAN_FILE,
                used_file: Path = planner.USED_FILE, req_dir: Path = richieste.REQ_DIR, telegram_fn=None) -> Flask:
     app = Flask(__name__)
     app.secret_key = os.urandom(24)
@@ -95,17 +87,6 @@ def create_app(queue_file: Path = QUEUE_FILE, media_dir: Path = MEDIA_DIR, cfg: 
             return False
     check_url = check_url or url_reachable
 
-    gh = {"t": 0.0, "coda": None, "errore": None}   # coda su GitHub, riletta al massimo ogni 60 s
-
-    def coda_github(forza: bool = False):
-        if forza or time.time() - gh["t"] > 60:
-            try:
-                gh.update(coda=github_fn(), errore=None)
-            except Exception as e:  # noqa: BLE001
-                gh.update(coda=None, errore=str(e))
-            gh["t"] = time.time()
-        return gh["coda"], gh["errore"]
-
     def find(posts, post_id):
         post = next((p for p in posts if p.id == post_id), None)
         if not post:
@@ -114,7 +95,7 @@ def create_app(queue_file: Path = QUEUE_FILE, media_dir: Path = MEDIA_DIR, cfg: 
 
     @app.context_processor
     def helpers():
-        return {"to_input": to_input, "orario": orario, "stesso_orario": stesso_orario}
+        return {"to_input": to_input, "orario": orario}
 
     @app.route("/")
     def home():
@@ -164,8 +145,7 @@ def create_app(queue_file: Path = QUEUE_FILE, media_dir: Path = MEDIA_DIR, cfg: 
                 quota = client_factory(cfg).publishing_limit().get("quota_usage", 0)
             except Exception as e:
                 flash(f"Quota non disponibile: {e}", "errore")
-        github, github_err = coda_github(forza=request.args.get("aggiorna") == "1")
-        return render_template("coda.html", posts=posts, quota=quota, github=github, github_err=github_err, limite=SAFE_DAILY_LIMIT, plan_job=plan_job,
+        return render_template("coda.html", posts=posts, quota=quota, limite=SAFE_DAILY_LIMIT, plan_job=plan_job,
                                bozze=sum(p.status == "draft" for p in posts),
                                media_ok=media_base_ok(cfg), base_url=cfg.media_base_url)
 
@@ -237,22 +217,9 @@ def create_app(queue_file: Path = QUEUE_FILE, media_dir: Path = MEDIA_DIR, cfg: 
         if missing:
             flash(f"File non raggiungibili all'URL pubblico (fai prima il push): {', '.join(missing)}", "errore")
             return redirect(url_for("coda"))
-        # PC e GitHub devono avere la stessa coda, altrimenti GitHub Actions può ripubblicare il post
-        problemi = align_fn(post.id)
-        if problemi:
-            flash("Non pubblico: PC e GitHub non sono allineati — " + "; ".join(problemi)
-                  + ". Premi Sincronizza e riprova.", "errore")
-            return redirect(url_for("coda"))
         ok, msg = publish_one(client_factory(cfg), cfg, post)
         queue.save(posts, queue_file)
         flash(msg, "ok" if ok else "errore")
-        if ok:                                  # subito su GitHub: così le Actions sanno che è uscito
-            try:
-                flash(sync_fn(), "ok")
-                gh["t"] = 0.0
-            except Exception as e:  # noqa: BLE001
-                flash(f"ATTENZIONE: pubblicato, ma la coda non è su GitHub ({e}). Premi Sincronizza ORA, "
-                      "altrimenti GitHub Actions lo pubblica di nuovo.", "errore")
         return redirect(url_for("coda"))
 
     job: dict = {"running": False}            # un solo render alla volta
@@ -287,7 +254,7 @@ def create_app(queue_file: Path = QUEUE_FILE, media_dir: Path = MEDIA_DIR, cfg: 
         if post.status == "draft":
             post.status = "pending"
             queue.save(posts, queue_file)
-            flash(f"Post {post.id} approvato: sarà pubblicato all'orario (dopo Sincronizza).", "ok")
+            flash(f"Post {post.id} approvato: approvato (si pubblica a mano con «Pubblica ora»).", "ok")
         return redirect(url_for("coda"))
 
     @app.post("/bozze/approva-tutte")
@@ -298,16 +265,7 @@ def create_app(queue_file: Path = QUEUE_FILE, media_dir: Path = MEDIA_DIR, cfg: 
             if p.status == "draft":
                 p.status, n = "pending", n + 1
         queue.save(posts, queue_file)
-        flash(f"{n} bozze approvate. Ricordati di sincronizzare.", "ok")
-        return redirect(url_for("coda"))
-
-    @app.post("/sincronizza")
-    def sincronizza():
-        try:
-            flash(sync_fn(), "ok")
-            gh["t"] = 0.0
-        except Exception as e:
-            flash(f"Sincronizzazione fallita: {e}", "errore")
+        flash(f"{n} bozze approvate.", "ok")
         return redirect(url_for("coda"))
 
     # --- Video ---------------------------------------------------------
@@ -335,12 +293,9 @@ def create_app(queue_file: Path = QUEUE_FILE, media_dir: Path = MEDIA_DIR, cfg: 
         for f, d, e in reqs:        # post eliminato dalla coda: la richiesta torna "generato" e si può rimettere in coda
             if d and d.get("stato") == "in_coda" and f"reel-{f.name}.mp4" not in in_coda:
                 d["stato"] = "generato"
-        github, _ = coda_github()
-        per_media = {m: p for p in (github or {}).values() for m in p.get("media") or []}
-        su_github = {f.name: per_media.get(f"reel-{f.name}.mp4") for f, d, e in reqs} if github is not None else None
         return render_template("video.html", scene=vid.scenes(), job=job, video=unqueued_videos(),
                                quando=default_when(), max_sec=vid.MAX_SECONDS, richieste=reqs,
-                               has_video=lambda f: richieste.outputs(f)["mp4"].exists(), su_github=su_github)
+                               has_video=lambda f: richieste.outputs(f)["mp4"].exists())
 
     def req_folder(name: str) -> Path:
         folder = (req_dir / name).resolve()

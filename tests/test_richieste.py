@@ -128,7 +128,7 @@ class TestRichieste(Base):
     def test_ui_lists_and_enqueues(self):
         f = self.make()
         richieste.build(f, render_fn=self.render, speak_fn=fake_speak)
-        app = create_app(self.qf, self.md, Config("", "", "v23.0", "https://cdn/media/"), github_fn=lambda: {}, sync_fn=lambda: "",
+        app = create_app(self.qf, self.md, Config("", "", "v23.0", "https://cdn/media/"),
                          req_dir=self.base)
         app.testing = True
         c = app.test_client()
@@ -185,8 +185,7 @@ class TestRimettiInCoda(Base):
         f = self.make()
         richieste.build(f, render_fn=self.render, speak_fn=fake_speak)
         richieste.enqueue(f, "2026-11-21T18:00+01:00", "Cap", media_dir=self.md, queue_path=self.qf)
-        app = create_app(self.qf, self.md, Config("", "", "v23.0", "https://cdn/media/"), github_fn=lambda: {},
-                         sync_fn=lambda: "", req_dir=self.base)
+        app = create_app(self.qf, self.md, Config("", "", "v23.0", "https://cdn/media/"), req_dir=self.base)
         app.testing = True
         c = app.test_client()
         self.assertNotIn("Metti in coda</button>", c.get("/video").data.decode())   # è in coda

@@ -161,6 +161,7 @@ Antonio chiede contenuti direttamente in chat con Claude Code (abbonamento, nien
 ## Fase 5 — GitHub Actions (tolte il 2026-12-05)
 > Antonio, 2026-12-05: "rimuovi la parte di github actions per auto-pubblicare, tanto ora facciamo solo con telegram".
 > `.github/workflows/publish.yml` cancellato: niente più pubblicazione automatica; `publish_due` resta per l'uso a mano.
+> Tolti anche `auto_ig/sync.py`, il bottone "Sincronizza", la colonna "Su GitHub" e il controllo di allineamento.
 - [x] `.github/workflows/publish.yml`: cron ogni 30 min + `workflow_dispatch`; esegue `publish_due`,
       committa `queue.yaml` aggiornato.
       > nota: avvio manuale = dry-run di default. Prima esecuzione su GitHub: successo (run 43103606176).

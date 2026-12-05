@@ -153,7 +153,7 @@ def main() -> None:
             print(f"{label(w)}  →  {pick(plan.get('alternanza', ['image']), w.date().toordinal())}")
         return
     created = generate()
-    print(f"Fatto: {len(created)} bozze. Approvale nella pagina Coda, poi Sincronizza.")
+    print(f"Fatto: {len(created)} bozze. Approvale nella pagina Coda.")
 
 
 if __name__ == "__main__":
