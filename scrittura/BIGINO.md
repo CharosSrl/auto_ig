@@ -18,8 +18,11 @@ cambia qualcosa qui sotto, si aggiorna anche questo bigino.
 5. Resoconto ad Antonio: 3-5 righe, con la riga "regole: …" e gli avvisi rimasti.
 
 ## Risparmio di contesto (vincolante)
-- **Solo set, oggetti, avatar, pose e suoni del catalogo** stampato da `reel nuovo`. Oggetti o set nuovi si fanno
-  **solo se Antonio li chiede**; se la storia non regge senza un oggetto che manca, si sceglie un'altra idea.
+- **Prima il catalogo** stampato da `reel nuovo`, ma **se la storia ha davvero bisogno di un set o di un oggetto che
+  manca, si costruisce senza paura** (Antonio 2026-12-05: "non avere paura di creare nuove scene e nuovi oggetti se
+  proprio ti servono"; il gancio negli spogliatoi è stato girato nel palazzetto finché non è nato `spogliatoio`). Il
+  posto che la voce nomina è il posto che si vede. Set nuovi in `preset/blocchi/ambienti.js` (lista `AMBIENTI`, luce in
+  `UMORI`), oggetti in `preset/blocchi/oggetti3d*.js`; poi una riga in `regole/12-regia-frase-per-frase.md`.
   Che cosa sa fare un oggetto (`fai`, opzioni): `grep -n '<nome>' scrittura/regole/12-regia-frase-per-frase.md`.
 - Un copione esistente come esempio di `scena3d`: leggi **una** battuta (`richieste/2026-12-06-storia-jeans-muli-3d`).
 - **Un solo foglio di fotogrammi** da guardare (lo fa `reel fai`). Un secondo solo se c'è un avviso di inquadratura
@@ -28,6 +31,9 @@ cambia qualcosa qui sotto, si aggiorna anche questo bigino.
 ## La storia (15 vince su tutto)
 - **Storia in fila**: prima delle battute scrivi `autocontrollo.storia_in_fila` (2-4 frasi semplici, in ordine). Le
   battute raccontano quella linea e basta: niente dettagli laterali, anche se veri.
+- **Chiaro sempre** (Antonio 2026-12-05: "ma pare che prendesse solo lo stipendio? non è comprensibile… ricorda di
+  essere sempre chiaro"): ogni frase dice il fatto intero, col suo perché a portata ("per quel nome non prese un
+  soldo", non "prendeva solo lo stipendio"). Se per stare nei 25 s una frase diventa oscura, si taglia altrove.
 - **Ogni battuta si capisce da sola**, senza video e senza segreto: campo `capisce` (cosa capisce chi sente solo
   quella frase e come segue dalla precedente). Italiano completo: soggetto chiaro, verbi col complemento, mai
   "quella roba", "altrove", "le" che rimanda al nulla. Il segreto si tace nascondendo il **perché**, non la scena.
@@ -40,6 +46,11 @@ cambia qualcosa qui sotto, si aggiorna anche questo bigino.
   il camion le passa sopra, e lei si rialza senza un graffio"). Mai un riassunto, mai "perché / ecco come / il motivo".
 - Una frase d'un fiato, ≤ 14 parole (meglio 12), le prime 2-3 parole sono già il colpo, mai un anno per primo.
   Concreto: chi, dove, un oggetto che i ragazzi hanno. Il "tu" è sempre una persona nella scena, mai l'azienda.
+- **Doppio senso dalla prima frase, sempre** (Antonio 2026-12-05: "ricorda sempre questo tipo di gancio"; l'unico
+  commento è arrivato sul doppio senso del reel di Jordan): la primissima frase suona maliziosa ma alla lettera è vera
+  e pulita, e la battuta 2 la scioglie ("Cazzo, un venditore glielo infilava a tutti negli spogliatoi, e lo
+  ringraziavano." = faceva provare le scarpe). Parolacce sì (a schermo censurate: la parolaccia va anche in `schermo`).
+  Malizia solo nelle parole: immagini innocenti, mai niente di esplicito, mai minori.
 - `scalpore` obbligatorio: perché divide o sciocca. Una scossa nelle prime parole (parolaccia, accusa, "assurdo")
   evita l'avviso, ma la chiarezza viene prima.
 - `segreto`: `{cosa, parole, chi_lo_conosce}`. Le `parole` non si dicono prima della risposta (il build si ferma).

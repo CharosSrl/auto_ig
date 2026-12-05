@@ -7,8 +7,9 @@ Claude prepara le bozze dei contenuti. Antonio li approva e li mette in coda dal
 **Giro corto, dal 2026-12-05** (Antonio: "quando ti chiedo di fare un video consumi veramente tanto contesto…
 potresti fare un programma Python"; poi "ok, cambia CLAUDE.md"): si legge **solo `scrittura/BIGINO.md`**, che
 condensa `scrittura/`, `marca/lezioni.md` e le skill di scrittura. Il resto lo fa `python -m auto_ig.reel nuovo`
-e poi `python -m auto_ig.reel fai <cartella> --manda`. Si usano solo set e oggetti del catalogo che stampa `reel nuovo`
-(oggetti o set nuovi solo se Antonio li chiede) e si guarda un solo foglio di fotogrammi. I punti 0-2 qui sotto
+e poi `python -m auto_ig.reel fai <cartella> --manda`. Si parte da set e oggetti del catalogo che stampa `reel nuovo`,
+ma se la storia ha davvero bisogno di un set o un oggetto che manca si costruisce senza paura (Antonio, 2026-12-05:
+"non avere paura di creare nuove scene e nuovi oggetti se proprio ti servono"; e "ricorda di essere sempre chiaro") e si guarda un solo foglio di fotogrammi. I punti 0-2 qui sotto
 (leggere tutta `scrittura/`, `lezioni.md`, caricare le skill) valgono solo quando si costruisce qualcosa di nuovo,
 quando un errore del controllo non si capisce dal bigino, o quando Antonio lo chiede. Gli altri punti valgono sempre.
 
@@ -94,6 +95,14 @@ camion, il camion le passa sopra, e lei si rialza senza un graffio"). Mai un ria
 dava del ladro perché avevi le Clarks"). Quello che il gancio tace va nel campo `segreto` del copione, con le parole che
 lo svelano: si dicono solo nella risposta, altrimenti il build si ferma. Il gancio si dice d'un fiato, con tono `arrabbiata`
 (`[angry]`, voce Corrado; Antonio 2026-12-04). Regole e studio di 54 short virali: `scrittura/regole/14-gancio-ansia.md`.
+
+## Doppio senso nel gancio, sempre (Antonio, 2026-12-05: "ricorda sempre questo tipo di gancio")
+
+L'unico commento è arrivato sul reel di Jordan, che nell'intro aveva un doppio senso non voluto. Da allora la primissima
+frase di ogni gancio ha un doppio senso malizioso, anche con parolacce: suona sporca ma alla lettera è vera e pulita, e la
+battuta dopo la scioglie (esempio: "Cazzo, un venditore glielo infilava a tutti negli spogliatoi, e lo ringraziavano."
+= faceva provare le scarpe; `richieste/2026-12-06-converse-all-star-prendono-nome-3d`). La parolaccia detta va anche in
+`schermo` (censurata). Malizia solo nelle parole: immagini innocenti, mai niente di esplicito, mai minori.
 
 ## Gancio vivo dal fotogramma 0 (obbligatorio; Antonio, 2026-11-20: il reel jeans/acqua "è andato bene")
 

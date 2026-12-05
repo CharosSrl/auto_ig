@@ -116,6 +116,11 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
     larghi), `cestista80`, `cestista80b`, `cestista80c` (pantaloncini cortissimi), `arbitro`, `tuBasket`; nel vestito
     `sotto.lungo` / `sotto.corti` per i pantaloncini e `sopra.numero` per la stampa `numero`. Suoni nuovi `fischietto`,
     `rimbalzo`, `tifo` (CC0).
+  - Set `spogliatoio` (2026-12-05, Chuck Taylor; Antonio: "nella prima scena si devono trovare negli spogliatoi"):
+    armadietti verdi numerati (due aperti con maglia e asciugamano), panca davanti a z 0 e panca dietro a z -5,5 alte
+    giuste per la posa `seduto` (chi si siede va a `dove: [x, 0]`), lavagna con lo schema, asciugamani, cesto dei palloni,
+    scatole delle scarpe, lampade accese; `insegna` (di base SPOGLIATOIO). Chi sta in piedi va davanti alla panca (z ≥ 3).
+    Tieni i personaggi ad almeno 3,5 unità l'uno dall'altro: più vicini, braccia e corpi si compenetrano.
   - `tiro`, la scena dei jeans tirati: i jeans in aria a gambe aperte, una fune da ogni orlo a un mulo, i muli girati in
     direzioni opposte (`dist` = metà distanza, default 9,5; `ry` per girare la fila; `tirando: true` tira dal fotogramma 0;
     fai: tira | strappa: i jeans si aprono in due con fili e pezzetti di stoffa, le metà volano coi muli | raglia;

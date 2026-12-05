@@ -5,7 +5,7 @@
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 import { Scritta } from './scritte.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto', 'maui', 'sanfrancisco'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto', 'maui', 'sanfrancisco', 'spogliatoio'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -912,6 +912,96 @@ const COSTRUTTORI = {
     for (let i = 0; i < 20; i++) { const a = new THREE.Group(); a.position.set(-90 + i * 9 + r() * 4, 0, -64 - r() * 10); g.add(a); cubo(THREE, a, 0.6, 2, 0.6, '#6b4428', 0, 1, 0); const c = new THREE.Mesh(new THREE.ConeGeometry(2, 5, 7), P(THREE, '#3d6b3a', { flatShading: true })); c.position.y = 4; a.add(c); }
     return { cielo: '#a9d4ff', nebbia: ['#f0dcc4', 70, 220] };
   },
+  // spogliatoio d'epoca (2026-12-05, Chuck Taylor che fa provare le scarpe ai giocatori; Antonio: "nella prima scena si
+  // devono trovare negli spogliatoi"): pavimento a piastrelle, parete di armadietti di metallo verdi con le feritoie e
+  // i numeri (due aperti, con la maglia e l'asciugamano dentro), panche di legno alte 1,5 (l'avatar `seduto` ha le
+  // cosce a y 1,5: chi si siede sta a z 0 sulla panca davanti, o a z -5 su quella dietro), lavagna con lo schema di
+  // gioco, asciugamani appesi, cesto dei palloni, scatole delle scarpe, lampade industriali accese. Aperto verso +z.
+  spogliatoio(THREE, g, o) {
+    const pias = tela(THREE, 512, 512, (c, w, h) => {
+      const r = rnd(5); c.fillStyle = '#6f7d86'; c.fillRect(0, 0, w, h);
+      for (let y = 0; y < h; y += 64) for (let x = 0; x < w; x += 64) { c.fillStyle = tono('#c9d3d6', (r() - 0.5) * 0.08); c.fillRect(x + 2, y + 2, 60, 60); }
+    });
+    pias.wrapS = pias.wrapT = THREE.RepeatWrapping; pias.repeat.set(14, 14);
+    pavimento(THREE, g, 44, 44, '#ffffff', 0, pias);
+    const muro = tela(THREE, 512, 512, (c, w, h) => {                                   // mattonelle bianche fino a metà, poi crema
+      c.fillStyle = '#efe6cf'; c.fillRect(0, 0, w, h);
+      const r = rnd(8); for (let y = h * 0.55; y < h; y += 32) for (let x = 0; x < w; x += 48) { c.fillStyle = tono('#f4f6f2', (r() - 0.5) * 0.05); c.fillRect(x + 1.5, y + 1.5, 45, 29); }
+      c.fillStyle = '#2f5d4a'; c.fillRect(0, h * 0.53, w, h * 0.025);
+    });
+    for (const [w, x, z, ry] of [[44, 0, -12, 0], [44, -18, 6, PI / 2], [44, 18, 6, -PI / 2]]) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(w, 16), P(THREE, '#ffffff', { map: muro, roughness: 0.8 })); m.position.set(x, 8, z); m.rotation.y = ry; m.receiveShadow = true; g.add(m);
+    }
+    // armadietti: fila sulla parete di fondo e sul lato sinistro
+    const verde = o.armadietti || '#3f6b58';
+    const anta = tela(THREE, 128, 512, (c, w, h) => {
+      c.fillStyle = verde; c.fillRect(0, 0, w, h);
+      c.fillStyle = tono(verde, -0.35); for (let i = 0; i < 6; i++) { c.fillRect(w * 0.22, 26 + i * 16, w * 0.56, 7); c.fillRect(w * 0.22, h - 120 + i * 16, w * 0.56, 7); }
+      c.strokeStyle = tono(verde, 0.18); c.lineWidth = 4; c.strokeRect(6, 6, w - 12, h - 12);
+    });
+    const metallo = P(THREE, '#ffffff', { map: anta, metalness: 0.35, roughness: 0.45 }), fianco = P(THREE, tono(verde, -0.15), { metalness: 0.3, roughness: 0.5 });
+    const armadietto = (gr, x, z, ry, n, aperto) => {
+      const a = new THREE.Group(); a.position.set(x, 0, z); a.rotation.y = ry; gr.add(a);
+      cubo(THREE, a, 1.9, 6.4, 1.8, fianco, 0, 3.6, 0, { r: 0.03 });
+      cubo(THREE, a, 1.9, 0.4, 1.9, '#2a2f33', 0, 0.2, 0, { r: 0.02 });                           // zoccolo
+      const targa = tela(THREE, 96, 64, (c, w, h) => { c.fillStyle = '#e8d9a8'; c.fillRect(0, 0, w, h); new Scritta(c, 'armadietto').scrivi(String(n), { x: 6, y: 6, w: w - 12, h: h - 12 }, { righe: 1, colore: '#2a2f33' }); });
+      const porta = new THREE.Group(); porta.position.set(-0.92, 0, 0.92); a.add(porta);            // cerniera a sinistra
+      const pm = cubo(THREE, porta, 1.82, 6.2, 0.08, [fianco, fianco, fianco, fianco, metallo, fianco], 0.91, 3.6, 0, { r: 0.01 });
+      cubo(THREE, porta, 0.5, 0.33, 0.04, P(THREE, '#fff', { map: targa }), 0.91, 5.6, 0.06, { r: 0, ombra: false });
+      cubo(THREE, porta, 0.12, 0.7, 0.14, '#c9ccd1', 1.55, 3.4, 0.08, { r: 0.04, ex: { metalness: 0.8, roughness: 0.25 } });
+      if (aperto) {
+        porta.rotation.y = -1.9;
+        cubo(THREE, a, 1.7, 6.0, 0.05, '#1f2a24', 0, 3.6, -0.86, { r: 0, ombra: false });          // fondo buio
+        cubo(THREE, a, 1.1, 1.6, 0.25, aperto, 0, 4.6, -0.3, { r: 0.12 });                        // maglia appesa
+        cubo(THREE, a, 0.5, 0.5, 0.26, '#ffffff', 0, 4.8, -0.15, { r: 0.08, ombra: false });       // il numero
+        cubo(THREE, a, 0.4, 1.4, 0.3, '#f4f1e8', 0.55, 2.4, 0.2, { r: 0.12 });                      // asciugamano
+      }
+      return pm;
+    };
+    for (let i = 0; i < 11; i++) armadietto(g, -9.5 + i * 1.95, -11.0, 0, 11 + i, i === 3 ? '#c8232c' : i === 8 ? '#2f6fd1' : null);
+    for (let i = 0; i < 7; i++) armadietto(g, -17.0, -7.5 + i * 1.95, PI / 2, 31 + i, null);
+    insegna(THREE, g, o.insegna || 'SPOGLIATOIO', 0, 11.6, -11.6, 8, 1.5, { sfondo: '#2f5d4a' });
+    // panche di legno sulle gambe di ferro: la panca davanti è dove si siedono i giocatori (z 0), l'altra dietro (z -5)
+    const legno = P(THREE, '#b9824c', { roughness: 0.6 }), ferro = P(THREE, '#3b3f45', { metalness: 0.6, roughness: 0.4 });
+    for (const [z, lung] of [[0, 14], [-5.5, 16]]) {
+      cubo(THREE, g, lung, 0.28, 1.5, legno, 0, 1.36, z, { r: 0.08 });
+      for (const x of [-lung / 2 + 0.8, 0, lung / 2 - 0.8]) cubo(THREE, g, 0.22, 1.22, 1.1, ferro, x, 0.61, z, { r: 0.04 });
+    }
+    // sulla panca di dietro: scatole delle scarpe, asciugamano piegato, borsa
+    for (const [x, c] of [[-6, '#c8232c'], [-4.6, '#f4f1e8'], [5.2, '#c8232c']]) { cubo(THREE, g, 1.3, 0.6, 0.8, c, x, 1.8, -5.5, { r: 0.05 }); cubo(THREE, g, 1.36, 0.14, 0.86, tono(c, -0.2), x, 2.12, -5.5, { r: 0.03 }); }
+    cubo(THREE, g, 1.6, 0.35, 1.0, '#f4f1e8', 2.0, 1.68, -5.5, { r: 0.12 });
+    cubo(THREE, g, 2.0, 1.0, 1.0, '#6b4428', 7.6, 2.0, -5.5, { r: 0.35 });
+    // lavagna con lo schema di gioco (X, O e frecce)
+    const lav = tela(THREE, 512, 340, (c, w, h) => {
+      c.fillStyle = '#29372f'; c.fillRect(0, 0, w, h); c.strokeStyle = 'rgba(240,240,230,0.85)'; c.lineWidth = 5; c.lineCap = 'round';
+      c.strokeRect(30, 30, w - 60, h - 60); c.beginPath(); c.arc(w / 2, 30, 70, 0, PI); c.stroke();
+      const X = (x, y) => { c.beginPath(); c.moveTo(x - 14, y - 14); c.lineTo(x + 14, y + 14); c.moveTo(x + 14, y - 14); c.lineTo(x - 14, y + 14); c.stroke(); };
+      const O = (x, y) => { c.beginPath(); c.arc(x, y, 15, 0, 2 * PI); c.stroke(); };
+      [[140, 120], [370, 120], [256, 210], [120, 260], [390, 260]].forEach(([x, y]) => X(x, y));
+      [[180, 160], [330, 160], [256, 150], [160, 230], [350, 230]].forEach(([x, y]) => O(x, y));
+      c.setLineDash([12, 10]); c.beginPath(); c.moveTo(120, 260); c.quadraticCurveTo(160, 160, 240, 90); c.stroke(); c.setLineDash([]);
+      c.beginPath(); c.moveTo(240, 90); c.lineTo(222, 92); c.moveTo(240, 90); c.lineTo(234, 107); c.stroke();
+    });
+    const lv = new THREE.Group(); lv.position.set(17.6, 7.5, -3); lv.rotation.y = -PI / 2; g.add(lv);
+    cubo(THREE, lv, 6.4, 4.4, 0.2, '#8a5f3a', 0, 0, 0, { r: 0.04 });
+    const lm = new THREE.Mesh(new THREE.PlaneGeometry(6, 4), P(THREE, '#fff', { map: lav, roughness: 0.95 })); lm.position.z = 0.12; lv.add(lm);
+    // asciugamani appesi ai ganci sulla parete destra
+    for (let i = 0; i < 4; i++) { cubo(THREE, g, 0.3, 0.3, 0.6, '#c9ccd1', 17.6, 6.2, 4 + i * 2.2, { r: 0.08 }); cubo(THREE, g, 0.25, 2.6, 1.3, ['#f4f1e8', '#c8232c', '#f4f1e8', '#2f6fd1'][i], 17.5, 4.9, 4 + i * 2.2, { r: 0.12 }); }
+    // cesto di ferro coi palloni
+    const cesto = new THREE.Group(); cesto.position.set(12.5, 0, -7.5); g.add(cesto);
+    for (const x of [-1.6, 1.6]) for (const z of [-0.7, 0.7]) cubo(THREE, cesto, 0.12, 2.6, 0.12, ferro, x, 1.3, z, { r: 0.03 });
+    cubo(THREE, cesto, 3.4, 0.12, 1.6, ferro, 0, 1.0, 0, { r: 0.03 }); cubo(THREE, cesto, 3.4, 0.12, 0.12, ferro, 0, 2.5, 0.75, { r: 0.03 });
+    const palla = P(THREE, '#d8682a', { roughness: 0.65 });
+    for (const [x, y, z] of [[-1, 1.6, 0], [0.05, 1.6, 0.1], [1.05, 1.6, -0.05], [-0.5, 2.5, 0], [0.55, 2.5, 0.05]]) { const b = new THREE.Mesh(new THREE.SphereGeometry(0.5, 20, 14), palla); b.position.set(x, y, z); b.castShadow = true; cesto.add(b); }
+    // lampade industriali accese appese dall'alto: coni di metallo e lampadina calda
+    for (const x of [-8, 8]) {
+      cubo(THREE, g, 0.06, 3, 0.06, '#2a2f33', x, 15.5, -3, { r: 0, ombra: false });
+      const cono = new THREE.Mesh(new THREE.ConeGeometry(1.1, 0.9, 20, 1, true), P(THREE, '#2f5d4a', { side: THREE.DoubleSide, metalness: 0.4 })); cono.position.set(x, 13.8, -3); g.add(cono);
+      const bulbo = new THREE.Mesh(new THREE.SphereGeometry(0.32, 14, 10), P(THREE, '#fff2cf', { emissive: '#ffd890', emissiveIntensity: 2.2 })); bulbo.position.set(x, 13.35, -3); g.add(bulbo);
+      const l = new THREE.PointLight('#ffd9a0', 30, 26, 2); l.position.set(x, 13.0, -3); g.add(l);
+    }
+    return { cielo: '#efe6cf', interno: true };
+  },
   // palazzetto (2026-12-05, i pantaloncini lunghi di Jordan): il campo da basket visto dalla lunetta. Scala vera
   // (2,6 unità = 1 m, l'avatar è alto ~2 m): il ferro a 7,9 sopra la linea di fondo, l'area dipinta dal fondo (z -15)
   // alla lunetta (z 0, dove stanno i personaggi), l'arco da tre; dietro i cartelloni LED, le tribune piene che si
@@ -1108,6 +1198,7 @@ export const UMORI = {
   maui: { ...TRAMONTO, sole: ['#ffc27a', 4.3, [-24, 15, 24]], cielo: ['#4f8fd6', '#ffd7a8'], nebbia: '#f3d2a8', post: { caldo: 0.85, freddo: 0.4, bloom: 0.5 } },
   palazzetto: { sole: ['#fff0d8', 3.0, [-10, 30, 22]], cielo: ['#0e1018', '#2a2433'], hemi: ['#ffe9cc', '#5a3e2a', 0.75], fill: ['#a9bbff', 0.35], contro: ['#ffe0b8', 1.8],
     nebbia: '#1a1c26', post: { caldo: 0.7, freddo: 0.35, bloom: 0.45, vignetta: 0.35, esposizione: 0.9 } },
+  spogliatoio: { ...INTERNO, post: { caldo: 0.55, freddo: 0.45, bloom: 0.45, vignetta: 0.3 } },
   cameretta: INTERNO, aula: INTERNO, ufficio: INTERNO, sanfrancisco: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
   tg: { post: { caldo: 0.2, freddo: 0.3, bloom: 0.55, vignetta: 0.25 } }, quiz: { post: { caldo: 0.3, bloom: 0.6 } }, macro: { post: { caldo: 0.2, bloom: 0.6 } },
 };
@@ -1162,7 +1253,7 @@ export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
     if (nome === 'fabbrica' || nome === 'pista') vive.push(particelle(THREE, scene, { n: 900, size: 0.16, cade: 1.4, deriva: 0.6 }));
     else if (nome === 'deposito') vive.push(particelle(THREE, scene, { n: 240, colore: '#d6defa', size: 0.06, cade: 0.25, deriva: 0.8, opacita: 0.5, box: [-20, 20, 0.5, 12, -12, 14] }));   // pulviscolo freddo dell'alba
     else if (U === TRAMONTO || U === UMORI.nave || nome === 'bosco' || nome === 'base' || nome === 'parigi' || nome === 'londra' || nome === 'kingston' || nome === 'maui' || nome === 'newyork') vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
-    else if (U.post && INTERNO.post === U.post || nome === 'negozio') vive.push(particelle(THREE, scene, { n: 220, colore: '#ffe2b0', size: 0.06, cade: -0.05, deriva: 0.7, opacita: 0.5, box: [-12, 12, 1, 12, -10, 12] }));
+    else if (U.post && INTERNO.post === U.post || nome === 'negozio' || nome === 'spogliatoio') vive.push(particelle(THREE, scene, { n: 220, colore: '#ffe2b0', size: 0.06, cade: -0.05, deriva: 0.7, opacita: 0.5, box: [-12, 12, 1, 12, -10, 12] }));
   }
   if (nome === 'palazzetto' && U && o.particelle !== false) vive.push(particelle(THREE, scene, { n: 220, colore: '#fff0d0', size: 0.06, cade: -0.05, deriva: 0.8, opacita: 0.5, box: [-16, 16, 1, 14, -12, 12] }));
   g.traverse((x) => { if (x.userData.anima) vive.push(x.userData.anima); });   // animazioni del set (tifosi, LED)

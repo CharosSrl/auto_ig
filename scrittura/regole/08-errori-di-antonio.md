@@ -41,3 +41,11 @@ doppio senso anche se non era voluto… all'inizio metti un bel doppio senso ma 
 puoi mettere pure le parolacce". Primo test: reel Converse/Chuck Taylor ("Cazzo, un venditore glielo infilava a tutti
 negli spogliatoi, e lo ringraziavano."). Regola del test: malizioso solo nelle parole e vero alla lettera (la battuta
 dopo lo scioglie), immagini innocenti, mai niente di esplicito e mai minori. Si giudica dai commenti.
+Antonio, subito dopo: "ricorda sempre questo tipo di gancio": da test diventa regola fissa per ogni gancio (BIGINO, CLAUDE.md).
+
+## 2026-12-05: frase oscura, scena sbagliata, personaggi uno dentro l'altro (reel Converse)
+"In che senso 'ma pare che prendesse solo lo stipendio?' non è comprensibile… nella prima scena si devono trovare negli
+spogliatoi no? e poi i personaggi si compenetrano". Poi: "per il futuro ricorda di essere sempre chiaro e non avere paura
+di creare nuove scene e nuovi oggetti se proprio ti servono". Lezioni: la frase dice il fatto intero ("per quel nome non
+prese un soldo"); il posto che la voce nomina è quello che si vede, e se manca si costruisce (set `spogliatoio`);
+personaggi ad almeno 3,5 unità l'uno dall'altro.
