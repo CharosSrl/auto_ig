@@ -158,7 +158,9 @@ Antonio chiede contenuti direttamente in chat con Claude Code (abbonamento, nien
 - [x] 3 scene: `testo`, `oggetto`, `particelle`. Testo che si adatta da solo alla larghezza, fuori dalla zona caption.
       > nota: verificate a occhio le copertine; 21 test OK.
 
-## Fase 5 — GitHub Actions
+## Fase 5 — GitHub Actions (tolte il 2026-12-05)
+> Antonio, 2026-12-05: "rimuovi la parte di github actions per auto-pubblicare, tanto ora facciamo solo con telegram".
+> `.github/workflows/publish.yml` cancellato: niente più pubblicazione automatica; `publish_due` resta per l'uso a mano.
 - [x] `.github/workflows/publish.yml`: cron ogni 30 min + `workflow_dispatch`; esegue `publish_due`,
       committa `queue.yaml` aggiornato.
       > nota: avvio manuale = dry-run di default. Prima esecuzione su GitHub: successo (run 43103606176).

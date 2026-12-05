@@ -1,4 +1,4 @@
-"""Pubblica i post scaduti della coda. Usato da GitHub Actions e a mano.
+"""Pubblica i post scaduti della coda. Si usa a mano (le GitHub Actions sono state tolte il 2026-12-05).
 
     python -m auto_ig.publish_due --dry-run     # prova senza pubblicare
     python -m auto_ig.publish_due --max 1       # pubblica al massimo 1 post

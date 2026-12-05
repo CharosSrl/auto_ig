@@ -59,7 +59,7 @@ ma la pubblicazione reale è bloccata finché i file non sono online (Fase 5, re
         <span class="stato-error">errore</span><div class="piccolo">{{ g.error }}</div>
       {% else %}
         🕒 <b>{{ orario(g.when) }}</b>
-        <div class="piccolo">esce al primo giro delle GitHub Actions dopo quest'ora (ogni 30 min, a volte con ritardo)</div>
+        <div class="piccolo">nessuna pubblicazione automatica: si pubblica a mano (i reel passano da Telegram)</div>
       {% endif %}
       {% if g and (not stesso_orario(g.when, p.when) or g.status != p.status) %}
         <div class="piccolo stato-error">⚠ diverso dal PC ({{ orario(p.when) }}, {'draft':'bozza','pending':'in attesa','published':'pubblicato','error':'errore'}[p.status]): premi Sincronizza</div>
