@@ -378,5 +378,25 @@
     "url_file": "https://cdn.freesound.org/previews/400/400586_3372256-hq.mp3",
     "durata_fonte": 7.399,
     "tenuti_s": 2.5
+  },
+  "raglio": {
+    "titolo": "Donkey Bray",
+    "autore": "StarNinjas37",
+    "pagina": "https://freesound.org/people/StarNinjas37/sounds/560692",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/560/560692_10936067-hq.mp3",
+    "durata_fonte": 1.81,
+    "tenuti_s": 2.0
+  },
+  "stoffa_strappo": {
+    "titolo": "RippingCloth6.wav",
+    "autore": "klangkonserve",
+    "pagina": "https://freesound.org/people/klangkonserve/sounds/172628",
+    "fonte": "freesound",
+    "licenza": "CC0",
+    "url_file": "https://cdn.freesound.org/previews/172/172628_3219995-hq.mp3",
+    "durata_fonte": 1.49,
+    "tenuti_s": 1.0
   }
 }

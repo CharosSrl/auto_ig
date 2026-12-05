@@ -359,7 +359,7 @@ id,categoria,idea,formato,fonte,stato,data,cartella,nota
 358,marchi,Reebok prende il nome da un'antilope,storia,"Wikipedia ""Reebok""",libera,,,
 359,marchi,Under Armour: nato da un giocatore stufo delle magliette sudate,storia,"Wikipedia ""Under Armour""",libera,,,
 360,marchi,Lacoste e il primo logo su una maglietta,storia,"Wikipedia ""Lacoste""",libera,,,
-361,marchi,Il logo più vecchio sulla moda (Levi's two horse o Lacoste?),quiz,storie dei loghi,libera,,,
+361,marchi,Il logo più vecchio sulla moda (Levi's two horse o Lacoste?),quiz,storie dei loghi,fatta,2026-12-05,richieste/2026-12-06-storia-jeans-muli-3d,
 362,cura,Se metti il detersivo nella vaschetta sbagliata lavi i vestiti con l'acqua e basta,se fai / attacco a te,"manuali lavatrice (vaschetta I prelavaggio, II lavaggio)",libera,,,
 363,cura,Troppo detersivo rende i vestiti rigidi e puzzolenti,se fai / attacco a te,Homes & Gardens / esperti lavanderia,libera,,,
 364,cura,L'ammorbidente rovina le magliette da palestra tecniche,se fai / attacco a te,AARP / produttori abbigliamento tecnico,libera,,,
@@ -483,7 +483,7 @@ id,categoria,idea,formato,fonte,stato,data,cartella,nota
 482,divieti,Gli scarpini rossi riservati al Papa,curiosita,"Wikipedia ""Papal shoes""",libera,,,
 483,divieti,Le divise delle guardie svizzere: le ha disegnate Michelangelo? (mito),curiosita,"Wikipedia ""Swiss Guard"" (mito)",libera,,,"possibile mito: se non regge, fare il reel ""mito o verità"""
 484,divieti,Le magliette del calcio: il numero sulla schiena è arrivato tardi,storia,storia numeri maglie calcio,libera,,,
-485,divieti,I nomi sulle maglie da calcio: in Italia dal 1995,storia,storia Serie A,libera,,,
+485,divieti,I nomi sulle maglie da calcio: in Italia dal 1995,storia,storia Serie A,scartata,2026-12-05,,niente scena forte né segreto da svelare; sport subito dopo il reel di Jordan
 486,divieti,I pantaloncini dei calciatori si sono accorciati e allungati,storia,storia divise calcio,libera,,,
 487,divieti,Le magliette di calcio a righe: perché la Juve è bianconera (maglie rosa dall'Inghilterra),storia,"Wikipedia ""Juventus FC"" (maglie Notts County)",libera,,,
 488,divieti,La maglia azzurra dell'Italia: il colore dei Savoia,storia,"Wikipedia ""Italy national football team""",libera,,,
@@ -637,7 +637,7 @@ id,categoria,idea,formato,fonte,stato,data,cartella,nota
 636,generi,Il primo paio di jeans da donna (Levi's Lady Levi's 1934),storia,Levi's history,libera,,,
 637,generi,"Le magliette ""boyfriend"" e ""girlfriend""",curiosita,tendenze,libera,,,
 638,generi,Il blu e il rosa nei giochi e nei vestiti: deciso dal marketing degli anni 80,storia,Smithsonian (Paoletti),libera,,,
-639,generi,"La moda ""senza genere"" e i marchi unisex",curiosita,tendenze,libera,,,
+639,generi,"La moda ""senza genere"" e i marchi unisex",curiosita,tendenze,fatta,2026-12-05,richieste/2026-12-06-moda-senza-genere-marchi-unisex-3d,
 640,generi,Harry Styles in gonna su Vogue: la polemica,storia,Vogue dicembre 2020,libera,,,
 641,generi,Il primo uomo a sfilare in gonna da Gaultier,storia,Jean Paul Gaultier 1985,libera,,,
 642,generi,Bad Bunny e lo smalto: perché tanti rapper lo mettono,curiosita,tendenze,libera,,,

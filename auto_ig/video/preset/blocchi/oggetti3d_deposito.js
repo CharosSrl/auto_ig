@@ -19,6 +19,7 @@
 //               ribattute, pelle lucida con le pieghe. Niente logo. fai: gira | sventola | brilla (un riflesso di
 //               luce passa sulla pelle) | salta
 import { plastica, tono, tela, rnd, boxTondo } from './geometria.js';
+import { Scritta } from './scritte.js';
 import { easeOut, easeBack } from './pose.js';
 import { gruccia } from './oggetti3d_carta.js';
 
@@ -61,8 +62,8 @@ function texLamiera(THREE, scritta = 'BENZINA') {
     for (let k = 0; k < corsi; k++) for (let x = (k % 2) * 128; x < w; x += 256) { c.fillStyle = 'rgba(120,125,130,0.4)'; c.fillRect(x, h * k / corsi, 3, h / corsi); }
     // la fascia della scritta e il rombo del pericolo, ripetuti due volte sul giro
     for (const x0 of [w * 0.25, w * 0.75]) {
-      c.fillStyle = '#b5172a'; c.font = '900 120px "DejaVu Sans", system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-      c.fillText(scritta, x0, h * 0.42);
+      new Scritta(c, 'serbatoio').scrivi(scritta, { x: x0 - 260, y: h * 0.42 - 70, w: 520, h: 140 }, { righe: 1, max: 120, colore: '#b5172a' });
+      c.textAlign = 'center'; c.textBaseline = 'middle';
       c.save(); c.translate(x0 + 330, h * 0.42); c.rotate(PI / 4);
       c.fillStyle = '#d82a1e'; c.fillRect(-55, -55, 110, 110); c.strokeStyle = '#ffffff'; c.lineWidth = 7; c.strokeRect(-46, -46, 92, 92); c.restore();
       c.fillStyle = '#ffffff'; c.beginPath();                            // la fiammella bianca nel rombo

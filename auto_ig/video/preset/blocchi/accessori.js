@@ -1,6 +1,7 @@
 // PRESET blocchi — accessori 3D. Ognuno sa dove agganciarsi: testa, busto, mano destra/sinistra, anca.
 //   aggiungiAccessorio(THREE, av, nome, opz)     ACCESSORI: occhiali, occhialiSole, cuffie, catenina, orecchini, zaino, borsa, telefono, cartello
 import { boxTondo, plastica, tono, tela } from './geometria.js';
+import { Scritta } from './scritte.js';
 
 export const ACCESSORI = ['occhiali', 'occhialiSole', 'cuffie', 'catenina', 'orecchini', 'zaino', 'borsa', 'telefono', 'cartello', 'benda'];
 
@@ -69,9 +70,7 @@ export function aggiungiAccessorio(THREE, av, nome, o = {}) {
       const testo = o.testo || 'NO', col = o.colore || '#fff6e0';
       const tex = tela(THREE, 512, 320, (c, w, h) => {
         c.fillStyle = col; c.fillRect(0, 0, w, h); c.strokeStyle = '#1d1418'; c.lineWidth = 14; c.strokeRect(7, 7, w - 14, h - 14);
-        c.fillStyle = o.inchiostro || '#d32f2f'; c.font = '900 120px system-ui, "DejaVu Sans", sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-        let fs = 130; while (c.measureText(testo).width > w - 60 && fs > 30) { fs -= 6; c.font = `900 ${fs}px system-ui, "DejaVu Sans", sans-serif`; }
-        c.fillText(testo, w / 2, h / 2 + 6);
+        new Scritta(c, 'cartello in mano').scrivi(testo, { x: 40, y: 34, w: w - 80, h: h - 68 }, { righe: 3, max: 130, min: 28, colore: o.inchiostro || '#d32f2f', interlinea: 1.0 });
       });
       mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.4, 8), P('#8a5a33'), 0, 0.6, 0);
       const pan = mesh(boxTondo(THREE, 2.0, 1.25, 0.08, 0.04), [P('#e8dcc4'), P('#e8dcc4'), P('#e8dcc4'), P('#e8dcc4'), P('#fff', { map: tex }), P('#e8dcc4')], 0, 2.2, 0.05);

@@ -208,6 +208,14 @@ export const RICETTE = {
   conduttore: { pelle: 2, capelli: 'corti', colCapelli: '#1f140c', occhi: 'tondi', sopracciglia: 'folte',
     sopra: { tipo: 'giacca', colore: '#2b3a67', colore2: '#ffffff' }, sotto: { tipo: 'pantaloni', colore: '#2b3a67' },
     scarpe: { tipo: 'stivali', colore: '#1d1d1f' } },
+  // 2026-12-05, storia dei jeans tirati dai muli: il direttore dell'emporio di Maui negli anni '40 (camicia chiara con
+  // le maniche, pantaloni color kaki, cappello di paglia a tesa corta) e l'impiegato dell'azienda a San Francisco
+  gestore: { pelle: 1, capelli: 'corti', colCapelli: '#3a2618', occhi: 'tondi', sopracciglia: 'folte', cappello: 'porkpie', colCappello: '#e3cf9a', colCappello2: '#7a3b22',
+    sopra: { tipo: 'camicia', colore: '#f3ecd8', colore2: '#f3ecd8' }, sotto: { tipo: 'pantaloni', colore: '#b59a6a' },
+    scarpe: { tipo: 'stivali', colore: '#5b3720' } },
+  impiegato: { pelle: 0, capelli: 'corti', colCapelli: '#2a1a10', occhi: 'sottili', sopracciglia: 'folte',
+    sopra: { tipo: 'giacca', colore: '#5a4a3a', colore2: '#ffffff' }, sotto: { tipo: 'pantaloni', colore: '#4a3d30' },
+    scarpe: { tipo: 'stivali', colore: '#2a1b14' }, accessori: ['occhiali'] },
 };
 
 const COLORI = ['#e9463c', '#2f6fd1', '#f6d36b', '#2f8f6b', '#c7a6f0', '#f29ab8', '#1d1d1f', '#ffffff', '#9aa3ad', '#f5a66b'];

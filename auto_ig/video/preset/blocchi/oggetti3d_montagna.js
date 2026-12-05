@@ -9,6 +9,7 @@
 //   cartellino  cartellino del prezzo appeso a un filo (testo libero, default "€€€€").  fai: dondola
 // Ogni superficie è una griglia parametrica (superficie()), non una somma di scatole.
 import { plastica, tono, rnd, tela } from './geometria.js';
+import { Scritta, Riempi } from './scritte.js';
 import { easeOut, easeInOut, easeBack } from './pose.js';
 
 const cl = (x) => Math.min(1, Math.max(0, x));
@@ -246,10 +247,13 @@ function cartellino(THREE, d) {
   geo.translate(0, -H / 2 - 0.5, 0);
   const tex = tela(THREE, 256, 400, (c, w, h) => {
     c.fillStyle = '#fbf8f1'; c.fillRect(0, 0, w, h);
-    c.fillStyle = '#1d1420'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '700 30px system-ui, "DejaVu Sans", sans-serif'; c.fillText(d.sopra || 'PREZZO', w / 2, h * 0.36);
-    c.fillStyle = '#d23a32'; c.font = `900 ${d.testo && d.testo.length > 5 ? 52 : 70}px system-ui, "DejaVu Sans", sans-serif`; c.fillText(d.testo || '€€€€', w / 2, h * 0.58);
-    c.strokeStyle = '#1d1420'; c.lineWidth = 3; c.beginPath(); c.moveTo(40, h * 0.72); c.lineTo(w - 40, h * 0.72); c.stroke();
+    // la faccia visibile va da y≈0.24 (sotto il foro) al fondo: tutto sta in riquadri, il testo lungo va a capo
+    const s = new Scritta(c, 'cartellino'), M = 26;
+    c.fillStyle = d.colore || '#d23a32'; c.fillRect(0, h * 0.24, w, h * 0.1);
+    s.scrivi(d.sopra ?? (/[\d€$]/.test(d.testo || '€') ? 'PREZZO' : 'CNTR'), { x: M, y: h * 0.245, w: w - 2 * M, h: h * 0.09 }, { righe: 1, max: 30, peso: 800, colore: '#ffffff', maiuscolo: true, spaziatura: 2 });
+    s.scrivi(d.testo || '€ 99,90', { x: M, y: h * 0.36, w: w - 2 * M, h: h * 0.34 }, { righe: 4, max: 70, min: 18, colore: '#1d1420', interlinea: 1.05 });
+    c.strokeStyle = '#1d1420'; c.lineWidth = 2; c.setLineDash([6, 5]); c.beginPath(); c.moveTo(M, h * 0.73); c.lineTo(w - M, h * 0.73); c.stroke(); c.setLineDash([]);
+    Riempi.barre(c, { x: M + 10, y: h * 0.76, w: w - 2 * M - 20, h: h * 0.16 }, { seme: String(d.testo || '').length + 5 });
   });
   // UV della faccia davanti: proiezione piana
   const pos = geo.attributes.position, uv = geo.attributes.uv;

@@ -14,6 +14,7 @@
 //   paracadute  il paracadute militare a spicchi bianchi e verde oliva, con le funi e la cassa appesa.
 //               Fermo in aria dondola e "respira". fai: scendi (arriva dall'alto ondeggiando, ~2,4 s) | sventola.
 import { plastica, tela, rnd, boxTondo } from './geometria.js';
+import { Scritta, FONT } from './scritte.js';
 import { easeOut, easeBack } from './pose.js';
 
 const cl = (x) => Math.min(1, Math.max(0, x));
@@ -186,10 +187,8 @@ function texInsegna(THREE, testo) {
     c.fillStyle = '#163a2d'; c.fillRect(0, 0, w, h);
     c.strokeStyle = '#d9ac45'; c.lineWidth = 6; c.strokeRect(14, 14, w - 28, h - 28);
     c.lineWidth = 2; c.strokeRect(26, 26, w - 52, h - 52);
-    c.font = '900 92px Georgia, serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillStyle = '#7a5a1a'; c.fillText(testo, w / 2 + 3, h / 2 + 7);
     const gr = c.createLinearGradient(0, 30, 0, h - 30); gr.addColorStop(0, '#fff0b0'); gr.addColorStop(0.5, '#e2b44a'); gr.addColorStop(1, '#a87a22');
-    c.fillStyle = gr; c.fillText(testo, w / 2, h / 2 + 4);
+    new Scritta(c, 'insegna della vetrina', { famiglia: FONT.serif }).scrivi(testo, { x: 44, y: 32, w: w - 88, h: h - 64 }, { righe: 1, max: 92, colore: gr, ombra: { colore: '#7a5a1a', dx: 3, dy: 3 } });
   });
 }
 function texTenda(THREE) {

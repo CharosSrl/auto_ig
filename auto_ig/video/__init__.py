@@ -157,6 +157,9 @@ def render(scene: str, params: dict | None = None, seconds: float = 8, out_dir: 
             for cosa in sorted({c for x in tagliati for c in x["cosa"]}):
                 ts = [x["t"] for x in tagliati if cosa in x["cosa"]]
                 log(f"avviso inquadratura: {cosa} tagliato in {len(ts)} fotogrammi ({ts[0]:.1f}–{ts[-1]:.1f} s)")
+            # scritte di cartelli ed etichette che non ci stavano (preset/blocchi/scritte.js, Antonio 2026-12-05)
+            for msg in page.evaluate("window.avvisiScritte || []"):
+                log(f"avviso scritta: {msg}")
             browser.close()
         ff.stdin.close()
         if ff.wait(timeout=300) != 0:
@@ -215,6 +218,8 @@ def render_fotogrammi(scene: str, params: dict, seconds: float, tempi: list[floa
             tagliati = page.evaluate("window.tagliati || []")
             for cosa in sorted({c for x in tagliati for c in x["cosa"]}):
                 log(f"avviso inquadratura: {cosa} tagliato a " + ", ".join(f"{x['t']:.1f}" for x in tagliati if cosa in x["cosa"]) + " s")
+            for msg in page.evaluate("window.avvisiScritte || []"):
+                log(f"avviso scritta: {msg}")
             if errors:
                 log("errori nella scena: " + "; ".join(errors))
             browser.close()

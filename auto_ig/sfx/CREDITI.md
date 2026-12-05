@@ -48,12 +48,14 @@ Scaricati con `python -m auto_ig.sfx.scarica` (2026-12-01): ricerca su Openverse
 | `passi.wav` | [footsteps - wood stairs 03.wav](https://freesound.org/people/Anthousai/sounds/398783) (freesound) | Anthousai | CC0 |
 | `porta.wav` | [door - open 01.wav](https://freesound.org/people/Anthousai/sounds/398750) (freesound) | Anthousai | CC0 |
 | `pugno.wav` | [Punch Hit 1.wav](https://freesound.org/people/joe_anderson22/sounds/439747) (freesound) | joe_anderson22 | CC0 |
+| `raglio.wav` | [Donkey Bray](https://freesound.org/people/StarNinjas37/sounds/560692) (freesound) | StarNinjas37 | CC0 |
 | `rimbalzo.wav` | [Basketball Bounce](https://freesound.org/people/vhschool2019/sounds/716925) (freesound) | vhschool2019 | CC0 |
 | `risveglio.wav` | [Fantasy_ui_Button_3.wav](https://freesound.org/people/ZenithInfinitiveStudios/sounds/376745) (freesound) | ZenithInfinitiveStudios | CC0 |
 | `rullo.wav` | [drum roll](https://freesound.org/people/owowowwo/sounds/197763) (freesound) | owowowwo | CC0 |
 | `salita.wav` | [reversed riser .wav](https://freesound.org/people/NOTOTO84/sounds/275512) (freesound) | NOTOTO84 | CC0 |
 | `scratch.wav` | [Record Scratch #4](https://freesound.org/people/musicvision31/sounds/431777) (freesound) | musicvision31 | CC0 |
 | `stoffa.wav` | [Jacket/Cloth Rustle 4](https://freesound.org/people/brandondelehoy/sounds/494788) (freesound) | brandondelehoy | CC0 |
+| `stoffa_strappo.wav` | [RippingCloth6.wav](https://freesound.org/people/klangkonserve/sounds/172628) (freesound) | klangkonserve | CC0 |
 | `strappo.wav` | [Velcro_fast.aif](https://freesound.org/people/tmkappelt/sounds/85709) (freesound) | tmkappelt | CC0 |
 | `tela.wav` | [Fabric Flap.wav](https://freesound.org/people/akennedybrewer/sounds/389170) (freesound) | akennedybrewer | CC0 |
 | `tifo.wav` | [Medium crowd cheering 02](https://freesound.org/people/misjoc/sounds/400586) (freesound) | misjoc | CC0 |

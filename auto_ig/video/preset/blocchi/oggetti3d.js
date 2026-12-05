@@ -11,6 +11,7 @@
 //       piumino, saccoAPelo, tenda, cartellino (2026-12-01, oggetti3d_montagna.js)
 //       bomber, jet, elicottero (2026-12-03, oggetti3d_volo.js)
 import { boxTondo, plastica, tono, rnd, tela } from './geometria.js';
+import { Scritta, Riempi, FONT } from './scritte.js';
 import { easeOut, easeInOut, easeBack } from './pose.js';
 import { COSTRUISCI_MONTAGNA } from './oggetti3d_montagna.js';
 import { COSTRUISCI_SCARPE } from './oggetti3d_scarpe.js';
@@ -23,8 +24,9 @@ import { COSTRUISCI_CLARKS } from './oggetti3d_clarks.js';
 import { COSTRUISCI_DEPOSITO } from './oggetti3d_deposito.js';
 import { COSTRUISCI_NYLON } from './oggetti3d_nylon.js';
 import { COSTRUISCI_BASKET } from './oggetti3d_basket.js';
+import { COSTRUISCI_JEANS } from './oggetti3d_jeans.js';
 
-export const OGGETTI = ['cane', 'pallina', 'palline', 'microscopio', 'ganci', 'scarpaVelcro', 'tavolo', 'lampada', 'maglietta', 'cartelli', 'ciak', 'crocs', 'rivista', 'piumino', 'saccoAPelo', 'tenda', 'cartellino', 'anfibio', 'sci', 'bomber', 'jet', 'elicottero', 'sneaker', 'calzoni', 'vestitoCarta', 'rotolo', 'buste', 'legno', 'drappo', 'tinozza', 'martelletto', 'serbatoio', 'scatoloni', 'giaccaPelle', 'gamba', 'vetrina', 'paracadute', 'pantaloncini', 'pallone'];
+export const OGGETTI = ['cane', 'pallina', 'palline', 'microscopio', 'ganci', 'scarpaVelcro', 'tavolo', 'lampada', 'maglietta', 'cartelli', 'ciak', 'crocs', 'rivista', 'piumino', 'saccoAPelo', 'tenda', 'cartellino', 'anfibio', 'sci', 'bomber', 'jet', 'elicottero', 'sneaker', 'calzoni', 'vestitoCarta', 'rotolo', 'buste', 'legno', 'drappo', 'tinozza', 'martelletto', 'serbatoio', 'scatoloni', 'giaccaPelle', 'gamba', 'vetrina', 'paracadute', 'pantaloncini', 'pallone', 'jeans', 'tiro', 'mulo', 'assegno', 'pezza'];
 
 const cl = (x) => Math.min(1, Math.max(0, x));
 const sin = Math.sin, PI = Math.PI;
@@ -446,23 +448,42 @@ function crocs(THREE, d) {
   };
 }
 
-// --- la rivista con la classifica delle peggiori invenzioni: copertina con lo zoccolo e il timbro rosso ---
-//   {tipo:'rivista', titolo, timbro, foto:'crocs'|false, azioni:[{al, fai:'timbro'|'trema'}]}   (nessun logo vero: copertina inventata)
+// --- la rivista: copertina inventata (niente logo vero) con testata, titolo, strilli, figura, codice a barre, timbro ---
+//   {tipo:'rivista', testata:'MODA', titolo, strilli:['…','…'], numero:'N° 12 · € 4,90', timbro, colore,
+//    foto:'crocs'|false, azioni:[{al, fai:'timbro'|'trema'}]}
+//   Tutte le scritte passano da Scritta (scritte.js): stanno sempre dentro il loro riquadro e la copertina non è mai
+//   vuota (Antonio 2026-12-05). Con foto:false al posto dello zoccolo c'è la figura del modello in copertina.
 function rivista(THREE, d) {
   const g = new THREE.Group(), lib = new THREE.Group(); g.add(lib);
+  const conFoto = (d.foto ?? 'crocs') === 'crocs', acc = d.colore || '#e0332b';
   const cop = tela(THREE, 512, 680, (c, w, h) => {
+    const s = new Scritta(c, 'rivista'), M = 34;                        // M = margine dentro la cornice
     c.fillStyle = '#fbf7ee'; c.fillRect(0, 0, w, h);
-    c.fillStyle = '#e0332b'; c.fillRect(0, 0, w, 20); c.fillRect(0, h - 20, w, 20); c.fillRect(0, 0, 20, h); c.fillRect(w - 20, 0, 20, h);
-    c.fillStyle = '#1d1420'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.font = '900 64px system-ui, "DejaVu Sans", sans-serif'; c.fillText(d.testata || 'TOP 50', w / 2, 86);
-    c.font = '900 44px system-ui, "DejaVu Sans", sans-serif';
-    String(d.titolo || 'PEGGIORI INVENZIONI').toUpperCase().split(' ').forEach((p, i) => c.fillText(p, w / 2, 160 + i * 50));
+    if (!conFoto) Riempi.figura(c, { x: 20, y: 250, w: w - 40, h: h - 270 }, { colore: '#2a1d2c', sfondo: ['#f6d7c3', tono(acc, 0.35)] });
+    c.fillStyle = acc; c.fillRect(0, 0, w, 150);                         // la fascia della testata
+    s.scrivi(d.testata || 'TOP 50', { x: M, y: 18, w: w - 2 * M, h: 100 }, { righe: 1, max: 96, colore: '#ffffff', famiglia: FONT.serif, maiuscolo: true, spaziatura: 4 });
+    s.scrivi(d.numero || 'N° 12 · DICEMBRE · € 4,90', { x: M, y: 118, w: w - 2 * M, h: 26 }, { righe: 1, max: 22, peso: 700, colore: '#ffffff' });
+    const titolo = d.titolo || 'PEGGIORI INVENZIONI';
+    s.scrivi(titolo, { x: M, y: 160, w: w - 2 * M, h: conFoto ? 150 : 120 }, { righe: 3, max: 62, min: 22, maiuscolo: true, colore: '#1d1420', interlinea: 1.0 });
+    const strilli = d.strilli || (conFoto ? ['La classifica', 'che fa ridere'] : ['Esclusivo', 'Lo stile', 'che divide']);
+    if (conFoto) {
+      Riempi.righe(c, { x: M, y: 330, w: 150, h: 120 }, {});
+      strilli.slice(0, 2).forEach((x, i) => s.scrivi(x, { x: w - M - 170, y: 330 + i * 44, w: 170, h: 38 }, { righe: 1, max: 30, allinea: 'right', colore: i ? acc : '#1d1420' }));
+    } else {
+      strilli.slice(0, 3).forEach((x, i) => {
+        const y = 400 + i * 62;
+        c.fillStyle = i === 0 ? acc : 'rgba(255,255,255,0.88)'; c.fillRect(M - 6, y - 4, 172, 50);
+        s.scrivi(x, { x: M, y, w: 160, h: 42 }, { righe: 1, max: 32, allinea: 'left', colore: i === 0 ? '#ffffff' : '#1d1420' });
+      });
+    }
+    Riempi.barre(c, { x: w - M - 118, y: h - M - 80, w: 118, h: 78 }, { seme: (titolo.length * 31) | 0 });
+    c.fillStyle = acc; c.fillRect(0, 0, w, 20); c.fillRect(0, h - 20, w, 20); c.fillRect(0, 0, 20, h); c.fillRect(w - 20, 0, 20, h);   // cornice
   });
   const bianco = plastica(THREE, '#f4f1ea'), fr = new THREE.MeshStandardMaterial({ map: cop, roughness: 0.4 });
   const tav = new THREE.Mesh(boxTondo(THREE, 3.0, 4.0, 0.22, 0.04, 2), [bianco, bianco, bianco, bianco, fr, bianco]); tav.castShadow = true; tav.position.y = 2.0; lib.add(tav);
   const tim = tela(THREE, 512, 220, (c, w, h) => {
     c.strokeStyle = '#e0332b'; c.lineWidth = 18; c.strokeRect(14, 14, w - 28, h - 28);
-    c.fillStyle = '#e0332b'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 96px system-ui, "DejaVu Sans", sans-serif'; c.fillText(d.timbro || 'BOCCIATE', w / 2, h / 2 + 4);
+    new Scritta(c, 'timbro della rivista').scrivi(d.timbro || 'BOCCIATE', { x: 44, y: 34, w: w - 88, h: h - 68 }, { righe: 2, max: 110, min: 30, maiuscolo: true, colore: '#e0332b', interlinea: 0.95 });
   });
   const stampo = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.12), new THREE.MeshBasicMaterial({ map: tim, transparent: true, depthWrite: false }));
   // in copertina c'è la Crocs vera (lo stesso modello 3D, di lato e schiacciato come una foto: niente disegno a parte)
@@ -593,10 +614,7 @@ function texCartello(THREE, lettera, testo, col, { giusta = false } = {}) {
     c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
     c.font = `900 ${r * 1.25}px system-ui, "DejaVu Sans", sans-serif`; c.fillText(giusta ? '✓' : lettera, cx, cy + r * 0.06);
     if (!testo) { c.fillStyle = col; c.font = '900 120px system-ui, "DejaVu Sans", sans-serif'; c.fillText('?', w - 92, h - 84); return; }
-    c.fillStyle = '#1d1420'; let fs = 72; const parole = String(testo).toUpperCase().split(' ');
-    const righe = () => { const out = []; let cur = ''; for (const p of parole) { const prova = cur ? cur + ' ' + p : p; c.font = `900 ${fs}px system-ui, "DejaVu Sans", sans-serif`; if (c.measureText(prova).width > w - 70 && cur) { out.push(cur); cur = p; } else cur = prova; } out.push(cur); return out; };
-    let rr = righe(); while ((rr.length > 2 || rr.some((x) => c.measureText(x).width > w - 70)) && fs > 30) { fs -= 4; rr = righe(); }
-    rr.forEach((x, i) => c.fillText(x, w / 2, h * 0.64 + (i - (rr.length - 1) / 2) * fs * 1.08));
+    new Scritta(c, 'cartello del quiz').scrivi(testo, { x: 36, y: 168, w: w - 72, h: h - 200 }, { righe: 3, max: 72, min: 26, maiuscolo: true, colore: '#1d1420', interlinea: 1.02 });
   });
 }
 function cartelli(THREE, d) {
@@ -672,7 +690,7 @@ function ciak(THREE, d) {
     c.fillStyle = '#1d1b22'; c.fillRect(0, 0, w, h); c.strokeStyle = '#f4f1ea'; c.lineWidth = 6;
     c.beginPath(); c.moveTo(20, h * 0.42); c.lineTo(w - 20, h * 0.42); c.moveTo(20, h * 0.72); c.lineTo(w - 20, h * 0.72); c.moveTo(w / 2, h * 0.42); c.lineTo(w / 2, h * 0.72); c.stroke();
     c.fillStyle = '#f4f1ea'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = '900 92px system-ui, "DejaVu Sans", sans-serif';
-    c.fillText(d.testo || 'CNTR', w / 2, h * 0.22); c.font = '800 54px system-ui, "DejaVu Sans", sans-serif';
+    new Scritta(c, 'ciak').scrivi(d.testo || 'CNTR', { x: 30, y: h * 0.06, w: w - 60, h: h * 0.32 }, { righe: 1, max: 92, colore: '#f4f1ea' }); c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#f4f1ea'; c.font = '800 54px system-ui, "DejaVu Sans", sans-serif';
     c.fillText('SCENA', w * 0.25, h * 0.57); c.fillText('CIAK', w * 0.75, h * 0.57); c.fillText('1', w * 0.25, h * 0.86); c.fillText('1', w * 0.75, h * 0.86);
   });
   const nero = plastica(THREE, '#1d1b22'), fr = new THREE.MeshStandardMaterial({ map: lav, roughness: 0.55 });
@@ -695,7 +713,7 @@ function ciak(THREE, d) {
   };
 }
 
-const COSTRUISCI = { cane, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada, pallina, maglietta, cartelli, ciak, crocs, rivista, ...COSTRUISCI_MONTAGNA, ...COSTRUISCI_SCARPE, ...COSTRUISCI_VOLO, ...COSTRUISCI_CORSA, ...COSTRUISCI_RIVOLUZIONE, ...COSTRUISCI_CARTA, ...COSTRUISCI_NERO, ...COSTRUISCI_CLARKS, ...COSTRUISCI_DEPOSITO, ...COSTRUISCI_NYLON, ...COSTRUISCI_BASKET };
+const COSTRUISCI = { cane, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada, pallina, maglietta, cartelli, ciak, crocs, rivista, ...COSTRUISCI_MONTAGNA, ...COSTRUISCI_SCARPE, ...COSTRUISCI_VOLO, ...COSTRUISCI_CORSA, ...COSTRUISCI_RIVOLUZIONE, ...COSTRUISCI_CARTA, ...COSTRUISCI_NERO, ...COSTRUISCI_CLARKS, ...COSTRUISCI_DEPOSITO, ...COSTRUISCI_NYLON, ...COSTRUISCI_BASKET, ...COSTRUISCI_JEANS };
 
 // def.dove a 2 numeri = [x, z] a terra; a 3 = [x, y, z]
 export function creaOggetto(THREE, def, mondo) {

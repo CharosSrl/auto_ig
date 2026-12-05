@@ -3,8 +3,9 @@
 //   set.gruppo, set.posti = {centro, sinistra, destra, ...} (dove mettere i personaggi), set.aggiorna(t)
 // I personaggi stanno intorno all'origine e guardano verso +z (verso la camera).
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
+import { Scritta } from './scritte.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto', 'maui', 'sanfrancisco'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -91,10 +92,8 @@ function texParquet(THREE, col) {
 }
 function texScritta(THREE, testo, { w = 512, h = 160, sfondo = '#d8262f', colore = '#fff', font = 900 } = {}) {
   return tela(THREE, w, h, (c) => {
-    c.fillStyle = sfondo; c.fillRect(0, 0, w, h); c.fillStyle = colore; c.textAlign = 'center'; c.textBaseline = 'middle';
-    let fs = h * 0.62; c.font = `${font} ${fs}px system-ui, "DejaVu Sans", sans-serif`;
-    while (c.measureText(testo).width > w * 0.9 && fs > 12) { fs -= 4; c.font = `${font} ${fs}px system-ui, "DejaVu Sans", sans-serif`; }
-    c.fillText(testo, w / 2, h / 2 + 4);
+    c.fillStyle = sfondo; c.fillRect(0, 0, w, h);
+    new Scritta(c, `insegna "${testo}"`, { peso: font }).scrivi(testo, { x: w * 0.05, y: h * 0.12, w: w * 0.9, h: h * 0.76 }, { righe: 1, max: h * 0.62, min: 12, colore });
   });
 }
 function insegna(THREE, g, testo, x, y, z, w = 6, h = 1.6, colori = {}) {
@@ -729,6 +728,41 @@ const COSTRUTTORI = {
     for (const [x, z] of [[-6, -14], [7, -13]]) cassa(THREE, g, x, z, 1, 0.3);
     return { cielo: '#9cc8f0', nebbia: ['#f2c9a0', 50, 150] };
   },
+  // 2026-12-05 (storia dei jeans tirati dai muli): Paia, paese di piantagione a Maui negli anni '40. Strada di terra
+  // rossa, l'emporio di legno con la veranda e l'insegna, casette di legno, la canna da zucchero alta dietro lo
+  // steccato, palme, il vulcano verde sullo sfondo, barili e casse. Pomeriggio caldo.
+  maui(THREE, g) {
+    const terra = tela(THREE, 512, 512, (c, w, h) => { c.fillStyle = '#b9784f'; c.fillRect(0, 0, w, h); const r = rnd(17);
+      for (let i = 0; i < 900; i++) { c.fillStyle = tono('#b9784f', (r() - 0.5) * 0.24); c.beginPath(); c.ellipse(r() * w, r() * h, 2 + r() * 8, 1 + r() * 5, r() * 3, 0, 7); c.fill(); } });
+    terra.wrapS = terra.wrapT = THREE.RepeatWrapping; terra.repeat.set(40, 40);
+    pavimento(THREE, g, 400, 400, '#ffffff', 0, terra);
+    // l'emporio al centro e le casette di legno ai lati
+    casetta(THREE, g, 0, -22, { col: '#efe6cf', w: 14, h: 5.6, d: 7, seed: 3, scritta: 'PAIA STORE' });
+    [[-17, '#9cc79a'], [-30, '#e9d27a'], [17, '#c9e0ef'], [30, '#f0b48a']].forEach(([x, col], i) => casetta(THREE, g, x, -21, { col, w: 9, h: 4.4 + (i % 2) * 0.5, seed: i + 5 }));
+    // il vulcano verde sullo sfondo (Haleakala) con le nuvole basse
+    const monte = new THREE.Mesh(new THREE.ConeGeometry(70, 30, 40, 1, true), P(THREE, '#5f8f5a', { roughness: 1 })); monte.scale.z = 0.5; monte.position.set(10, 13, -130); g.add(monte);
+    const monte2 = new THREE.Mesh(new THREE.ConeGeometry(45, 18, 32, 1, true), P(THREE, '#6f9d64', { roughness: 1 })); monte2.scale.z = 0.5; monte2.position.set(-60, 8, -110); g.add(monte2);
+    for (const [x, y, z, sx] of [[-20, 22, -118, 14], [30, 25, -122, 18], [-70, 15, -100, 10]]) { const n = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 10), P(THREE, '#ffffff', { roughness: 1 })); n.scale.set(sx, 3, 4); n.position.set(x, y, z); g.add(n); }
+    // la canna da zucchero dietro lo steccato: file di canne verdi alte con le foglie in cima (instanziate)
+    const r = rnd(23), canna = new THREE.CylinderGeometry(0.09, 0.11, 1, 6), foglia = new THREE.ConeGeometry(0.5, 1.6, 4);
+    const mC = P(THREE, '#8fae4a'), mF = P(THREE, '#4f8f3a', { side: THREE.DoubleSide });
+    const posC = []; for (let x = -60; x <= 60; x += 0.9) for (let z = -34; z >= -60; z -= 1.3) { if (Math.abs(x) < 40 && z > -28) continue; posC.push([x + (r() - 0.5) * 0.6, z + (r() - 0.5) * 0.8, 3.2 + r() * 1.6, r()]); }
+    const ic = new THREE.InstancedMesh(canna, mC, posC.length), ifo = new THREE.InstancedMesh(foglia, mF, posC.length), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler();
+    posC.forEach(([x, z, h, a], i) => { M.compose(new THREE.Vector3(x, h / 2, z), Q.setFromEuler(E.set(0.05 * (a - 0.5), 0, 0.08 * (a - 0.5))), new THREE.Vector3(1, h, 1)); ic.setMatrixAt(i, M);
+      M.compose(new THREE.Vector3(x, h + 0.5, z), Q.setFromEuler(E.set(0.3 * (a - 0.5), a * 6, 0.4 * (a - 0.5))), new THREE.Vector3(1.4, 1, 0.3)); ifo.setMatrixAt(i, M); });
+    ic.castShadow = ifo.castShadow = true; g.add(ic, ifo);
+    // steccato di legno davanti alla canna
+    for (let x = -58; x <= 58; x += 2.4) { if (Math.abs(x) < 38) continue; cubo(THREE, g, 0.18, 1.6, 0.18, '#d8c9a8', x, 0.8, -30, { r: 0.03 }); }
+    for (const sx of [-1, 1]) for (const y of [0.6, 1.25]) cubo(THREE, g, 20, 0.12, 0.08, '#d8c9a8', sx * 48, y, -30, { r: 0.02 });
+    for (const [x, z, h, pg, ry] of [[-24, -10, 11, 1.6, 0.4], [23, -12, 12, 1.8, 2.6], [-26, 9, 10, 1.4, -0.3], [25, 8, 11, 1.5, 3.4], [-9, -30, 13, 1.2, 2.2], [11, -31, 12, 1.4, 0.9]]) palma(THREE, g, x, z, { h, piega: pg, ry, seed: x + 40 });
+    // barili e casse davanti all'emporio, un carretto
+    for (const [x, z, s, ry] of [[-8, -13, 1, 0.3], [-6.4, -12.6, 0.8, 0.9], [9, -13.5, 1, -0.2]]) cassa(THREE, g, x, z, s, ry);
+    for (const [x, z] of [[7, -12], [8.2, -11.4]]) barile(THREE, g, x, z, '#7a5232');
+    return { cielo: '#8fc4ef', nebbia: ['#f3d2a8', 60, 170] };
+  },
+  // l'ufficio dell'azienda a San Francisco (2026-12-05, storia dei jeans): lo stesso ufficio con la parete sabbia e
+  // l'insegna della città, senza il nome dell'azienda (è il segreto del video)
+  sanfrancisco(THREE, g, o) { return COSTRUTTORI.ufficio(THREE, g, { ...o, insegna: 'SAN FRANCISCO', parete: '#d8c7a0', scaffale: 'jeans' }); },
   // 2026-12-04: New York, marciapiede davanti ai palazzi di mattoni con la scala antincendio, il taxi giallo, l'idrante
   newyork(THREE, g) {
     pavimento(THREE, g, 400, 400, '#55585f');
@@ -781,12 +815,20 @@ const COSTRUTTORI = {
     const sc = new THREE.Group(); sc.position.set(-12.5, 0, -9.5); g.add(sc);
     cubo(THREE, sc, 6.4, 9, 0.3, '#8a5f3a', 0, 4.5, -1.2); for (const y of [0.2, 3.1, 6.0, 8.9]) cubo(THREE, sc, 6.4, 0.22, 2.4, '#9a6a3e', 0, y, 0);
     for (const s of [-1, 1]) cubo(THREE, sc, 0.25, 9, 2.4, '#8a5f3a', s * 3.1, 4.5, 0);
+    if (o.scaffale === 'jeans') {   // pile di jeans piegati, coi risvolti chiari
+      const den = ['#2d4a7c', '#3a5d94', '#26406c'];
+      for (const y0 of [0.31, 3.21, 6.11]) for (let i = 0; i < 4; i++) for (let k = 0; k < 4; k++) {
+        const c = den[(i + k) % 3]; cubo(THREE, sc, 1.3, 0.34, 1.6, c, -2.2 + i * 1.45, y0 + 0.17 + k * 0.36, 0.3, { r: 0.1 });
+        cubo(THREE, sc, 1.32, 0.08, 0.3, '#b7c3db', -2.2 + i * 1.45, y0 + 0.22 + k * 0.36, 1.0, { r: 0.03 });
+      }
+    } else {
     const bianco = P(THREE, '#f7f5ef', { roughness: 0.95 }), buco = P(THREE, '#9a6a3e');
     const rot = new THREE.CylinderGeometry(0.62, 0.62, 1.1, 24), foro = new THREE.CylinderGeometry(0.24, 0.24, 1.12, 14);
     for (const y0 of [0.31, 3.21, 6.11]) for (let i = 0; i < 4; i++) {
       const r = new THREE.Mesh(rot, bianco); r.position.set(-2.1 + i * 1.4, y0 + 0.55, 0.3); r.castShadow = r.receiveShadow = true; sc.add(r);
       const f = new THREE.Mesh(foro, buco); f.position.copy(r.position); f.position.y += 0.001; f.scale.y = 1.001; sc.add(f);
       if (i < 3) { const r2 = r.clone(); r2.position.set(-1.4 + i * 1.4, y0 + 1.66, 0.3); sc.add(r2); }
+    }
     }
     pianta(THREE, g, 15.5, -9.6, 1.1, 6); pianta(THREE, g, -16, 4, 0.9, 2);
     quadro(THREE, g, -17.7, 8.5, -2, { w: 3, h: 2.4, ry: Math.PI / 2, seed: 4 });
@@ -1063,9 +1105,10 @@ export const UMORI = {
     nebbia: '#6c6a86', post: { caldo: 0.55, freddo: 0.85, bloom: 0.7, esposizione: 1.1 } },
   kingston: { ...TRAMONTO, sole: ['#ffae5e', 4.4, [-26, 12, 24]], nebbia: '#f6c896', post: { caldo: 0.95, freddo: 0.4, bloom: 0.55 } }, newyork: { ...TRAMONTO, nebbia: '#efcfb0' },
   // palazzetto: fari d'arena bianchi e caldi dall'alto davanti, controluce dalle tribune, fondo scuro, bagliore sui LED
+  maui: { ...TRAMONTO, sole: ['#ffc27a', 4.3, [-24, 15, 24]], cielo: ['#4f8fd6', '#ffd7a8'], nebbia: '#f3d2a8', post: { caldo: 0.85, freddo: 0.4, bloom: 0.5 } },
   palazzetto: { sole: ['#fff0d8', 3.0, [-10, 30, 22]], cielo: ['#0e1018', '#2a2433'], hemi: ['#ffe9cc', '#5a3e2a', 0.75], fill: ['#a9bbff', 0.35], contro: ['#ffe0b8', 1.8],
     nebbia: '#1a1c26', post: { caldo: 0.7, freddo: 0.35, bloom: 0.45, vignetta: 0.35, esposizione: 0.9 } },
-  cameretta: INTERNO, aula: INTERNO, ufficio: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
+  cameretta: INTERNO, aula: INTERNO, ufficio: INTERNO, sanfrancisco: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
   tg: { post: { caldo: 0.2, freddo: 0.3, bloom: 0.55, vignetta: 0.25 } }, quiz: { post: { caldo: 0.3, bloom: 0.6 } }, macro: { post: { caldo: 0.2, bloom: 0.6 } },
 };
 
@@ -1118,7 +1161,7 @@ export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
   if (U && o.particelle !== false) {
     if (nome === 'fabbrica' || nome === 'pista') vive.push(particelle(THREE, scene, { n: 900, size: 0.16, cade: 1.4, deriva: 0.6 }));
     else if (nome === 'deposito') vive.push(particelle(THREE, scene, { n: 240, colore: '#d6defa', size: 0.06, cade: 0.25, deriva: 0.8, opacita: 0.5, box: [-20, 20, 0.5, 12, -12, 14] }));   // pulviscolo freddo dell'alba
-    else if (U === TRAMONTO || U === UMORI.nave || nome === 'bosco' || nome === 'base' || nome === 'parigi' || nome === 'londra' || nome === 'kingston' || nome === 'newyork') vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
+    else if (U === TRAMONTO || U === UMORI.nave || nome === 'bosco' || nome === 'base' || nome === 'parigi' || nome === 'londra' || nome === 'kingston' || nome === 'maui' || nome === 'newyork') vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
     else if (U.post && INTERNO.post === U.post || nome === 'negozio') vive.push(particelle(THREE, scene, { n: 220, colore: '#ffe2b0', size: 0.06, cade: -0.05, deriva: 0.7, opacita: 0.5, box: [-12, 12, 1, 12, -10, 12] }));
   }
   if (nome === 'palazzetto' && U && o.particelle !== false) vive.push(particelle(THREE, scene, { n: 220, colore: '#fff0d0', size: 0.06, cade: -0.05, deriva: 0.8, opacita: 0.5, box: [-16, 16, 1, 14, -12, 12] }));

@@ -48,10 +48,11 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
   - `ganci` (`aggancia`, `tira`);
   - `scarpaVelcro` (apri, chiudi);
   - `crocs`, lo zoccolo gigante (salta, gira, suola, acqua: gocce dai buchi e pozza);
-  - `rivista`, una copertina inventata senza logo (`titolo`, `timbro`; fai: timbro, trema);
+  - `rivista`, una copertina inventata senza logo, sempre piena (`testata`, `titolo`, `strilli: [...]`, `numero`,
+    `timbro`, `colore`, `foto: 'crocs' | false`: senza foto c'è la figura del modello; fai: timbro, trema);
   - `tavolo`, `lampada`;
   - `piumino` sulla gruccia di Cintre, trapuntato vero (gira, gonfia, sventola, indossa con `verso`), `saccoAPelo`
-    (srotola, salta), `tenda` a cupola coi pali (monta, trema), `cartellino` del prezzo (`testo`; dondola)
+    (srotola, salta), `tenda` a cupola coi pali (monta, trema), `cartellino` del prezzo (`sopra`, `testo` anche lungo: va a capo; codice a barre; dondola)
     (2026-12-01, `preset/blocchi/oggetti3d_montagna.js`);
   - `anfibio`, lo stivaletto a 8 occhielli tipo Dr. Martens: pelle lucida bordeaux, cucitura gialla, lacci col fiocco,
     linguetta a strisce, niente logo; `paio: true` per due stivali (gira, salta, calpesta, aria: la suola diventa
@@ -115,6 +116,18 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
     larghi), `cestista80`, `cestista80b`, `cestista80c` (pantaloncini cortissimi), `arbitro`, `tuBasket`; nel vestito
     `sotto.lungo` / `sotto.corti` per i pantaloncini e `sopra.numero` per la stampa `numero`. Suoni nuovi `fischietto`,
     `rimbalzo`, `tifo` (CC0).
+  - `tiro`, la scena dei jeans tirati: i jeans in aria a gambe aperte, una fune da ogni orlo a un mulo, i muli girati in
+    direzioni opposte (`dist` = metà distanza, default 9,5; `ry` per girare la fila; `tirando: true` tira dal fotogramma 0;
+    fai: tira | strappa: i jeans si aprono in due con fili e pezzetti di stoffa, le metà volano coi muli | raglia;
+    `strappato: true`). È larghissimo: in verticale sta meglio con `dist` ~6, `ry` ~0,55 e `zona: {y0: 0.13, y1: 0.55}`.
+    `jeans` a cinque tasche sulla gruccia di Cintre (denim col twill, cuciture arancioni, rivetti e bottone di rame,
+    risvolto con la cimosa, la pezza di cuoio dietro coi due cavalli, nessun logo né scritta; fai: retro | fronte | gira |
+    sventola | salta | trema | brilla | strappa). `pezza` di cuoio grande col disegno impresso dei due cavalli (gira, salta,
+    brilla, trema). `mulo` a blocchi come il cane (da → a; raglia, scalcia, tira). `assegno` del rimborso (vola con `da`,
+    invisibile prima; sventola, brilla, gira) (2026-12-05, `preset/blocchi/oggetti3d_jeans.js`). Set `maui` (paese di
+    piantagione alle Hawaii: emporio, canna da zucchero, palme, vulcano) e `sanfrancisco` (l'ufficio con l'insegna della
+    città e lo scaffale di jeans). Avatar `gestore` (anni '40, cappello di paglia) e `impiegato`. Suoni nuovi `raglio`,
+    `stoffa_strappo` (CC0). Il `liv` di un suono vale solo se il `suono` è scritto nel nodo.
 - **Protagonista nel finale** (palestra 2026-12-03): l'oggetto con `"protagonista": true` (se manca, quello inquadrato
   dalla prima camera del gancio) torna da solo nella CTA, sotto il cartello, col cast di lato: il finale richiama il
   fotogramma 0. Prima restavano solo cane, velcro, maglietta e Crocs: sneaker, bomber e piumino sparivano.
@@ -190,3 +203,13 @@ Si controlla:
 - palline ed effetti si vedono.
 
 Esempio completo: `richieste/2026-11-28-velcro-cane-3d/copione.json`.
+
+## Scritte sui cartelli (Antonio, 2026-12-05)
+
+"I testi a volte vanno out of border e i cartelli sono praticamente vuoti… voglio che abbiano una classe solo loro."
+Ogni testo dipinto su un oggetto 3D (riviste, cartellini, cartelli in mano, insegne, timbri, quiz, assegno, ciak,
+serbatoio, vetrina) passa da `Scritta` in `preset/blocchi/scritte.js`: va a capo sulle parole, sceglie il corpo più
+grande che ci sta, stringe al massimo al 72 % e, come ultima spiaggia, tronca con "…", sempre ritagliato sul riquadro.
+Quando stringe o tronca lascia `window.avvisiScritte` e il build stampa "avviso scritta": si accorcia il testo.
+`Riempi` (righe finte, barre, figura, bollino) fa sì che nessun cartello sembri vuoto. Un oggetto nuovo con una
+scritta usa la classe, mai `c.fillText` a mano. Prova: `laboratorio/oggetti3d.html?tipo=rivista&vista=fronte&def={…}`.

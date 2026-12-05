@@ -4,6 +4,14 @@ Claude prepara le bozze dei contenuti. Antonio li approva e li mette in coda dal
 
 ## Prima di OGNI video (obbligatorio, in quest'ordine)
 
+**Giro corto, dal 2026-12-05** (Antonio: "quando ti chiedo di fare un video consumi veramente tanto contesto…
+potresti fare un programma Python"; poi "ok, cambia CLAUDE.md"): si legge **solo `scrittura/BIGINO.md`**, che
+condensa `scrittura/`, `marca/lezioni.md` e le skill di scrittura. Il resto lo fa `python -m auto_ig.reel nuovo`
+e poi `python -m auto_ig.reel fai <cartella> --manda`. Si usano solo set e oggetti del catalogo che stampa `reel nuovo`
+(oggetti o set nuovi solo se Antonio li chiede) e si guarda un solo foglio di fotogrammi. I punti 0-2 qui sotto
+(leggere tutta `scrittura/`, `lezioni.md`, caricare le skill) valgono solo quando si costruisce qualcosa di nuovo,
+quando un errore del controllo non si capisce dal bigino, o quando Antonio lo chiede. Gli altri punti valgono sempre.
+
 0. **Leggi TUTTA la cartella `scrittura/`** partendo da `scrittura/LEGGIMI.md` (Antonio, 2026-11-21: "focus assoluto
    sullo scripting… una cartella dedicata con tutte le regole che dovrai leggere ogni volta"). Il copione si scrive
    in `richieste/<cartella>/copione.json` (schema: `scrittura/copione.schema.json`), si controlla con

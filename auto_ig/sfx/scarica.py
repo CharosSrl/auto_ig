@@ -71,6 +71,9 @@ CATALOGO: dict[str, tuple[str, float, float, float, tuple[str, ...]]] = {
     "fischietto": ("referee whistle", 0.2, 4, 1.0, ("loop", "music", "train", "kettle", "bird")),
     "rimbalzo":   ("basketball bounce", 0.2, 6, 1.0, ("loop", "music", "dribble")),
     "tifo":       ("crowd cheer", 1.0, 60, 2.5, ("loop", "music", "countdown")),
+    # 2026-12-05, reel dei jeans tirati dai muli
+    "raglio":     ("donkey bray", 0.6, 20, 2.0, ("loop", "music")),
+    "stoffa_strappo": ("fabric tear rip", 0.2, 4, 1.0, ("loop", "velcro", "paper")),
 }
 
 
