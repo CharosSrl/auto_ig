@@ -107,6 +107,40 @@ def _serve(directory: Path) -> tuple[http.server.ThreadingHTTPServer, int]:
     return srv, srv.server_address[1]
 
 
+VUOTO_MIN_S = 1.0     # una scena vuota che dura meno di così è un passaggio, non annoia
+
+
+def _avvisi_ritmo(page, log: Callable[[str], None], passo: float | None) -> None:
+    """Ritmo e riempimento dei reel 3D (Antonio, 2026-12-06: "le persone non rimangono… si annoiano… se in una scena
+    ci sono poche cose sullo schermo, fai vedere qualcos'altro, tipo un primo piano"). `passo` = 1/fps nel video,
+    None nei provini (un fotogramma ogni mezzo secondo circa)."""
+    for f in page.evaluate("window.fermi || []"):
+        log(f"avviso camera ferma: frase {f['frase']}, {f['tipo']} su {f['chi'] or '?'} per {f['a'] - f['da']:.1f} s "
+            f"({f['da']:.1f}–{f['a']:.1f} s): serve uno stacco ogni 2-3 s (primo piano, dettaglio, dal basso)")
+    for f in page.evaluate("window.rapidi || []"):
+        log(f"avviso stacco rapido: frase {f['frase']}, {f['tipo']} su {f['chi'] or '?'} dura solo {f['a'] - f['da']:.1f} s "
+            f"({f['da']:.1f}–{f['a']:.1f} s): almeno 1,5 s per inquadratura, se no non si capisce (16-ritmo)")
+    coperti = page.evaluate("window.coperti || []")
+    for cosa in sorted({c["cosa"] for c in coperti}):
+        ts = [c["t"] for c in coperti if c["cosa"] == cosa]
+        if (len(ts) * (passo or 0.5)) >= 0.4:
+            log(f"avviso coperto: {cosa} a {ts[0]:.1f}–{ts[-1]:.1f} s: sposta chi sta davanti o cambia angolo")
+    vuoti = page.evaluate("window.vuoti || []")
+    gap = (passo or 0.5) * 1.6
+    gruppi: list[list[dict]] = []
+    for v in vuoti:
+        if gruppi and v["t"] - gruppi[-1][-1]["t"] <= gap and v["cosa"] == gruppi[-1][-1]["cosa"]:
+            gruppi[-1].append(v)
+        else:
+            gruppi.append([v])
+    for g in gruppi:
+        dura = g[-1]["t"] - g[0]["t"] + (passo or 0.5)
+        if (dura >= VUOTO_MIN_S) if passo else len(g) >= 2:     # nei provini (radi) almeno due fotogrammi di fila
+            alto = min(x["alto"] for x in g)
+            log(f"avviso scena vuota: {g[0]['cosa']} a {g[0]['t']:.1f}–{g[-1]['t']:.1f} s, il soggetto prende solo il "
+                f"{alto * 100:.0f} % dell'altezza: stacca su un primo piano, un dettaglio o una grafica")
+
+
 def render(scene: str, params: dict | None = None, seconds: float = 8, out_dir: Path = MEDIA_DIR,
            fps: int = FPS, progress: Callable[[int, int], None] | None = None,
            audio: Path | None = None, ass: Path | None = None, name: str | None = None,
@@ -165,6 +199,7 @@ def render(scene: str, params: dict | None = None, seconds: float = 8, out_dir: 
             # scritte di cartelli ed etichette che non ci stavano (preset/blocchi/scritte.js, Antonio 2026-12-05)
             for msg in page.evaluate("window.avvisiScritte || []"):
                 log(f"avviso scritta: {msg}")
+            _avvisi_ritmo(page, log, 1 / fps)
             browser.close()
         ff.stdin.close()
         if ff.wait(timeout=300) != 0:
@@ -228,6 +263,7 @@ def render_fotogrammi(scene: str, params: dict, seconds: float, tempi: list[floa
                 log(f"avviso compenetrazione: {cosa} a " + ", ".join(f"{x['t']:.1f}" for x in dentro if cosa in x["cosa"]) + " s")
             for msg in page.evaluate("window.avvisiScritte || []"):
                 log(f"avviso scritta: {msg}")
+            _avvisi_ritmo(page, log, None)
             if errors:
                 log("errori nella scena: " + "; ".join(errors))
             browser.close()

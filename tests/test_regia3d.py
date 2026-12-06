@@ -78,3 +78,32 @@ class RegiaTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GraficheTest(unittest.TestCase):
+    """Antonio, 2026-12-06: "ci vuole qualcosa di più dinamico, i numeroni che crescono". Le grafiche partono sulla
+    parola come il resto e hanno il loro suono: salita mentre il numero sale, ding quando arriva, timbro sulla parola."""
+
+    def test_suoni_delle_grafiche(self):
+        frasi = [frase("Ne vendeva un casino, così ci stamparono il suo nome.", 0.05, 3.0),
+                 frase("Ma per quel nome non prese un soldo.", 3.2, 5.5)]
+        righe = [{"testo": "x", "scheda": {"scena3d": {"grafiche": [
+                     {"tipo": "numero", "parola": "casino", "da": 0, "a": 600, "unita": " milioni", "durata": 1.0}]}}},
+                 {"testo": "y", "scheda": {"scena3d": {"grafiche": [{"tipo": "parola", "parola": "soldo", "testo": "$ 0"}]}}}]
+        self.assertEqual(regia3d.risolvi(righe, frasi), [])
+        ev = regia3d.suoni(righe, frasi)
+        nomi = [n for _, n, _ in ev]
+        self.assertEqual(nomi, ["salita", "ding", "timbro"])
+        g = righe[0]["scheda"]["scena3d"]["grafiche"][0]
+        t_salita, t_ding = ev[0][0], ev[1][0]
+        self.assertAlmostEqual(t_ding - t_salita, 1.0, places=2)                  # il ding quando il numero arriva
+        self.assertAlmostEqual(t_salita, g["al"], places=3)
+        self.assertEqual(ev[0][2]["liv"], regia3d.LIV_GRAFICA)                    # la salita si deve sentire
+
+    def test_arrivo_non_pesta_un_altro_colpo(self):
+        frasi = [frase("Ne vendeva un casino, così ci stamparono il suo nome.", 0.05, 3.0)]
+        righe = [{"testo": "x", "scheda": {"scena3d": {"grafiche": [{"tipo": "numero", "parola": "casino", "durata": 0.0}],
+                  "oggetti": [{"tipo": "cartellino", "azioni": [{"parola": "casino", "fai": "dondola", "suono": "timbro"}]}]}}}]
+        regia3d.risolvi(righe, frasi)
+        nomi = [n for _, n, _ in regia3d.suoni(righe, frasi)]
+        self.assertNotIn("ding", nomi)

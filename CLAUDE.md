@@ -148,6 +148,17 @@ al centro. L'"avviso inquadratura" del build va sistemato prima di consegnare.
 filtri: "2 FUMETTO è bellissimo"): `preset/blocchi/collisioni.js` controlla persona ↔ persona, oggetto e set e il build
 stampa "avviso compenetrazione", da sistemare prima di consegnare. Il 3D esce di base in stile fumetto (contorni scuri
 e luce a bande, `post.js`); `stile: film | pixel` nella richiesta solo se Antonio lo chiede.
+**Ritmo e riempimento** (Antonio, 2026-12-06: "l'hook va benissimo… il problema è che le persone poi non rimangono…
+le grafiche erano tutte statiche… numeroni che crescono… se ci sono poche cose sullo schermo, un primo piano… crea sempre
+cose nuove"; poi "troppi cambi di inquadratura rapidissimi, deve essere più chiaro"):
+`scrittura/regole/16-ritmo-e-riempimento.md`. Uno stacco ogni 2-3 s (mai sotto 1,5 s, al massimo 3 per frase), metà degli stacchi stretti (facce
+in primo piano), almeno una grafica a schermo (`grafiche`: `numero` che sale, `parola` che sbatte, `barra`;
+`preset/blocchi/grafiche3d.js`), mai uno schermo quasi vuoto, ogni reel con qualcosa di nuovo. "avviso stacco rapido",
+"avviso camera ferma", "avviso scena vuota" e "avviso coperto" del build vanno sistemati prima di consegnare.
+**Il prodotto sempre in scena** (Antonio, 2026-12-06: "si parla di Converse… il prodotto deve essere sempre presente,
+sempre in massima qualità, con un render perfetto"): `scrittura/regole/17-prodotto-sempre.md`. L'oggetto della storia
+(`protagonista: true`) è in ogni battuta e in dettaglio nel gancio e nella risposta, modellato fedele e senza loghi
+(es. `chuck`, `oggetti3d_chuck.js`; scarpe `allstar` per gli avatar). `copione controlla` avvisa se manca.
 **Luce da film e suoni veri** (Antonio, 2026-12-01: "la viralità è il nostro primo obiettivo"; studio
 `scrittura/studi/2026-12-01-roblox-luce-e-suoni.md`):
 - ogni set ha la sua ora del giorno, con post-processing (`preset/blocchi/post.js`);

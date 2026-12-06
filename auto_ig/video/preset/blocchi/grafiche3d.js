@@ -1,0 +1,152 @@
+// PRESET blocchi — grafiche a schermo sopra la scena 3D: numeroni che salgono, parole che sbattono, barre che crescono.
+// Antonio, 2026-12-06: "le persone non rimangono… le grafiche erano tutte statiche, bruttine. Ci vuole qualcosa di più
+// dinamico, in cui ci sono i numeroni che crescono". Stile fumetto come il 3D (post.js): contorno scuro spesso, luce a
+// bande, ombra piena spostata, raggi da vignetta dietro quando il numero arriva. Stanno sotto i sottotitoli 3D (52-61 %),
+// a y 73 %, così non coprono mai la faccia di primi piani e mezzi busti (che camera.js mette in alto).
+//
+// Nel copione (scena3d.grafiche, ognuna parte su una parola come tutto il resto):
+//   {"tipo": "numero", "parola": "casino", "da": 0, "a": 600, "unita": " milioni", "etichetta": "paia vendute",
+//    "durata": 1.4, "colore": "#ffd23f"}      il numero sale (rallenta alla fine) e arriva con un colpo. Numeri corti:
+//    600 + " milioni", non 600000000 (le cifre lunghe che girano non si leggono); "testo" = come appare all'arrivo
+//   {"tipo": "parola", "parola": "soldo", "testo": "0 €", "colore": "#ff3b3b"}   timbro che sbatte e trema
+//   {"tipo": "barra", "parola": "...", "voci": [{"testo": "Lui", "valore": 1}, {"testo": "Converse", "valore": 100}]}
+//   comuni: "fino" (s dopo la partenza in cui esce; di base resta fino alla fine della frase), "y" (0..1 dell'altezza)
+// Suoni: regia3d.py dà a ogni grafica il suo (salita per numero e barra, timbro per parola, ding all'arrivo del numero).
+import { W, H, FONT, clamp, easeOut, pop } from '../grafica2d.js';
+
+export const TIPI_GRAFICA = ['numero', 'parola', 'barra'];
+const INCHIOSTRO = '#1b0f14', CX = W * (0.12 + 0.83) / 2, LARGO = W * 0.66;
+
+const fmt = (n, dec = 0) => {
+  const s = Math.abs(n).toFixed(dec).split('.');
+  s[0] = s[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+  return (n < 0 ? '-' : '') + s.join(',');
+};
+const schiarisci = (hex, k) => {
+  const n = parseInt(hex.slice(1), 16), c = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((v) => Math.round(v + (255 - v) * k));
+  return `rgb(${c.join(',')})`;
+};
+
+// scritta da fumetto: ombra piena, contorno spesso, riempimento con la banda chiara in alto (luce a bande come post.js)
+function scrittaFumetto(ctx, str, x, y, px, colore, { maxW = LARGO } = {}) {
+  ctx.font = FONT(px, 900);
+  const w = ctx.measureText(str).width;
+  if (w > maxW) { px = Math.floor(px * maxW / w); ctx.font = FONT(px, 900); }
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  const o = px * 0.07;
+  ctx.lineWidth = px * 0.2; ctx.strokeStyle = INCHIOSTRO; ctx.fillStyle = INCHIOSTRO;
+  ctx.strokeText(str, x + o, y + o); ctx.fillText(str, x + o, y + o);          // ombra piena
+  ctx.strokeText(str, x, y);
+  const g = ctx.createLinearGradient(0, y - px * 0.5, 0, y + px * 0.5);
+  g.addColorStop(0, schiarisci(colore, 0.55)); g.addColorStop(0.42, schiarisci(colore, 0.55));
+  g.addColorStop(0.43, colore); g.addColorStop(1, colore);
+  ctx.fillStyle = g; ctx.fillText(str, x, y);
+  return px;
+}
+
+// raggi da vignetta dietro (si aprono e girano piano)
+function raggi(ctx, x, y, r, k, t, colore) {
+  if (k <= 0) return;
+  ctx.save(); ctx.translate(x, y); ctx.rotate(t * 0.35);
+  const n = 14;
+  for (let i = 0; i < n; i++) {
+    const a = (i / n) * Math.PI * 2, b = a + Math.PI / n * 0.9, rr = r * k * (i % 2 ? 0.78 : 1);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); ctx.lineTo(Math.cos(b) * rr, Math.sin(b) * rr); ctx.closePath();
+    ctx.fillStyle = colore; ctx.globalAlpha = 0.85 * Math.min(1, k); ctx.fill();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+
+// scintille che schizzano fuori all'arrivo
+function scintille(ctx, x, y, k, colore) {
+  if (k <= 0 || k >= 1) return;
+  for (let i = 0; i < 12; i++) {
+    const a = i * 0.52 + 0.3, d = 120 + 260 * easeOut(k), s = 16 * (1 - k);
+    ctx.save(); ctx.translate(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.7); ctx.rotate(a);
+    ctx.fillStyle = i % 2 ? colore : '#fff'; ctx.strokeStyle = INCHIOSTRO; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.rect(-s, -s * 0.35, s * 2, s * 0.7); ctx.fill(); ctx.stroke(); ctx.restore();
+  }
+}
+
+function etichetta(ctx, testo, x, y, k) {
+  if (!testo || k <= 0) return;
+  ctx.save(); ctx.globalAlpha = clamp(k * 2);
+  ctx.font = FONT(44, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  const w = Math.min(LARGO, ctx.measureText(testo).width + 56), h = 70;
+  ctx.translate(x, y + (1 - easeOut(k)) * 30); ctx.rotate(-0.03);
+  ctx.fillStyle = INCHIOSTRO; ctx.fillRect(-w / 2 + 7, -h / 2 + 7, w, h);
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = INCHIOSTRO; ctx.lineWidth = 6; ctx.fillRect(-w / 2, -h / 2, w, h); ctx.strokeRect(-w / 2, -h / 2, w, h);
+  ctx.fillStyle = INCHIOSTRO; ctx.fillText(testo, 0, 2, w - 30);
+  ctx.restore();
+}
+
+function numero(ctx, g, k, t) {
+  const dur = g.durata ?? 1.4, u = clamp(k / dur), arrivo = k - dur;
+  const v = (g.da ?? 0) + ((g.a ?? 100) - (g.da ?? 0)) * (1 - Math.pow(1 - u, 3));
+  const str = (g.prima || '') + (u >= 1 && g.testo ? g.testo : fmt(v, g.decimali || 0)) + (g.unita || '');
+  const y = H * (g.y ?? 0.27), col = g.colore || '#ffd23f';
+  raggi(ctx, CX, y, 360, clamp(arrivo / 0.18), t, 'rgba(255,255,255,0.9)');
+  // entra a molla, mentre sale vibra un filo, all'arrivo un colpo (si gonfia e torna)
+  const s = pop(clamp(k / 0.35)) * (1 + (u < 1 ? 0.025 * Math.sin(k * 60) : 0) + (arrivo > 0 ? 0.22 * Math.exp(-arrivo * 9) : 0));
+  ctx.save(); ctx.translate(CX, y); ctx.rotate(-0.05 + 0.02 * Math.sin(t * 2)); ctx.scale(s, s);
+  scrittaFumetto(ctx, str, 0, 0, g.px || 200, col, { maxW: W * 0.7 });
+  ctx.restore();
+  scintille(ctx, CX, y, clamp(arrivo / 0.5), col);
+  etichetta(ctx, g.etichetta, CX, y + (g.px || 200) * 0.72, clamp((k - 0.2) / 0.4));
+}
+
+function parola(ctx, g, k, t) {
+  const y = H * (g.y ?? 0.27), col = g.colore || '#ff3b3b';
+  const e = clamp(k / 0.16), s = e < 1 ? 2.4 - 1.4 * e * e : 1 + 0.12 * Math.exp(-(k - 0.16) * 10) * Math.cos((k - 0.16) * 40);
+  const tr = k < 0.5 ? 14 * Math.exp(-k * 9) : 0;                          // trema appena sbatte
+  raggi(ctx, CX, y, 300, clamp((k - 0.12) / 0.15), t, '#fff3b0');
+  ctx.save(); ctx.globalAlpha = clamp(k / 0.08);
+  ctx.translate(CX + tr * Math.sin(k * 90), y + tr * Math.cos(k * 70)); ctx.rotate(g.ruota ?? -0.09); ctx.scale(s, s);
+  scrittaFumetto(ctx, g.testo || '', 0, 0, g.px || 220, col, { maxW: W * 0.7 });
+  ctx.restore(); ctx.globalAlpha = 1;
+  scintille(ctx, CX, y, clamp((k - 0.12) / 0.5), col);
+}
+
+function barra(ctx, g, k, t) {
+  const voci = g.voci || [], max = Math.max(1e-9, ...voci.map((v) => +v.valore || 0));
+  const y0 = H * (g.y ?? 0.2), passo = 150, x0 = W * 0.14, lmax = W * 0.62;
+  voci.forEach((v, i) => {
+    const kk = clamp((k - i * 0.35) / 0.9), l = Math.max(18, lmax * ((+v.valore || 0) / max) * easeOut(kk)), y = y0 + i * passo;
+    if (kk <= 0) return;
+    const col = v.colore || (i === voci.length - 1 ? g.colore || '#ffd23f' : '#9fd3ff');
+    ctx.save(); ctx.globalAlpha = clamp(kk * 3);
+    ctx.font = FONT(42, 900); ctx.textAlign = 'left'; ctx.textBaseline = 'bottom';
+    ctx.lineWidth = 10; ctx.strokeStyle = INCHIOSTRO; ctx.strokeText(v.testo || '', x0, y - 8); ctx.fillStyle = '#fff'; ctx.fillText(v.testo || '', x0, y - 8);
+    ctx.fillStyle = INCHIOSTRO; ctx.fillRect(x0 + 8, y + 8, l, 64);
+    ctx.fillStyle = col; ctx.fillRect(x0, y, l, 64);
+    ctx.fillStyle = schiarisci(col, 0.5); ctx.fillRect(x0, y, l, 22);
+    ctx.lineWidth = 7; ctx.strokeRect(x0, y, l, 64);
+    if (v.etichetta || v.valore != null) {
+      const s = v.etichetta || fmt((+v.valore || 0) * easeOut(kk));
+      ctx.font = FONT(44, 900); ctx.textBaseline = 'middle';
+      const tx = Math.min(x0 + l + 18, W * 0.83 - ctx.measureText(s).width);
+      ctx.lineWidth = 10; ctx.strokeText(s, tx, y + 34); ctx.fillStyle = '#fff'; ctx.fillText(s, tx, y + 34);
+    }
+    ctx.restore();
+  });
+}
+
+const DISEGNA = { numero, parola, barra };
+
+// lt = secondi dall'inizio della frase, dur = durata della frase, t = tempo assoluto (per i movimenti continui)
+// Dove stanno: sotto i sottotitoli (y 73 %), nella fascia libera tra le scritte (52-61 %) e la caption di Instagram
+// (dall'84 %). In alto coprivano la faccia di primi piani e mezzi busti (palestra 2026-12-06). `y` nel copione forza.
+export const Y_GRAFICA = 0.73, Y_BARRA = 0.64;
+export function disegnaGrafiche(ctx, lista, lt, dur, t) {
+  for (const g0 of lista || []) {
+    const g = g0.y != null ? g0 : { ...g0, y: g0.tipo === 'barra' ? Y_BARRA : Y_GRAFICA };
+    const k = lt - (g.al ?? 0);
+    if (k < 0 || !DISEGNA[g.tipo]) continue;
+    const fino = g.fino ?? dur - (g.al ?? 0), esce = clamp((k - fino) / 0.18);
+    if (esce >= 1) continue;
+    ctx.save();
+    if (esce > 0) { ctx.globalAlpha = 1 - esce; ctx.translate(0, -60 * esce); }
+    DISEGNA[g.tipo](ctx, g, k, t);
+    ctx.restore();
+  }
+}

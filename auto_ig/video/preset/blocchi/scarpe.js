@@ -1,9 +1,9 @@
 // PRESET blocchi — scarpe 3D sotto le gambe (coordinate della gamba: anca in 0, piede da y=-2; davanti = +z).
 //   creaScarpa(THREE, tipo, colore, colore2) -> Group      SCARPE: sneaker, alte, stivali, anfibi, crocs, tacchi, ciabatte, scalzo,
-//   fibbia (scarpa bassa del Settecento col fibbione d'argento e il tacco rosso), zoccoli (di legno, da lavoro) — 2026-12-04; wallabee (Clarks, para color miele: colore2) — 2026-12-04
+//   fibbia (scarpa bassa del Settecento col fibbione d'argento e il tacco rosso), zoccoli (di legno, da lavoro) — 2026-12-04; wallabee (Clarks, para color miele: colore2) — 2026-12-04; allstar (tela alta, puntale di gomma) — 2026-12-06
 import { boxTondo, plastica, tono } from './geometria.js';
 
-export const SCARPE = ['sneaker', 'alte', 'stivali', 'anfibi', 'crocs', 'tacchi', 'ciabatte', 'scalzo'];
+export const SCARPE = ['sneaker', 'alte', 'allstar', 'stivali', 'anfibi', 'crocs', 'tacchi', 'ciabatte', 'scalzo'];
 
 export function creaScarpa(THREE, tipo, colore = '#f2f2f2', colore2) {
   const g = new THREE.Group(); g.name = 'scarpa:' + tipo;
@@ -53,6 +53,20 @@ export function creaScarpa(THREE, tipo, colore = '#f2f2f2', colore2) {
       for (const s of [-1, 1]) box(0.04, 0.12, 0.62, 0.02, c2, s * 0.52, Y + 0.36, 0.06); // riga laterale
       for (let i = 0; i < 3; i++) box(0.5, 0.05, 0.07, 0.02, '#ffffff', 0, Y + 0.62 + alta + 0.0 - i * 0.0, 0.2 + i * 0.13).rotation.x = -0.15; // lacci
       box(0.6, 0.18, 0.12, 0.05, c2, 0, Y + 0.62 + alta, -0.5);                         // linguetta del tallone
+      break;
+    }
+    case 'allstar': {                                     // 2026-12-06: tela alta col puntale di gomma (come l'oggetto `chuck`)
+      const gomma = '#f4f1e8';
+      box(1.1, 0.2, 1.42, 0.06, gomma, 0, Y + 0.1, 0.12, { roughness: 0.55 });                   // suola bianca
+      box(1.12, 0.04, 1.44, 0.015, colore2 || '#1d1d20', 0, Y + 0.22, 0.12);                     // la righina
+      box(1.02, 0.95, 1.02, 0.12, colore, 0, Y + 0.66, 0.0, { roughness: 0.95 });                // gambale di tela
+      box(1.0, 0.3, 0.5, 0.14, gomma, 0, Y + 0.3, 0.5, { roughness: 0.5 });                      // puntale di gomma
+      box(0.92, 0.12, 0.3, 0.06, colore, 0, Y + 0.47, 0.4, { roughness: 0.95 });                 // tela sopra il puntale
+      for (let i = 0; i < 5; i++) box(0.46, 0.04, 0.05, 0.015, '#ffffff', 0, Y + 0.55 + i * 0.15, 0.52 - i * 0.02);   // lacci
+      const toppa = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.03, 24), P('#f3f0e8'));
+      toppa.rotation.z = Math.PI / 2; toppa.position.set(-0.52, Y + 0.85, -0.18); g.add(toppa);  // toppa tonda alla caviglia (senza logo)
+      const anello = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.025, 6, 20), P('#1f2a4d'));
+      anello.rotation.y = Math.PI / 2; anello.position.set(-0.54, Y + 0.85, -0.18); g.add(anello);
       break;
     }
     case 'stivali': {

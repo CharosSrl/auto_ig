@@ -88,6 +88,9 @@ SUONO_TIPO_FAI = {("cartellino", "dondola"): "cassa", ("rivista", "trema"): "car
 SUONO_ENTRA = {"pop": "pop", "cade": "pop_morbido", "vola": "whoosh_lungo"}
 SUONO_TIPO_ENTRA = {("rivista", "cade"): "carta", ("cartellino", "pop"): "cassa"}
 SUONO_POSA = {"salta": "boing", "strappa": "strappo"}
+SUONO_GRAFICA = {"numero": "salita", "parola": "timbro", "barra": "salita"}   # grafiche3d.js (2026-12-06)
+ARRIVO_NUMERO = "ding"                                     # il numero arriva: un colpo secco
+LIV_GRAFICA = 2.2                                          # la salita sotto la voce a 0,8 e 1,5 non si sentiva (-17, -15 dB)
 LIV_DEFAULT = 0.8                                          # i suoni scritti nel copione restano un filo davanti
 
 
@@ -104,6 +107,9 @@ def _default(riga_scena: dict) -> list[tuple[dict, str]]:
             if "suono" not in a and "al" in a and a.get("fai"):
                 if n := SUONO_TIPO_FAI.get((tipo, a["fai"])) or SUONO_FAI.get(a["fai"]):
                     out.append((a, n))
+    for g in riga_scena.get("grafiche") or []:
+        if "suono" not in g and "al" in g and (n := SUONO_GRAFICA.get(g.get("tipo"))):
+            out.append((g, n))
     for c in riga_scena.get("cast") or []:
         for a in c.get("azioni") or []:
             if "suono" not in a and "al" in a and (n := SUONO_POSA.get(a.get("posa"))):
@@ -132,8 +138,13 @@ def suoni(righe: list, sentences: list) -> list[tuple[float, str, dict]]:
                     ev.append((round(t + j * passo + VOLO_PALLINE, 3), n["suono"], {"liv": 0.55, "semitoni": (j * 3) % 7}))
             else:
                 ev.append((round(t, 3), n["suono"], o))
+        for g in sc.get("grafiche") or []:
+            if g.get("tipo") == "numero" and "al" in g and g.get("suono") is not False:
+                t = round(inizi[i] + float(g["al"]) + float(g.get("durata", 1.4)), 3)
+                if all(abs(t - x[0]) >= 0.15 for x in ev):          # se c'è già un colpo lì, l'arrivo tace
+                    ev.append((t, ARRIVO_NUMERO, {"liv": LIV_DEFAULT}))
         for nodo, nome in _default(sc):
             t = round(inizi[i] + float(nodo["al"]), 3)
             if all(abs(t - x[0]) >= 0.12 for x in ev):
-                ev.append((t, nome, {"liv": LIV_DEFAULT}))
+                ev.append((t, nome, {"liv": LIV_GRAFICA if nome in SUONO_GRAFICA.values() and nodo.get("tipo") in SUONO_GRAFICA else LIV_DEFAULT}))
     return sorted(ev, key=lambda e: e[0])

@@ -158,6 +158,15 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
   amicaPiumino, amicoPiumino, operaio, operaia; tuPunk, amicaPunk, dottore, signora, signora2 (2026-12-02);
   `sopra.tipo: bomber` e ricette tuBomber, pilota, pilota2 (2026-12-03). Un capo può cambiare a metà frase: nell'azione
   del cast `"sopra": {"colore": "#ff6a12", "rovescio": true}` (con `"cambia": 0.3` s dopo la parola, a metà della posa `gira`).
+- **`chuck`** (2026-12-06, `oggetti3d_chuck.js`): sneaker di tela alta col puntale di gomma (forma delle Chuck Taylor
+  All Star, senza logo): tela con la trama, foxing con le righine (`strisce`), 9 occhielli, lacci bianchi, toppa tonda
+  alla caviglia, targhetta dietro; `colore`, `paio`; fai gira | salta | calpesta | brilla. Scala 0,4-0,45 accanto agli
+  avatar. Scarpe degli avatar `allstar`; `cast[].scarpe` cambia le scarpe della ricetta per il reel.
+- **Grafiche a schermo** (2026-12-06, `grafiche: [{tipo, parola, ...}]`, `preset/blocchi/grafiche3d.js`): `numero`
+  (`da`, `a`, `prima`, `unita`, `testo` all'arrivo, `etichetta`, `durata`), `parola` (`testo`, `colore`, `ruota`),
+  `barra` (`voci: [{testo, valore, etichetta}]`); comuni `fino`, `y`. Suoni da soli: salita, ding all'arrivo, timbro.
+- **Primo piano e mezzo busto si avvicinano da soli** (2026-12-06): testa (o testa e torso) riempiono la zona;
+  il primo piano sta sopra i sottotitoli. `riempi: false` torna a `dist`.
 - **Camera** (`camere: [{parola, tipo, chi, dist, angolo, alto}]`): primoPiano, mezzoBusto, figura, gruppo, quinta,
   campoLargo, dalBasso, orbita, carrello, dettaglio, dallAlto (2026-12-03: a piombo dall'alto su `chi`, `dist` = quota). `chi` può essere un avatar o l'`id` di un oggetto.
 - **Ambienti**: citta, aula, cameretta, negozio, parco, tg, montagna, laboratorio, macro, nave, fabbrica (paesino
@@ -213,7 +222,8 @@ rifà solo i fotogrammi, senza rifare voce e video, e salva il foglio `out/fotog
 avatar nuovi si fotografano prima nei laboratori con `python -m auto_ig.video.lab avatar|oggetti3d "<query>" out.png`.
 Si controlla:
 - ogni frase mostra quello che dice;
-- nessuna inquadratura è vuota o dentro un oggetto;
+- nessuna inquadratura è vuota o dentro un oggetto (2026-12-06: "avviso scena vuota", "avviso camera ferma",
+  "avviso coperto"; regole in `16-ritmo-e-riempimento.md`);
 - gli oggetti sono in campo;
 - palline ed effetti si vedono.
 

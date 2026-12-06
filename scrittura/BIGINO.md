@@ -81,6 +81,29 @@ Battuta: `{ruolo, tono, voce, capisce, schermo (≤ 7 parole), evidenzia, fatto,
 Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" con i dettagli, la CTA con il motivo
 ("ogni giorno una curiosità di moda"), 3-5 hashtag con #cintre.
 
+## Ritmo e riempimento (regola 16; Antonio 2026-12-06: "le persone non rimangono… si annoiano")
+- **Uno stacco ogni 2-3 s**: mai > 3 s fermi, ma **mai sotto 1,5 s** e al massimo 3 inquadrature per frase (Antonio
+  2026-12-06: "troppi cambi di inquadratura rapidissimi, deve essere più chiaro"). Ogni stacco cambia taglio,
+  soggetto o lato. Chiarezza prima del ritmo.
+- **Metà degli stacchi stretti** (`primoPiano`, `mezzoBusto`, `dettaglio`, `quinta`, `dalBasso`): le facce con
+  l'espressione si vedono da vicino. Campo largo solo per dire dove siamo, 1-1,5 s. Primo piano e mezzo busto si
+  avvicinano da soli (non serve `dist`).
+- **Mai uno schermo con poco da guardare**: per ogni frase "cosa c'è di interessante adesso?". Se è un omino in una
+  stanza: primo piano, dettaglio, un oggetto che entra o una grafica.
+- **Almeno una grafica per reel, meglio due** (`grafiche`): `numero` che sale sul numero vero della storia
+  (`"a": 600, "unita": " milioni", "etichetta": "paia vendute"`), `parola` che sbatte (`"testo": "$ 0"`), `barra`
+  per un confronto. Il numero sta a schermo, la voce dice "un casino".
+- **Crea sempre qualcosa di nuovo** (set, oggetto, posa, grafica, movimento di camera) e dillo nel resoconto; si
+  riusa solo quando serve davvero.
+- Avvisi del build da sistemare: "stacco rapido", "camera ferma", "scena vuota", "coperto".
+
+## Il prodotto sempre in scena (regola 17; Antonio 2026-12-06: "sempre presente, massima qualità, render perfetto")
+- Il prodotto della storia (`"protagonista": true`) è in **ogni battuta**: a terra, sul bancone, addosso
+  (`cast[].scarpe: {"tipo": "allstar"}`), in dettaglio. **Gancio e risposta** hanno un `dettaglio` sul prodotto, e la
+  risposta svela il nome sul prodotto, non su un cartellino.
+- Modellato fedele, mai a cubetti, senza loghi; se manca si costruisce e si guarda nel laboratorio da tutti i lati.
+- In un punto libero del set: mai dentro un personaggio, mai tagliato.
+
 ## Regia 3D (`scena3d` di ogni battuta)
 ```json
 {"set": "maui",
@@ -89,7 +112,8 @@ Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" co
  "oggetti": [{"tipo": "assegno", "id": "a1", "dove": [0, 4, 1], "scala": 0.9,
               "azioni": [{"parola": "rimborsa", "fai": "vola", "da": [-10, 8, 3], "suono": "cassa"}]}],
  "camere": [{"tipo": "figura", "chi": "gestore", "dist": 10},
-            {"parola": "rimborsa", "tipo": "dettaglio", "chi": "a1", "dist": 9, "suono": false}]}
+            {"parola": "rimborsa", "tipo": "dettaglio", "chi": "a1", "dist": 9, "suono": false}],
+ "grafiche": [{"tipo": "numero", "parola": "rimborsa", "da": 0, "a": 600, "unita": " milioni", "etichetta": "paia vendute"}]}
 ```
 - Ogni battuta: almeno un'azione e uno stacco di camera **sulla parola detta** (`parola`, `dopo`, `volta`); uno
   stacco ogni 1,5-3 s, sempre nello stesso mondo. Quello che la voce nomina entra in scena in quell'istante.

@@ -55,3 +55,19 @@ non AI) Antonio ha visto tre filtri sul reel Converse: "2 FUMETTO è bellissimo 
 attento alle collisioni tra oggetti e persone. va bene se si toccano ma niente compenetrazioni… nella terza immagine il
 giocatore si compenetra con la panchina". Lezioni: stile fumetto di base; il build controlla le compenetrazioni con
 oggetti e set; un gesto da seduto non raddrizza le gambe dentro la panca, e nel finale chi è seduto balla da seduto.
+
+## 2026-12-06: il gancio tiene, poi la gente se ne va (reel Converse)
+"L'hook va benissimo e perfetto… il problema è che le persone poi non rimangono… si annoiano. Le grafiche erano tutte
+statiche, bruttine. Ci vuole qualcosa di più dinamico, numeroni che crescono… se in una scena ci sono poche cose sullo
+schermo, fai vedere qualcos'altro, tipo un primo piano… non stancarti mai, crea sempre cose nuove". Lezioni (regola
+16): uno stacco ogni 1,5-3 s, metà degli stacchi stretti, le facce in primo piano, almeno una grafica (numero che
+sale, parola che sbatte) sul momento forte, mai uno schermo quasi vuoto, ogni reel con qualcosa di nuovo.
+
+**2026-12-06, il prodotto.** "In questo video si parla di Converse, ma il prodotto deve essere sempre presente, sempre in
+massima qualità, con un render perfetto." Nel reel le All Star non si vedevano mai. Lezioni (regola 17): il prodotto in
+ogni battuta, in dettaglio nel gancio e nella risposta, modellato fedele (nuovo oggetto `chuck`, scarpe `allstar` per
+gli avatar), mai cartellini al posto del prodotto.
+
+**2026-12-06, troppi stacchi.** Sul reel di prova (fino a 4 inquadrature in una frase): "ci sono troppi cambi di
+inquadratura rapidissimi, deve essere più chiaro". Lezione: ogni inquadratura almeno 1,5 s, al massimo 3 per frase;
+la chiarezza vince sul ritmo (regola 16, "avviso stacco rapido").

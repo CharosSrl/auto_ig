@@ -28,7 +28,8 @@ import { narratore, statoNarratore, caricaTraccia, posNarratore } from '../prese
 import { creaAvatar } from '../preset/blocchi/corpo.js';
 import { RICETTE, casuale } from '../preset/blocchi/ricette.js';
 import { creaAmbiente } from '../preset/blocchi/ambienti.js';
-import { inquadra, scatola, comparseTagliate, ZONA_CTA } from '../preset/blocchi/camera.js';
+import { inquadra, scatola, comparseTagliate, ZONA_CTA, riempimento, SOGLIA_VUOTO } from '../preset/blocchi/camera.js';
+import { disegnaGrafiche } from '../preset/blocchi/grafiche3d.js';
 import { mescolaPose, easeInOut } from '../preset/blocchi/pose.js';
 import { creaEffetto } from '../preset/blocchi/effetti.js';
 import { creaOggetto } from '../preset/blocchi/oggetti3d.js';
@@ -111,20 +112,38 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
     return d;
   });
 
+  // --- inquadrature ferme (Antonio, 2026-12-06: "le persone non rimangono… si annoiano"): uno stacco ogni 1,5-3 s.
+  // La durata di ogni inquadratura si conosce già dai tempi delle frasi: oltre FERMA_MAX s si segnala (CTA esclusa).
+  // Antonio, 2026-12-06 (dopo la prova): "troppi cambi di inquadratura rapidissimi, deve essere più chiaro": sotto
+  // STACCO_MIN s un'inquadratura non si fa in tempo a capirla.
+  const FERMA_MAX = 3.0, STACCO_MIN = 1.4;
+  window.fermi = []; window.rapidi = [];
+  REGIA.forEach((d, i) => {
+    if (S[i].tipo === 'cta') return;
+    const t0 = i === 0 ? 0 : inizi[i], t1 = fineDi(i), cs = d.camere && d.camere.length ? d.camere : [d.camera];
+    cs.forEach((c, j) => {
+      const a = t0 + (c.al ?? 0), b = j + 1 < cs.length ? t0 + (cs[j + 1].al ?? 0) : t1;
+      if (b - a > FERMA_MAX) window.fermi.push({ frase: i + 1, tipo: c.tipo, chi: c.chi || '', da: +a.toFixed(1), a: +b.toFixed(1) });
+      if (b - a < STACCO_MIN) window.rapidi.push({ frase: i + 1, tipo: c.tipo, chi: c.chi || '', da: +a.toFixed(1), a: +b.toFixed(1) });
+    });
+  });
+
   // --- cache di set e personaggi ---
   const SET = {}, AV = {};
   const set = (nome) => {
     if (!SET[nome]) { const sc = new THREE.Scene(); SET[nome] = { scene: sc, amb: creaAmbiente(THREE, sc, renderer, nome, p.post === '0' ? { luce: 'piatta' } : {}) }; }
     return SET[nome];
   };
-  const avatar = (chi) => {
+  // `scarpe` nel cast (2026-12-06: il prodotto sempre in scena, anche ai piedi): {tipo: 'allstar', colore, colore2}
+  // cambia le scarpe della ricetta per tutto il reel (vale la prima volta che il personaggio compare)
+  const avatar = (chi, scarpe) => {
     if (!AV[chi]) {
-      const m = /^comparsa(\d+)$/.exec(chi);
-      AV[chi] = creaAvatar(THREE, m ? casuale(+m[1]) : (RICETTE[chi] || RICETTE.tu));
+      const m = /^comparsa(\d+)$/.exec(chi), r = m ? casuale(+m[1]) : (RICETTE[chi] || RICETTE.tu);
+      AV[chi] = creaAvatar(THREE, scarpe ? { ...r, scarpe: { ...(r.scarpe || {}), ...scarpe } } : r);
     }
     return AV[chi];
   };
-  REGIA.forEach((d) => { set(d.set); d.cast.forEach((c) => avatar(c.chi)); });
+  REGIA.forEach((d) => { set(d.set); d.cast.forEach((c) => avatar(c.chi, c.scarpe)); });
   // oggetti di scena: uno per frase (stesso id in frasi diverse = oggetti diversi, ognuno con la sua regia)
   const OGG = REGIA.map((d) => {
     const lista = {};
@@ -139,6 +158,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
   // luce da film (2026-12-01): bagliore, grading caldo, vignetta e grana; ?post=0 per il render "piatto" di prima
   const POST = p.post === '0' ? null : creaPost(THREE, renderer, { stile: p.stile || 'fumetto' });   // stile: fumetto (base dal 2026-12-05) | film | pixel
   const COLL = creaCollisioni(THREE);
+  const RAY = new THREE.Raycaster();
   const tela = G.tela2d(THREE, renderer), ctx = tela.ctx;
   tela.scene.children[0].material.transparent = true;
   const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -221,12 +241,13 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
       if (cs.tipo === 'quinta' && !cs.verso) cs.tipo = 'mezzoBusto';
       // zona sicura (2026-11-30): il soggetto e gli oggetti visti vanno tenuti INTERI nell'inquadratura
       const box = (obj, nome) => scatola(THREE, obj, nome);
+      scene.updateMatrixWorld(true);              // posizioni di QUESTO fotogramma (prima: quelle del fotogramma prima)
       cs.scatole = [];
       if (ogCam) cs.scatole.push(box(ogCam.gruppo, camD.chi));
       else if (cs.chi) {
         const av = cs.chi;
         if (cs.tipo === 'primoPiano' || cs.tipo === 'quinta') cs.scatole.push(box(av.testa, camD.chi + ' (testa)'));
-        else if (cs.tipo === 'mezzoBusto') cs.scatole.push(box(av.testa, camD.chi), box(av.busto, camD.chi));
+        else if (cs.tipo === 'mezzoBusto') cs.scatole.push(box(av.testa, camD.chi), box(av.busto.children.find((o) => o.isMesh) || av.busto, camD.chi));   // il torso senza le braccia: aperte allargavano la scatola e la camera andava lontanissimo (2026-12-06)
         else if (cs.tipo !== 'dettaglio') cs.scatole.push(box(av.root, camD.chi));
         if (cs.verso && cs.tipo === 'gruppo') cs.scatole.push(box(cs.verso.root, camD.verso));
       }
@@ -235,7 +256,10 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
         else if (presenti.has(k)) cs.scatole.push(box(avatar(k).root, k));
       }
       cs.scatole = cs.scatole.filter(Boolean);
-      cs.oggetti = Object.entries(OG).filter(([k, o]) => o.gruppo.visible && o.gruppo.parent && k !== (ogCam ? camD.chi : null)).map(([k, o]) => box(o.gruppo, k)).filter(Boolean);
+      // nei piani stretti gli altri oggetti non fanno allontanare la camera (2026-12-06: un cartellino lontano rendeva il
+      // mezzo busto un omino piccolo in una stanza vuota); se escono tagliati dal bordo va bene, come le comparse
+      const STRETTI = ['primoPiano', 'mezzoBusto', 'quinta', 'dalBasso', 'dettaglio'];
+      if (STRETTI.includes(cs.tipo)) cs.oggetti = []; else cs.oggetti = Object.entries(OG).filter(([k, o]) => o.gruppo.visible && o.gruppo.parent && k !== (ogCam ? camD.chi : null)).map(([k, o]) => box(o.gruppo, k)).filter(Boolean);
       const tagliati = inquadra(THREE, cam, cs, cu, t);
       // comparse: gli avatar che non sono il soggetto non muovono la camera, ma tagliati sul bordo vanno segnalati
       const tenuti = new Set([camD.chi, camD.verso, ...(camD.tieni || [])]);
@@ -244,6 +268,31 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
       const comparse = stretto ? [] : d.cast.filter((c) => !tenuti.has(c.chi)).map((c) => box(avatar(c.chi).root, c.chi + ' (comparsa)')).filter(Boolean);
       tagliati.push(...comparseTagliate(THREE, cam, comparse));
       if (tagliati.length) (window.tagliati ||= []).push({ t: +t.toFixed(2), cosa: tagliati });
+      // soggetto coperto (2026-12-06): un altro personaggio sta tra la camera e la faccia (o l'oggetto) inquadrato
+      if (s.tipo !== 'cta' && (cs.chi || cs.punto)) {
+        const bersagli = cs.chi ? [cs.chi.testaMondo(V()), cs.chi.busto.getWorldPosition(V()).add(V(0, 1, 0))] : [cs.punto.clone()];
+        const altri = d.cast.filter((c) => !cs.chi || avatar(c.chi) !== cs.chi).map((c) => avatar(c.chi).root);
+        if (altri.length) {
+          // la faccia o il torso dietro un altro personaggio (anche con la camera quasi dentro di lui: si prova pure al contrario)
+          let hit = null;
+          for (const b of bersagli) {
+            const dir = b.clone().sub(cam.position), L = dir.length();
+            RAY.set(cam.position, dir.clone().normalize()); RAY.far = L - 0.6;
+            hit = hit || RAY.intersectObjects(altri, true)[0];
+            RAY.set(b, dir.clone().normalize().negate()); RAY.far = L; RAY.near = 0.6;
+            hit = hit || RAY.intersectObjects(altri, true)[0]; RAY.near = 0;
+          }
+          if (hit) { let o = hit.object; while (o.parent && !altri.includes(o)) o = o.parent;
+            const nome = d.cast.find((c) => avatar(c.chi).root === o)?.chi || '?';
+            (window.coperti ||= []).push({ t: +t.toFixed(2), cosa: `${camD.chi || '?'} coperto da ${nome}` }); }
+        }
+      }
+      // scena vuota (2026-12-06): soggetto piccolo e tutto intorno muro e pavimento. Campo largo e dall'alto sono
+      // piani d'ambiente voluti, ma brevi: li segnala già `fermi` se durano troppo.
+      if (s.tipo !== 'cta' && !['campoLargo', 'dallAlto'].includes(cs.tipo) && cs.scatole.length) {
+        const r = riempimento(THREE, cam, [...cs.scatole, ...cs.oggetti]);
+        if (r && r.alto < SOGLIA_VUOTO && r.largo < 0.55) (window.vuoti ||= []).push({ t: +t.toFixed(2), alto: +r.alto.toFixed(2), cosa: `${cs.tipo} su ${camD.chi || '?'}` });
+      }
       // compenetrazioni persona↔persona, persona↔oggetto, persona↔set (toccarsi va bene; Antonio 2026-12-05)
       const presentiAv = Object.fromEntries(d.cast.map((c) => [c.chi, avatar(c.chi)]));
       const vistiOg = Object.fromEntries(Object.entries(OG).filter(([, o]) => o.gruppo.visible && o.gruppo.parent));
@@ -257,6 +306,8 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
       if (s.tipo === 'cta') {
         G.finale(ctx, Math.min(1, lt / 0.6), { testo: s.titolo || '', bottone: s.bottone, azione: s.azione, accento: acc, t });
       }
+      // numeroni, parole che sbattono, barre (preset/blocchi/grafiche3d.js, Antonio 2026-12-06)
+      if (d.grafiche) disegnaGrafiche(ctx, d.grafiche, lt, dur, t);
       // Niente titolo in alto nel 3D (Antonio, 2026-11-25: "rimuovi il testo sopra, il dialogo sotto va più che bene"):
       // a schermo restano solo i sottotitoli a blocco, la gruccia e il cartello finale.
       const bt = BT.filter((b) => b.t <= t).pop();

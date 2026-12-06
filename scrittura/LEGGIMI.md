@@ -15,6 +15,10 @@ suoni e animazione restano nelle skill `regia-reel`, `animazione-personaggi-2d` 
    `regole/12-regia-frase-per-frase.md` (2026-11-28: ogni frase ha la sua animazione sulle parole).
    **Sempre `regole/13-storytelling.md`** (2026-12-03: si racconta con frasi legate e una svolta, niente botta e
    risposta né domande di due parole).
+   **Sempre `regole/16-ritmo-e-riempimento.md`** (2026-12-06: la gente se ne va dopo il gancio; stacchi ogni 1,5-3 s,
+   primi piani, numeroni che salgono, mai uno schermo vuoto, sempre qualcosa di nuovo).
+   **Sempre `regole/17-prodotto-sempre.md`** (2026-12-06: il prodotto della storia in ogni battuta, in dettaglio nel
+   gancio e nella risposta, modellato perfetto).
    **Sempre `regole/14-gancio-ansia.md`** (2026-12-03: il gancio non riassume, apre sulla scena e tace il perché;
    il `segreto` si dice solo nella risposta; vince su 10 e 11 dove si contraddicono).
 3. `../marca/lezioni.md`: i dati degli Insights. Se una lezione nuova contraddice una regola qui, vince la lezione

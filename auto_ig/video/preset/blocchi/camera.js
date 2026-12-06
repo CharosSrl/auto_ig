@@ -20,9 +20,15 @@ export const ZONA = { x0: 0.12, x1: 0.83, y0: 0.13, y1: 0.84 };
 // - CTA: sotto il cartello "Segui la pagina e metti like!" (10-56 %), che prima copriva la faccia di chi balla.
 export const ZONA_DETTAGLIO = { y1: 0.5 };
 export const ZONA_CTA = { y0: 0.59 };
-export const zonaDi = (s) => ({ ...ZONA, ...(s.zona || ((s.tipo === 'dettaglio' || s.tipo === 'dallAlto') && s.sopra == null ? ZONA_DETTAGLIO : {})) });
+// 2026-12-06: anche il primo piano e la quinta stanno sopra i sottotitoli (prima la faccia finiva dietro le scritte)
+export const ZONA_ALTA = ['dettaglio', 'dallAlto', 'primoPiano', 'quinta'];
+export const zonaDi = (s) => ({ ...ZONA, ...(s.zona || (ZONA_ALTA.includes(s.tipo) && s.sopra == null ? ZONA_DETTAGLIO : {})) });
 const W = 1080, H = 1920;
 
+// 2026-12-06 ("si annoiano… un primo piano su una persona"): primo piano e mezzo busto si mettono alla distanza giusta
+// perché testa (o testa e busto) riempiano la loro zona, come il dettaglio. Prima `dist` 7-10 dava un omino intero
+// piccolo in mezzo a muro e pavimento. `riempi: false` torna alla distanza scritta.
+export const RIEMPI = ['dettaglio', 'primoPiano', 'mezzoBusto'];
 export const TIPI_CAMERA = ['primoPiano', 'mezzoBusto', 'figura', 'gruppo', 'quinta', 'campoLargo', 'dalBasso', 'orbita', 'carrello', 'dettaglio', 'dallAlto'];
 
 const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 2 * x * x : 1 - Math.pow(-2 * x + 2, 2) / 2; };
@@ -101,7 +107,7 @@ export function inquadra(THREE, cam, s, u = 0, t = 0) {
   const cx = (Z.x0 + Z.x1) / 2, cy = (Z.y0 + Z.y1) / 2;
   cam.setViewOffset(W, H, (0.5 - cx) * W, (0.5 - cy) * H, W, H);   // il centro ottico al centro della zona sicura
   cam.updateProjectionMatrix();
-  const esito = adatta(THREE, cam, pos, mira, s.scatole || [], s.oggetti || [], s.tipo === 'dettaglio' && (s.scatole || []).length ? 'riempi' : 'indietro', Z);
+  const esito = adatta(THREE, cam, pos, mira, s.scatole || [], s.oggetti || [], RIEMPI.includes(s.tipo) && s.riempi !== false && (s.scatole || []).length ? 'riempi' : 'indietro', Z);
   // `sopra` (2026-12-04): sposta il soggetto verso l'alto di questa frazione dell'altezza dell'immagine, così un oggetto
   // in dettaglio sta sopra i sottotitoli 3D (52-60 %) invece che sotto le scritte. Camera e mira scendono insieme.
   if (s.sopra) { const h = 2 * pos.distanceTo(mira) * Math.tan((cam.fov * Math.PI) / 360), dy = s.sopra * h; pos.y -= dy; mira.y -= dy; if (pos.y < 0.35) { mira.y += 0.35 - pos.y; pos.y = 0.35; } }
@@ -125,7 +131,9 @@ function angoli(THREE, b) {
 // scatola "stretta" di un oggetto: calcolata nel SUO sistema (ruota con lui) e solo con le parti visibili; un Box3
 // del mondo su un oggetto girato è molto più grande dell'oggetto e farebbe allontanare la camera per niente.
 export function scatola(THREE, obj, nome) {
-  obj.updateMatrixWorld(true);
+  // 2026-12-06: anche i genitori. Con obj.updateMatrixWorld la posizione del personaggio era quella del fotogramma
+  // prima: al fotogramma 0 (e in ogni provino) la camera puntava dove il soggetto non c'era più.
+  obj.updateWorldMatrix(true, true);
   const inv = obj.matrixWorld.clone().invert(), b = new THREE.Box3(), tmp = new THREE.Box3(), m = new THREE.Matrix4();
   obj.traverseVisible((o) => {
     if (!o.isMesh || !o.geometry || o.userData.fuoriInquadratura) return;   // effetti (gocce, pozze) esclusi
@@ -207,4 +215,20 @@ export function adatta(THREE, cam, pos, mira, scatole, oggetti, modo = 'indietro
 export function comparseTagliate(THREE, cam, scatole) {
   cam.updateMatrixWorld(true);
   return scatole.filter((b) => stato(THREE, cam, b, 0) === 'tagliata').map((b) => b.nome || '?');
+}
+
+// Quanto spazio prende il soggetto (Antonio, 2026-12-06: "se in una scena ci sono poche cose sullo schermo da far
+// vedere, probabilmente dovresti far vedere qualcos'altro, tipo un primo piano"): la frazione dell'altezza
+// dell'immagine coperta dalle scatole del soggetto. Sotto SOGLIA_VUOTO lo schermo è quasi tutto muro e pavimento.
+export const SOGLIA_VUOTO = 0.3;
+export function riempimento(THREE, cam, scatole) {
+  cam.updateMatrixWorld(true);
+  let y0 = 1, y1 = 0, x0 = 1, x1 = 0, visto = false;
+  const p = new THREE.Vector3();
+  for (const b of scatole) for (const a of angoli(THREE, b)) {
+    p.copy(a).project(cam); if (p.z > 1) continue;
+    const fx = Math.min(1, Math.max(0, (p.x + 1) / 2)), fy = Math.min(1, Math.max(0, (1 - p.y) / 2));
+    y0 = Math.min(y0, fy); y1 = Math.max(y1, fy); x0 = Math.min(x0, fx); x1 = Math.max(x1, fx); visto = true;
+  }
+  return visto ? { alto: y1 - y0, largo: x1 - x0 } : null;
 }

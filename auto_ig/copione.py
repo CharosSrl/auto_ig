@@ -26,6 +26,13 @@ SCRITTURA = ROOT / "scrittura"
 NOME = "copione.json"
 
 
+
+# ritmo e riempimento dei reel 3D (scrittura/regole/16-ritmo-e-riempimento.md, Antonio 2026-12-06)
+GRAFICHE_3D = ("numero", "parola", "barra")                     # = preset/blocchi/grafiche3d.js TIPI_GRAFICA
+PIANI_STRETTI = ("primoPiano", "mezzoBusto", "dettaglio", "quinta", "dalBasso")
+QUOTA_STRETTI = 0.5
+MAX_STACCHI = 3                                                 # inquadrature per frase: oltre, cambi troppo rapidi
+
 def regole() -> dict:
     return json.loads((SCRITTURA / "regole.json").read_text())
 
@@ -234,6 +241,58 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
                 (errs if cta_fissa else av).append(
                     f"battuta {i}: nessuna animazione sulle parole. Nel 3D ogni frase ha la sua azione, oggetto o stacco "
                     "che parte su una parola detta ({\"parola\": \"...\"}) (12-regia, Antonio 2026-11-28)")
+    # ritmo e riempimento (Antonio, 2026-12-06: "le persone non rimangono… le grafiche erano tutte statiche… ci vuole
+    # qualcosa di più dinamico, i numeroni che crescono… se ci sono poche cose sullo schermo, un primo piano")
+    s3s = [(b.get("scheda") or {}).get("scena3d") for b in bt]
+    s3s = [x for x in s3s if isinstance(x, dict)]
+    if s3s:
+        grafiche = [gr for x in s3s for gr in (x.get("grafiche") or []) if isinstance(gr, dict)]
+        for gr in grafiche:
+            if gr.get("tipo") not in GRAFICHE_3D:
+                errs.append(f"grafica '{gr.get('tipo')}' sconosciuta ({' | '.join(GRAFICHE_3D)}) (12-regia)")
+        if not grafiche:
+            av.append("nessuna grafica a schermo: metti almeno un numerone che sale o una parola che sbatte "
+                      "(scena3d.grafiche: numero | parola | barra) sul numero o sulla parola più forte della storia "
+                      "(16-ritmo, Antonio 2026-12-06)")
+        camere = [c for x in s3s for c in ((x.get("camere") or []) or ([x["camera"]] if isinstance(x.get("camera"), dict) else []))
+                  if isinstance(c, dict)]
+        stretti = [c for c in camere if c.get("tipo") in PIANI_STRETTI]
+        if camere and len(stretti) / len(camere) < QUOTA_STRETTI:
+            av.append(f"solo {len(stretti)} piani stretti su {len(camere)} stacchi: almeno il {QUOTA_STRETTI:.0%} "
+                      f"dev'essere {' / '.join(PIANI_STRETTI)}, se no si vedono omini piccoli in stanze vuote "
+                      "(16-ritmo, Antonio 2026-12-06)")
+        # il prodotto sempre in scena (Antonio, 2026-12-06: "si parla di Converse… il prodotto deve essere sempre
+        # presente, sempre in massima qualità, con un render perfetto"): l'oggetto con `protagonista: true`
+        prot = next((o for x in s3s for o in (x.get("oggetti") or []) if isinstance(o, dict) and o.get("protagonista")), None)
+        if not prot:
+            av.append("nessun oggetto con \"protagonista\": true: il prodotto di cui parla la storia (modellato dettagliato) "
+                      "va in scena in ogni battuta e si segna così (17-prodotto, Antonio 2026-12-06)")
+        else:
+            tipo = prot.get("tipo")
+            for i, b in enumerate(bt, 1):
+                x = (b.get("scheda") or {}).get("scena3d")
+                if isinstance(x, dict) and not any(isinstance(o, dict) and o.get("tipo") == tipo for o in (x.get("oggetti") or [])):
+                    av.append(f"battuta {i}: il prodotto ({tipo}) non è in scena: mettilo sempre, in mano, a terra, "
+                              "su un bancone o in dettaglio (17-prodotto)")
+            for i in (1, len(bt)):
+                x = (bt[i - 1].get("scheda") or {}).get("scena3d") or {}
+                ids = {o.get("id") or o.get("tipo") for o in (x.get("oggetti") or []) if isinstance(o, dict) and o.get("tipo") == tipo}
+                cams = (x.get("camere") or []) + ([x["camera"]] if isinstance(x.get("camera"), dict) else [])
+                if not any(isinstance(c, dict) and c.get("chi") in ids and c.get("tipo") == "dettaglio" for c in cams):
+                    av.append(f"battuta {i}: manca il dettaglio sul prodotto ({tipo}): gancio e risposta lo mostrano da "
+                              "vicino (17-prodotto)")
+        for i, b in enumerate(bt, 1):
+            x = (b.get("scheda") or {}).get("scena3d")
+            n = len([c for c in ((x or {}).get("camere") or []) if isinstance(c, dict)]) if isinstance(x, dict) else 0
+            if n > MAX_STACCHI:
+                av.append(f"battuta {i}: {n} inquadrature, troppe: al massimo {MAX_STACCHI} per frase, ognuna almeno 1,5 s. "
+                          "Troppi cambi rapidissimi confondono (16-ritmo, Antonio 2026-12-06: \"deve essere più chiaro\")")
+        for x in s3s:
+            cs = [c for c in (x.get("camere") or []) if isinstance(c, dict)]
+            for c1, c2 in zip(cs, cs[1:]):
+                if c1.get("tipo") == c2.get("tipo") and c1.get("chi") == c2.get("chi"):
+                    av.append(f"due stacchi uguali di fila ({c1.get('tipo')} su {c1.get('chi')}): uno stacco cambia "
+                              "taglio o soggetto, se no non si vede (16-ritmo)")
     # toni della voce (Antonio, 2026-11-28): con gemini-charon ogni battuta si recita nel suo tono
     toni = set(r.get("toni", []))
     for i, b in enumerate(bt, 1):

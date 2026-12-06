@@ -229,3 +229,56 @@ class CopioneTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RitmoTest(unittest.TestCase):
+    """Antonio, 2026-12-06: "le persone non rimangono… grafiche statiche… se ci sono poche cose sullo schermo, un primo
+    piano". Nei reel 3D: almeno una grafica a schermo e almeno metà degli stacchi stretti."""
+
+    def copione3d(self, camere, grafiche=None):
+        c = buono()
+        for b in c["battute"]:
+            b.setdefault("scheda", {})["scena3d"] = {"set": "negozio", "cast": [{"chi": "tu", "azioni": [{"parola": b["voce"].split()[0]}]}],
+                                                    "camere": copy.deepcopy(camere)}
+        if grafiche:
+            c["battute"][1]["scheda"]["scena3d"]["grafiche"] = grafiche
+        return c
+
+    def test_avvisi_ritmo(self):
+        larghi = [{"tipo": "figura", "chi": "tu"}, {"tipo": "campoLargo"}]
+        av = " | ".join(copione.controlla(self.copione3d(larghi))[1])
+        self.assertIn("nessuna grafica a schermo", av)
+        self.assertIn("piani stretti", av)
+        stretti = [{"tipo": "mezzoBusto", "chi": "tu"}, {"tipo": "primoPiano", "chi": "tu"}]
+        av = " | ".join(copione.controlla(self.copione3d(stretti, [{"tipo": "numero", "parola": "x", "a": 3}]))[1])
+        self.assertNotIn("nessuna grafica", av)
+        self.assertNotIn("piani stretti", av)
+
+    def test_grafica_sconosciuta_e_stacchi_uguali(self):
+        c = self.copione3d([{"tipo": "primoPiano", "chi": "tu"}, {"tipo": "primoPiano", "chi": "tu"}], [{"tipo": "torta"}])
+        errs, av = copione.controlla(c)
+        self.assertTrue(any("grafica 'torta'" in e for e in errs))
+        self.assertTrue(any("due stacchi uguali" in a for a in av))
+
+    def test_prodotto_sempre_in_scena(self):
+        """Antonio, 2026-12-06: "il prodotto deve essere sempre presente, sempre in massima qualità"."""
+        c = self.copione3d([{"tipo": "primoPiano", "chi": "tu"}, {"tipo": "mezzoBusto", "chi": "tu"}])
+        av = " | ".join(copione.controlla(c)[1])
+        self.assertIn("protagonista", av)
+        for i, b in enumerate(c["battute"]):
+            sc = b["scheda"]["scena3d"]
+            if i != 2:
+                sc["oggetti"] = [{"tipo": "chuck", "id": "p", "protagonista": i == 0}]
+            sc["camere"].insert(0, {"tipo": "dettaglio", "chi": "p"})
+        av = " | ".join(copione.controlla(c)[1])
+        self.assertNotIn("protagonista\\\": true", av)
+        self.assertIn("battuta 3: il prodotto (chuck) non è in scena", av)
+        self.assertNotIn("manca il dettaglio", av)
+
+    def test_troppe_inquadrature_per_frase(self):
+        """Antonio, 2026-12-06: "troppi cambi di inquadratura rapidissimi, deve essere più chiaro"."""
+        quattro = [{"tipo": t, "chi": "tu"} for t in ("primoPiano", "mezzoBusto", "dettaglio", "dalBasso")]
+        av = " | ".join(copione.controlla(self.copione3d(quattro))[1])
+        self.assertIn("4 inquadrature, troppe", av)
+        av = " | ".join(copione.controlla(self.copione3d(quattro[:3]))[1])
+        self.assertNotIn("inquadrature, troppe", av)
