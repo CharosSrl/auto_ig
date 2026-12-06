@@ -15,7 +15,7 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
 - **Ogni animazione ha il suo suono**: `"suono"` nello stesso nodo. Si possono usare:
   - strappo, bau, pop, swish, whoosh, tic, pop_morbido, scatto, conferma;
   - dal 2026-12-01 i suoni veri CC0: cassa, monete, zip, neve, passi, stoffa, tela, carta, timbro, porta, boing,
-    scratch, vetro, acqua, campanello, gonfia, vento, rullo, risveglio, impatto, salita, ding, whoosh_lungo, jet,
+    scratch, vetro, acqua, campanello, gonfia, vento, rullo, risveglio, pozione, impatto, salita, ding, whoosh_lungo, jet,
     elicottero (2026-12-03).
 
   Se `suono` manca, l'azione prende il suo suono naturale (`regia3d.SUONO_FAI`); `"suono": false` la lascia muta.
@@ -164,7 +164,7 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
   avatar. Scarpe degli avatar `allstar`; `cast[].scarpe` cambia le scarpe della ricetta per il reel.
 - **Grafiche a schermo** (2026-12-06, `grafiche: [{tipo, parola, ...}]`, `preset/blocchi/grafiche3d.js`): `numero`
   (`da`, `a`, `prima`, `unita`, `testo` all'arrivo, `etichetta`, `durata`), `parola` (`testo`, `colore`, `ruota`),
-  `barra` (`voci: [{testo, valore, etichetta}]`); comuni `fino`, `y`. Suoni da soli: salita, ding all'arrivo, timbro.
+  `barra` (`voci: [{testo, valore, etichetta}]`); comuni `fino`, `y`. Suoni da soli: `pozione` (sorsi + campanellini che salgono, nostro, `sfx/pozione.py`; Antonio 2026-12-07: la salita "dà fastidio") per numero e barra, ding all'arrivo del numero, timbro per parola.
 - **Primo piano e mezzo busto si avvicinano da soli** (2026-12-06): testa (o testa e torso) riempiono la zona;
   il primo piano sta sopra i sottotitoli. `riempi: false` torna a `dist`.
 - **Camera** (`camere: [{parola, tipo, chi, dist, angolo, alto}]`): primoPiano, mezzoBusto, figura, gruppo, quinta,
@@ -238,3 +238,5 @@ grande che ci sta, stringe al massimo al 72 % e, come ultima spiaggia, tronca co
 Quando stringe o tronca lascia `window.avvisiScritte` e il build stampa "avviso scritta": si accorcia il testo.
 `Riempi` (righe finte, barre, figura, bollino) fa sì che nessun cartello sembri vuoto. Un oggetto nuovo con una
 scritta usa la classe, mai `c.fillText` a mano. Prova: `laboratorio/oggetti3d.html?tipo=rivista&vista=fronte&def={…}`.
+- **`insegna` nella scena3d** (2026-12-07, reel ,99): testo dell'insegna del set (es. negozio: `"insegna": "CATALOGO DONNA"`
+  al posto di "SALDI -50%", che svelava il segreto). Vale la prima volta che il set compare.

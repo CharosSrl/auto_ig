@@ -28,7 +28,7 @@ Studio con le fonti: `scrittura/studi/2026-12-06-ritmo-e-ritenzione.md`.
      (fonte in `fatti`). Numeri corti: `"a": 600, "unita": " milioni"`, mai 600000000;
    - `parola`: la parola o la cifra che sbatte come un timbro ("$ 0", "GRATIS", "VIETATO") sul momento forte;
    - `barra`: due barre che crescono per un confronto (lui 1, il marchio 100).
-   Stanno sotto i sottotitoli (y 73 %), non coprono le facce; hanno il loro suono da sole (salita, ding, timbro).
+   Stanno sotto i sottotitoli (y 73 %), non coprono le facce; hanno il loro suono da sole (pozione per numero e barra, ding, timbro).
    Il numero nella **voce** resta vietato (10-scalpore): la voce dice "un casino", lo schermo dice "600 milioni".
 5. **Niente che copre il soggetto.** Un personaggio tra la camera e la faccia inquadrata = "avviso coperto": si sposta
    o si cambia `angolo`.

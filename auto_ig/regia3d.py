@@ -88,7 +88,9 @@ SUONO_TIPO_FAI = {("cartellino", "dondola"): "cassa", ("rivista", "trema"): "car
 SUONO_ENTRA = {"pop": "pop", "cade": "pop_morbido", "vola": "whoosh_lungo"}
 SUONO_TIPO_ENTRA = {("rivista", "cade"): "carta", ("cartellino", "pop"): "cassa"}
 SUONO_POSA = {"salta": "boing", "strappa": "strappo"}
-SUONO_GRAFICA = {"numero": "salita", "parola": "timbro", "barra": "salita"}   # grafiche3d.js (2026-12-06)
+# numero e barra che si riempiono: `pozione` (Antonio 2026-12-07: la salita "dà fastidio", vuole il sorso dello
+# shieldino di Fortnite; quello è protetto, `pozione` è nostro, sintetizzato in auto_ig/sfx/pozione.py)
+SUONO_GRAFICA = {"numero": "pozione", "parola": "timbro", "barra": "pozione"}   # grafiche3d.js (2026-12-06)
 ARRIVO_NUMERO = "ding"                                     # il numero arriva: un colpo secco
 LIV_GRAFICA = 2.2                                          # la salita sotto la voce a 0,8 e 1,5 non si sentiva (-17, -15 dB)
 LIV_DEFAULT = 0.8                                          # i suoni scritti nel copione restano un filo davanti

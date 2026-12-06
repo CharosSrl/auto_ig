@@ -130,8 +130,10 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
 
   // --- cache di set e personaggi ---
   const SET = {}, AV = {};
-  const set = (nome) => {
-    if (!SET[nome]) { const sc = new THREE.Scene(); SET[nome] = { scene: sc, amb: creaAmbiente(THREE, sc, renderer, nome, p.post === '0' ? { luce: 'piatta' } : {}) }; }
+  // `insegna` nella scena3d (2026-12-07, reel ,99: il "SALDI -50%" del negozio svelava il segreto): testo
+  // dell'insegna del set; vale la prima volta che il set compare
+  const set = (nome, insegna) => {
+    if (!SET[nome]) { const sc = new THREE.Scene(); SET[nome] = { scene: sc, amb: creaAmbiente(THREE, sc, renderer, nome, { ...(p.post === '0' ? { luce: 'piatta' } : {}), ...(insegna ? { insegna } : {}) }) }; }
     return SET[nome];
   };
   // `scarpe` nel cast (2026-12-06: il prodotto sempre in scena, anche ai piedi): {tipo: 'allstar', colore, colore2}
@@ -143,7 +145,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
     }
     return AV[chi];
   };
-  REGIA.forEach((d) => { set(d.set); d.cast.forEach((c) => avatar(c.chi, c.scarpe)); });
+  REGIA.forEach((d) => { set(d.set, d.insegna); d.cast.forEach((c) => avatar(c.chi, c.scarpe)); });
   // oggetti di scena: uno per frase (stesso id in frasi diverse = oggetti diversi, ognuno con la sua regia)
   const OGG = REGIA.map((d) => {
     const lista = {};

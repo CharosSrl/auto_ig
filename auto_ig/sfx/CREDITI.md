@@ -65,3 +65,4 @@ Scaricati con `python -m auto_ig.sfx.scarica` (2026-12-01): ricerca su Openverse
 | `vetro_rotto.wav` | [Glass Shattering and Falling](https://freesound.org/people/221Beimesche/sounds/336425) (freesound) | 221Beimesche | CC0 |
 | `whoosh_lungo.wav` | [Swosh swoosh whoosh air sound, free, high quality](https://freesound.org/people/qubodup/sounds/60026) (freesound) | qubodup | CC0 |
 | `zip.wav` | [Zipper Zip](https://freesound.org/people/uEffects/sounds/324659) (freesound) | uEffects | CC0 |
+| `pozione.wav` | sintesi nostra (`pozione.py`): sorsi + campanellini che salgono, per i grafici che si riempiono | auto_ig | CC0 |

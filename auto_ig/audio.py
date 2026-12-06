@@ -214,7 +214,8 @@ LIV_SUONI = {"scatto": 0.45, "impatto": 0.5, "whoosh": 0.28, "swish": 0.3, "pop"
 LIV_SUONI.update({"salita": 0.24, "whoosh_lungo": 0.24, "ding": 0.26, "cassa": 0.36, "monete": 0.3, "zip": 0.36, "neve": 0.3,
                   "passi": 0.3, "stoffa": 0.4, "tela": 0.5, "carta": 0.32, "timbro": 0.42, "porta": 0.32, "boing": 0.3,
                   "scratch": 0.34, "vetro": 0.28, "acqua": 0.34, "campanello": 0.24, "gonfia": 0.3, "vento": 0.24,
-                  "rullo": 0.22, "risveglio": 0.24})
+                  "rullo": 0.22, "risveglio": 0.24,
+                  "pozione": 0.13})   # x LIV_GRAFICA 2.2 di regia3d ≈ 0.29: sotto la voce, mai un sibilo (2026-12-07)
 
 
 def campione(nome: str, cartella: Path | None = None) -> np.ndarray:

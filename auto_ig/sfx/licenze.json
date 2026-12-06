@@ -398,5 +398,15 @@
     "url_file": "https://cdn.freesound.org/previews/172/172628_3219995-hq.mp3",
     "durata_fonte": 1.49,
     "tenuti_s": 1.0
+  },
+  "pozione": {
+    "titolo": "pozione (sorsi + ricarica)",
+    "autore": "auto_ig (sintesi, auto_ig/sfx/pozione.py)",
+    "pagina": "",
+    "fonte": "sintesi",
+    "licenza": "CC0",
+    "url_file": "",
+    "durata_fonte": 1.5,
+    "tenuti_s": 1.5
   }
 }
