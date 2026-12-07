@@ -158,7 +158,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
 
   const cam = new THREE.PerspectiveCamera(38, 1080 / 1920, 0.1, 500);
   // luce da film (2026-12-01): bagliore, grading caldo, vignetta e grana; ?post=0 per il render "piatto" di prima
-  const POST = p.post === '0' ? null : creaPost(THREE, renderer, { stile: p.stile || 'fumetto' });   // stile: fumetto (base dal 2026-12-05) | film | pixel
+  const POST = p.post === '0' ? null : creaPost(THREE, renderer, { stile: p.stile || 'film' });   // stile: film (base di nuovo dal 2026-12-07: Antonio "rimuovi il filtro… toon con i bordi neri") | fumetto | pixel
   const COLL = creaCollisioni(THREE);
   const RAY = new THREE.Raycaster();
   const tela = G.tela2d(THREE, renderer), ctx = tela.ctx;

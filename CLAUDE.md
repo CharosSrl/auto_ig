@@ -144,10 +144,11 @@ modellato dettagliato e fedele al vero, mai a cubetti; si prova in `laboratorio/
 **Tutto intero nella zona sicura** (Antonio, 2026-11-30: "vedo tutto troppo zoomato"): oggetti e soggetto stanno
 interi in x 12-83 %, y 13-84 %; la camera si allontana da sola (`preset/blocchi/camera.js` → `adatta`), sottotitoli 3D
 al centro. L'"avviso inquadratura" del build va sistemato prima di consegnare.
-**Niente compenetrazioni e stile fumetto** (Antonio, 2026-12-05: "va bene se si toccano ma niente compenetrazioni"; sui
-filtri: "2 FUMETTO è bellissimo"): `preset/blocchi/collisioni.js` controlla persona ↔ persona, oggetto e set e il build
-stampa "avviso compenetrazione", da sistemare prima di consegnare. Il 3D esce di base in stile fumetto (contorni scuri
-e luce a bande, `post.js`); `stile: film | pixel` nella richiesta solo se Antonio lo chiede.
+**Niente compenetrazioni, niente filtro fumetto** (Antonio, 2026-12-05: "va bene se si toccano ma niente compenetrazioni"):
+`preset/blocchi/collisioni.js` controlla persona ↔ persona, oggetto e set e il build stampa "avviso compenetrazione",
+da sistemare prima di consegnare. Il 3D esce di base in stile `film`, senza contorni neri (Antonio, 2026-12-07:
+"rimuovere il filtro… toon con i bordi neri spessi", "sì" per sempre); `stile: fumetto | pixel` nella richiesta solo
+se Antonio lo chiede.
 **Ritmo e riempimento** (Antonio, 2026-12-06: "l'hook va benissimo… il problema è che le persone poi non rimangono…
 le grafiche erano tutte statiche… numeroni che crescono… se ci sono poche cose sullo schermo, un primo piano… crea sempre
 cose nuove"; poi "troppi cambi di inquadratura rapidissimi, deve essere più chiaro"):

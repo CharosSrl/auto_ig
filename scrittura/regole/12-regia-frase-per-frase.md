@@ -21,9 +21,10 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
   Se `suono` manca, l'azione prende il suo suono naturale (`regia3d.SUONO_FAI`); `"suono": false` la lascia muta.
   Il build avvisa con "avviso suono" se un effetto non si sente, copre la voce o ne pesta un altro: va sistemato.
   Vale la skill `regia-reel` §2.
-- **Stile fumetto, di base dal 2026-12-05** (Antonio, sui tre filtri provati: "2 FUMETTO è bellissimo"): `post.js`
+- **Stile `film` di base dal 2026-12-07** (Antonio: "puoi rimuovere il filtro… quello che lo rende più toon con i
+  bordi neri spessi", poi "sì" per sempre; dal 2026-12-05 al 2026-12-06 la base era `fumetto`). `fumetto` in `post.js`
   disegna contorni scuri (il colore stesso, scurito) da profondità e normali e una luce a 3 bande nette sugli oggetti.
-  `stile` nella richiesta: `fumetto` (base) | `film` (quello di prima) | `pixel` (pixel grossi e retino, rende
+  `stile` nella richiesta: `film` (base) | `fumetto` (solo se Antonio lo chiede) | `pixel` (pixel grossi e retino, rende
   illeggibili le scritte piccole). Sottotitoli e cartello finale stanno sopra, nitidi.
 - **Niente compenetrazioni** (Antonio 2026-12-05: "attento alle collisioni tra oggetti e persone. va bene se si toccano
   ma niente compenetrazioni"): `preset/blocchi/collisioni.js` controlla ogni fotogramma persona ↔ persona, persona ↔

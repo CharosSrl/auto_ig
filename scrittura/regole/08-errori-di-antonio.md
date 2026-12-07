@@ -71,3 +71,8 @@ gli avatar), mai cartellini al posto del prodotto.
 **2026-12-06, troppi stacchi.** Sul reel di prova (fino a 4 inquadrature in una frase): "ci sono troppi cambi di
 inquadratura rapidissimi, deve essere più chiaro". Lezione: ogni inquadratura almeno 1,5 s, al massimo 3 per frase;
 la chiarezza vince sul ritmo (regola 16, "avviso stacco rapido").
+
+**2026-12-07, reel prezzo col 9: via il filtro fumetto.** "Comunque puoi rimuovere il filtro al video (quello che lo
+rende più toon con i bordi neri spessi)", poi "sì" per toglierlo per sempre. Lezione: il 3D esce in stile `film`, senza
+contorni neri; `fumetto` solo su richiesta. Sulla stessa build: la salita sotto la barra "dà fastidio", al suo posto il
+suono `pozione` (nostro, sintetizzato).
