@@ -40,6 +40,14 @@ class TestIdee(unittest.TestCase):
         r[4].update(stato="fatta", cartella="richieste/2026-11-01-d")
         self.assertEqual(idee.recenti(r), ["cura", "marchi", "scarpe"])
 
+    def test_estrai_prima_la_prima_persona(self):
+        # Antonio 2026-12-07: i temi che toccano il viewer ("cosa succede se…") vengono prima di tutto
+        r = _righe() + [{"id": "9", "categoria": idee.PRIMA_PERSONA, "idea": "x", "formato": "storia", "fonte": "x",
+                         "stato": "libera", "data": "", "cartella": "", "nota": ""}]
+        for seme in range(10):
+            x = idee.estrai([dict(y) for y in r], rng=random.Random(seme))
+            self.assertEqual(x["categoria"], idee.PRIMA_PERSONA)
+
     def test_foglio_valido(self):
         righe = idee.leggi()
         self.assertGreaterEqual(len(righe), 700)

@@ -73,10 +73,13 @@ def _slug(s: str, n: int = 5) -> str:
 def scegli(righe: list[dict], categoria: str | None, indice: int | None, id_: str | None,
            rng: random.Random) -> dict:
     """Un'idea per id, o per categoria + indice (a caso se mancano). Vanno bene anche quelle già fatte; mai le
-    scartate (il fatto non reggeva). Senza categoria si evitano quelle degli ultimi 3 reel."""
+    scartate (il fatto non reggeva). Senza categoria si pesca prima da `tu` (prima persona) finché ce ne sono di
+    libere, poi si evitano le categorie degli ultimi 3 reel."""
     if id_:
         return idee._trova(righe, id_)
     buone = [r for r in righe if r["stato"] != "scartata"]
+    if not categoria and any(r["categoria"] == idee.PRIMA_PERSONA and r["stato"] == "libera" for r in buone):
+        categoria = idee.PRIMA_PERSONA  # Antonio 2026-12-07: prima i temi che toccano il viewer in prima persona
     if not categoria:
         cats = sorted({r["categoria"] for r in buone})
         evita = set(idee.recenti(righe))

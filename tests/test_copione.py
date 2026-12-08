@@ -34,9 +34,16 @@ class CopioneTest(unittest.TestCase):
         c = buono()
         c["battute"][1]["voce"] = "I ricchi? Calzoni al ginocchio e calze di seta, sempre."
         self.assertIn("13-storytelling", self.errori(c))
+
+    def test_chiusura_senza_domanda(self):
+        # Antonio 2026-12-08: "il comment seeking deve venire dall'argomento divisivo… non chiedere esplicitamente sì o no"
         c = buono()
-        c["battute"][-1]["voce"] = c["battute"][-1]["voce"].rstrip() + " Tu? Sì o no?"
-        self.assertNotIn("domande di", self.errori(c))
+        c["battute"][-1]["voce"] = c["battute"][-1]["voce"].rstrip() + " Tu lo sapevi? Sì o no?"
+        self.assertIn("chiude chiedendo un commento", self.errori(c))
+        c = buono()
+        c["battute"][-1]["voce"] = c["battute"][-1]["voce"].rstrip() + " Scrivilo nei commenti."
+        self.assertIn("chiude chiedendo un commento", self.errori(c))
+        self.assertNotIn("chiude chiedendo", self.errori(buono()))
 
     def test_gancio_che_non_spoilera(self):
         # Antonio 2026-12-03: "un hook che non ti riassume tutto all'inizio… deve mettere ansia, curiosità"
@@ -90,11 +97,10 @@ class CopioneTest(unittest.TestCase):
         c = buono()
         c["cta"] = "Salvalo e mandalo subito a tutti quelli che amano Prada"
         self.assertIn("CTA di", self.errori(c))
-        c["cta"] = "Mandalo a chi ama Prada!"            # Antonio, 2026-11-22: solo "segui e metti like"
-        self.assertIn("Segui la pagina e metti like!", self.errori(c))
-        errs, av = copione.controlla(c, cta_fissa=False)  # video già fatto prima della regola: solo avviso
-        self.assertFalse(any("Segui la pagina" in e for e in errs))
-        self.assertTrue(any("Segui la pagina" in a for a in av))
+        c["cta"] = "Mandalo a chi ama Prada!"            # Antonio, 2026-12-08: niente CTA nel video
+        self.assertIn("niente CTA nel video", self.errori(c))
+        errs, av = copione.controlla(c, cta_fissa=False)  # video già fatto prima della regola: va bene
+        self.assertFalse(any("CTA" in e for e in errs))
 
     def test_attenzione(self):
         """Studio 2026-11-22 (scrittura/regole/09-attenzione.md): niente aperture vaghe, gancio concreto."""
@@ -282,3 +288,23 @@ class RitmoTest(unittest.TestCase):
         self.assertIn("4 inquadrature, troppe", av)
         av = " | ".join(copione.controlla(self.copione3d(quattro[:3]))[1])
         self.assertNotIn("inquadrature, troppe", av)
+
+
+class SceneCurateTest(unittest.TestCase):
+    """Antonio, 2026-12-08 (short di Einstein): scritte che si scrivono, dettaglio cerchiato, reazioni, loop."""
+
+    def b(self, s3):
+        return {"scheda": {"scena3d": s3}}
+
+    def test_avvisi(self):
+        povera = [self.b({"set": "aula", "cast": [{"chi": "tu"}]}), self.b({"set": "aula", "cast": [{"chi": "tu"}]}),
+                  self.b({"set": "parco"})]
+        av = " | ".join(copione.scene_curate(povera))
+        for pezzo in ("battuta 2", "nessuna scritta", "nessun dettaglio cerchiato", "nessuna reazione corale", "loop"):
+            self.assertIn(pezzo, av)
+        lav = {"tipo": "lavagna", "righe": ["x"], "azioni": [{"fai": "scrivi"}, {"fai": "cerchia"}]}
+        ricca = [self.b({"set": "aula", "oggetti": [lav],
+                         "cast": [{"chi": "a", "espr": "lacrime"}, {"chi": "b", "azioni": [{"espr": "seria"}]}],
+                         "camere": [{"tipo": "primoPiano", "chi": "a"}, {"tipo": "primoPiano", "chi": "b"}]}),
+                 self.b({"set": "aula", "grafiche": [{"tipo": "numero"}]})]
+        self.assertEqual(copione.scene_curate(ricca), [])

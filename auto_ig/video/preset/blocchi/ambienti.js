@@ -5,7 +5,7 @@
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 import { Scritta } from './scritte.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto', 'maui', 'sanfrancisco', 'spogliatoio'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto', 'maui', 'sanfrancisco', 'spogliatoio', 'pagoda'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -1002,6 +1002,80 @@ const COSTRUTTORI = {
     }
     return { cielo: '#efe6cf', interno: true };
   },
+  // pagoda (2026-12-08, la tuta gialla di Bruce Lee): il piano di legno della pagoda dei combattimenti, ricostruito in
+  // un teatro di posa. Pavimento di assi scure lucide, colonne laccate rosse con base e capitello oro, pareti di
+  // carta di riso nei telai di legno (shoji) illuminate da dietro, travi a vista, lanterne di carta rosse accese,
+  // un pannello dipinto con le montagne (senza scritte), rastrelliera con i bastoni. Sul lato aperto (+z, fuori
+  // dalla pagoda) la troupe: cinepresa sul cavalletto, faro da set acceso, sedia da regista. Aperto verso +z.
+  pagoda(THREE, g, o) {
+    const assi = tela(THREE, 512, 512, (c, w, h) => {
+      const r = rnd(21); c.fillStyle = '#5a3420'; c.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 64) { c.fillStyle = tono('#6b3d24', (r() - 0.5) * 0.18); c.fillRect(x + 1, 0, 62, h); for (let k = 0; k < 18; k++) { c.strokeStyle = 'rgba(30,14,6,0.25)'; c.lineWidth = 1; const xx = x + 4 + r() * 56; c.beginPath(); c.moveTo(xx, 0); c.bezierCurveTo(xx + 6, h * 0.3, xx - 6, h * 0.6, xx + 3, h); c.stroke(); } }
+    });
+    assi.wrapS = assi.wrapT = THREE.RepeatWrapping; assi.repeat.set(5, 10);
+    const pav = new THREE.Mesh(new THREE.PlaneGeometry(44, 90), P(THREE, '#ffffff', { map: assi, roughness: 0.68, metalness: 0 })); pav.position.z = 23; pav.rotation.x = -PI / 2; pav.receiveShadow = true; g.add(pav);
+    // pareti shoji: telaio di legno scuro a griglia, carta calda illuminata da dietro
+    const shoji = tela(THREE, 512, 512, (c, w, h) => {
+      const gr = c.createRadialGradient(w / 2, h * 0.45, 30, w / 2, h / 2, w * 0.75); gr.addColorStop(0, '#fff3d6'); gr.addColorStop(1, '#e8c890'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#3a2214'; for (let x = 0; x <= w; x += w / 4) c.fillRect(x - 6, 0, 12, h); for (let y = 0; y <= h; y += h / 6) c.fillRect(0, y - 5, w, 10);
+    });
+    const carta = P(THREE, '#ffffff', { map: shoji, emissive: '#ffcf8a', emissiveIntensity: 0.25, roughness: 0.9 });
+    for (const [w, x, z, ry] of [[40, 0, -12, 0], [36, -18, 6, PI / 2], [36, 18, 6, -PI / 2]]) {
+      const n = Math.round(w / 5);
+      for (let i = 0; i < n; i++) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w / n - 0.1, 9), carta); const d = -w / 2 + (i + 0.5) * (w / n); m.position.set(x + (ry === 0 ? d : 0), 4.5, z + (ry === 0 ? 0 : -d * Math.sign(ry))); m.rotation.y = ry; g.add(m); }
+      const fascia = new THREE.Mesh(new THREE.PlaneGeometry(w, 5), P(THREE, '#7a2018', { roughness: 0.5 })); fascia.position.set(x, 11.5, z); fascia.rotation.y = ry; if (ry !== 0) fascia.position.x += -Math.sign(ry) * 0.05; else fascia.position.z += 0.05; g.add(fascia);
+    }
+    // pannello dipinto al centro del fondo: montagne nella nebbia e un pino (niente scritte)
+    const dip = tela(THREE, 512, 640, (c, w, h) => {
+      c.fillStyle = '#efe3c4'; c.fillRect(0, 0, w, h);
+      for (const [y, col, a] of [[0.55, '#9aa3a0', 0.5], [0.7, '#5f6a66', 0.7], [0.85, '#2f3634', 0.9]]) { c.fillStyle = col; c.globalAlpha = a; c.beginPath(); c.moveTo(0, h); for (let x = 0; x <= w; x += 16) c.lineTo(x, h * y - 70 * Math.abs(Math.sin(x * 0.012 + y * 7)) - 40 * Math.sin(x * 0.031)); c.lineTo(w, h); c.fill(); }
+      c.globalAlpha = 1; c.fillStyle = '#b8262a'; c.beginPath(); c.arc(w * 0.72, h * 0.22, 46, 0, 2 * PI); c.fill();
+      c.strokeStyle = '#2a1a10'; c.lineWidth = 10; c.beginPath(); c.moveTo(w * 0.2, h); c.quadraticCurveTo(w * 0.28, h * 0.6, w * 0.18, h * 0.38); c.stroke();
+      c.fillStyle = '#2f4a36'; for (const [x, y] of [[0.18, 0.38], [0.27, 0.48], [0.12, 0.5], [0.24, 0.62]]) { c.beginPath(); c.ellipse(w * x, h * y, 60, 18, -0.2, 0, 2 * PI); c.fill(); }
+    });
+    const quadro = new THREE.Group(); quadro.position.set(0, 5.4, -11.8); g.add(quadro);
+    cubo(THREE, quadro, 7.4, 8.4, 0.25, '#3a2214', 0, 0, 0, { r: 0.04 });
+    const qm = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 7.8), P(THREE, '#fff', { map: dip, roughness: 0.95 })); qm.position.z = 0.14; quadro.add(qm);
+    // colonne laccate rosse con base e capitello oro, travi a vista
+    const lacca = P(THREE, '#b3201e', { roughness: 0.28, metalness: 0.05 }), oro = P(THREE, '#d4a53a', { metalness: 0.7, roughness: 0.3 }), trave = P(THREE, '#3a2214', { roughness: 0.6 });
+    for (const [x, z] of [[-12, -9], [12, -9], [-15, 2], [15, 2], [-15, 12], [15, 12]]) {
+      const c = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 13, 24), lacca); c.position.set(x, 6.5, z); c.castShadow = true; g.add(c);
+      for (const y of [0.25, 12.6]) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.85, 0.5, 24), oro); b.position.set(x, y, z); g.add(b); }
+    }
+    for (const z of [-9, 2, 12]) cubo(THREE, g, 34, 0.9, 0.9, trave, 0, 13.4, z, { r: 0.05 });
+    for (const x of [-15, -12, 12, 15]) cubo(THREE, g, 0.9, 0.9, 24, trave, x, 13.9, 1.5, { r: 0.05 });
+    // lanterne di carta rosse accese, appese alle travi
+    const lant = P(THREE, '#e0352b', { emissive: '#ff5a2a', emissiveIntensity: 1.1, roughness: 0.7 });
+    for (const [x, z] of [[-8, -9], [8, -9], [-11, 2], [11, 2]]) {
+      const a = new THREE.Group(); a.position.set(x, 10.6, z); g.add(a);
+      const s = new THREE.Mesh(new THREE.SphereGeometry(0.9, 20, 14), lant); s.scale.y = 1.2; a.add(s);
+      for (const y of [1.05, -1.05]) { const k = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.2, 16), oro); k.position.y = y; a.add(k); }
+      cubo(THREE, a, 0.04, 2.3, 0.04, '#1a1a1a', 0, 2.2, 0, { r: 0, ombra: false });
+      const nappa = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.8, 8), P(THREE, '#d4a53a')); nappa.position.y = -1.6; nappa.rotation.x = PI; a.add(nappa);
+      const l = new THREE.PointLight('#ff8a4a', 10, 12, 2); a.add(l);
+      a.userData.anima = (t) => { a.rotation.z = 0.04 * sin(t * 1.1 + x); };
+    }
+    // rastrelliera coi bastoni sul lato sinistro
+    const rast = new THREE.Group(); rast.position.set(-16.6, 0, -4); rast.rotation.y = PI / 2; g.add(rast);
+    for (const x of [-2, 2]) cubo(THREE, rast, 0.3, 6, 0.4, trave, x, 3, 0, { r: 0.04 });
+    for (const y of [1.6, 4.6]) cubo(THREE, rast, 4.6, 0.3, 0.5, trave, 0, y, 0, { r: 0.04 });
+    for (let i = 0; i < 5; i++) { const b = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 5.6, 10), P(THREE, '#c9935a', { roughness: 0.5 })); b.position.set(-1.5 + i * 0.75, 3.1, 0.35); b.rotation.z = 0.08; b.castShadow = true; rast.add(b); }
+    // la troupe sul lato aperto, a destra in fondo: cinepresa sul cavalletto, faro acceso, sedia da regista
+    const cin = new THREE.Group(); cin.position.set(12.5, 0, 7.5); cin.rotation.y = -2.4; g.add(cin);
+    const nero = P(THREE, '#1c1c20', { metalness: 0.4, roughness: 0.4 });
+    for (let k = 0; k < 3; k++) { const gm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 4.4, 8), nero); const a = k * 2.1; gm.position.set(0.6 * Math.cos(a), 2.1, 0.6 * Math.sin(a)); gm.rotation.set(0.14 * Math.sin(a), 0, -0.14 * Math.cos(a)); cin.add(gm); }
+    cubo(THREE, cin, 1.0, 1.0, 1.8, nero, 0, 4.7, 0, { r: 0.1 });
+    for (const z of [-0.5, 0.5]) { const bob = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 0.25, 24), nero); bob.rotation.z = PI / 2; bob.position.set(0, 5.75, z); cin.add(bob); }
+    const ob = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.36, 0.8, 18), nero); ob.rotation.x = PI / 2; ob.position.set(0, 4.75, 1.25); cin.add(ob);
+    const faro = new THREE.Group(); faro.position.set(-12, 0, 9); faro.rotation.y = 2.5; g.add(faro);
+    const fm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 6, 8), nero); fm.position.y = 3; faro.add(fm);
+    const cono = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 0.7, 1.2, 20), nero); cono.rotation.x = PI / 2; cono.position.set(0, 6.2, 0); faro.add(cono);
+    const vetro = new THREE.Mesh(new THREE.CircleGeometry(0.85, 20), P(THREE, '#fff6dd', { emissive: '#fff0c8', emissiveIntensity: 2.5 })); vetro.position.set(0, 6.2, 0.61); faro.add(vetro);
+    const sedia = new THREE.Group(); sedia.position.set(-14.5, 0, 12.5); sedia.rotation.y = 2.6; g.add(sedia);
+    for (const x of [-0.8, 0.8]) { cubo(THREE, sedia, 0.15, 2.6, 0.15, trave, x, 1.3, 0.6, { r: 0.03 }); cubo(THREE, sedia, 0.15, 2.6, 0.15, trave, x, 1.3, -0.6, { r: 0.03 }); }
+    cubo(THREE, sedia, 1.8, 0.1, 1.3, '#1c1c20', 0, 1.7, 0, { r: 0.02 }); cubo(THREE, sedia, 1.8, 0.9, 0.08, '#1c1c20', 0, 3.0, -0.65, { r: 0.02 });
+    return { cielo: '#2a1a12', interno: true };
+  },
   // palazzetto (2026-12-05, i pantaloncini lunghi di Jordan): il campo da basket visto dalla lunetta. Scala vera
   // (2,6 unità = 1 m, l'avatar è alto ~2 m): il ferro a 7,9 sopra la linea di fondo, l'area dipinta dal fondo (z -15)
   // alla lunetta (z 0, dove stanno i personaggi), l'arco da tre; dietro i cartelloni LED, le tribune piene che si
@@ -1199,6 +1273,8 @@ export const UMORI = {
   palazzetto: { sole: ['#fff0d8', 3.0, [-10, 30, 22]], cielo: ['#0e1018', '#2a2433'], hemi: ['#ffe9cc', '#5a3e2a', 0.75], fill: ['#a9bbff', 0.35], contro: ['#ffe0b8', 1.8],
     nebbia: '#1a1c26', post: { caldo: 0.7, freddo: 0.35, bloom: 0.45, vignetta: 0.35, esposizione: 0.9 } },
   spogliatoio: { ...INTERNO, post: { caldo: 0.55, freddo: 0.45, bloom: 0.45, vignetta: 0.3 } },
+  // pagoda: sera nel teatro di posa, lanterne calde, carta di riso illuminata, un faro bianco caldo di lato
+  pagoda: { ...INTERNO, sole: ['#ffd2a0', 3.4, [20, 16, 22]], hemi: ['#ffd8b0', '#5a2a18', 0.75], post: { caldo: 0.85, freddo: 0.35, bloom: 0.55, vignetta: 0.35 } },
   cameretta: INTERNO, aula: INTERNO, ufficio: INTERNO, sanfrancisco: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
   tg: { post: { caldo: 0.2, freddo: 0.3, bloom: 0.55, vignetta: 0.25 } }, quiz: { post: { caldo: 0.3, bloom: 0.6 } }, macro: { post: { caldo: 0.2, bloom: 0.6 } },
 };
@@ -1253,7 +1329,7 @@ export function creaAmbiente(THREE, scene, renderer, nome = 'citta', o = {}) {
     if (nome === 'fabbrica' || nome === 'pista') vive.push(particelle(THREE, scene, { n: 900, size: 0.16, cade: 1.4, deriva: 0.6 }));
     else if (nome === 'deposito') vive.push(particelle(THREE, scene, { n: 240, colore: '#d6defa', size: 0.06, cade: 0.25, deriva: 0.8, opacita: 0.5, box: [-20, 20, 0.5, 12, -12, 14] }));   // pulviscolo freddo dell'alba
     else if (U === TRAMONTO || U === UMORI.nave || nome === 'bosco' || nome === 'base' || nome === 'parigi' || nome === 'londra' || nome === 'kingston' || nome === 'maui' || nome === 'newyork') vive.push(particelle(THREE, scene, { n: 260, colore: '#ffd9a0', size: 0.07, cade: -0.08, deriva: 0.9, opacita: 0.55, box: [-20, 20, 0.5, 12, -12, 14] }));
-    else if (U.post && INTERNO.post === U.post || nome === 'negozio' || nome === 'spogliatoio') vive.push(particelle(THREE, scene, { n: 220, colore: '#ffe2b0', size: 0.06, cade: -0.05, deriva: 0.7, opacita: 0.5, box: [-12, 12, 1, 12, -10, 12] }));
+    else if (U.post && INTERNO.post === U.post || nome === 'negozio' || nome === 'spogliatoio' || nome === 'pagoda') vive.push(particelle(THREE, scene, { n: 220, colore: '#ffe2b0', size: 0.06, cade: -0.05, deriva: 0.7, opacita: 0.5, box: [-12, 12, 1, 12, -10, 12] }));
   }
   if (nome === 'palazzetto' && U && o.particelle !== false) vive.push(particelle(THREE, scene, { n: 220, colore: '#fff0d0', size: 0.06, cade: -0.05, deriva: 0.8, opacita: 0.5, box: [-16, 16, 1, 14, -12, 12] }));
   g.traverse((x) => { if (x.userData.anima) vive.push(x.userData.anima); });   // animazioni del set (tifosi, LED)

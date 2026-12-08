@@ -60,7 +60,7 @@ divisivi… senza scalpore la gente non si ferma a vedere i video." Regole in `s
   similarity boost 0,8, style 0,6, speaker boost attivo, speed non impostata (velocità normale), mp3 44,1 kHz 128 kbps.
   Ogni battuta comincia con un tag di tono, solo questi quattro: `arrabbiata` = `[angry]` per il gancio,
   `infastidita` = `[annoyed]` e `sarcastica` = `[sarcastic]` per il corpo, `felice` = `[excited]` per la chiusura
-  (la CTA è sempre `felice`). `copione controlla` si ferma su un tono fuori posto (`scrittura/regole/03-lingua.md`).
+  (la CTA, quando c'era, era `felice`). `copione controlla` si ferma su un tono fuori posto (`scrittura/regole/03-lingua.md`).
   Riserve, solo se ElevenLabs è giù: `gemini-charon` (Gemini-TTS, `GEMINI_API_KEY`, header `x-goog-api-key`) e `chirp3-charon`;
 - **sottotitoli sempre in sync con faster-whisper** (Antonio, 2026-11-26: "ora è in sync… dovrai usarlo per tutti i
   prossimi video"): `voce.speak` prende i tempi veri di ogni parola con `allinea_whisper` (modello small, offline).
@@ -78,8 +78,8 @@ divisivi… senza scalpore la gente non si ferma a vedere i video." Regole in `s
 ## Scrivere il copione (regole in `scrittura/`, fonte unica)
 
 Tutte le regole di scrittura stanno in `scrittura/`: struttura a domanda aperta (gancio → attesa → rehook → attesa
-→ risposta per ultima che chiude con una domanda a scelta, "Tu lo usi? Sì o no?" (Antonio, 2026-12-03), poi CTA sempre
-"Segui la pagina e metti like!": Antonio, 2026-11-22), gancio, lingua da ragazzo di 20 anni, fatti con fonte, ritmo e durata, CTA e
+→ risposta per ultima che chiude con una morale che divide, mai una domanda esplicita tipo "Sì o no?", e **niente CTA**:
+Antonio, 2026-12-08: "il comment seeking deve venire dall'argomento divisivo del video… puoi rimuovere la CTA finale"), gancio, lingua da ragazzo di 20 anni, fatti con fonte, ritmo e durata, CTA e
 caption, varietà, e il diario delle correzioni di Antonio (`regole/08-errori-di-antonio.md`).
 **Si racconta, non si interroga** (Antonio, 2026-12-03: "domanda-risposta… domande di due parole, tipo I ricchi?"):
 frasi legate da "ma / così / e da quel giorno", una svolta, frasi lunghe alternate a secche, al massimo 2 domande più la
@@ -96,13 +96,28 @@ dava del ladro perché avevi le Clarks"). Quello che il gancio tace va nel campo
 lo svelano: si dicono solo nella risposta, altrimenti il build si ferma. Il gancio si dice d'un fiato, con tono `arrabbiata`
 (`[angry]`, voce Corrado; Antonio 2026-12-04). Regole e studio di 54 short virali: `scrittura/regole/14-gancio-ansia.md`.
 
-## Doppio senso nel gancio, sempre (Antonio, 2026-12-05: "ricorda sempre questo tipo di gancio")
+## Temi in prima persona, prima di tutto (Antonio, 2026-12-07: "questi sono i temi che devono andare forte")
 
-L'unico commento è arrivato sul reel di Jordan, che nell'intro aveva un doppio senso non voluto. Da allora la primissima
-frase di ogni gancio ha un doppio senso malizioso, anche con parolacce: suona sporca ma alla lettera è vera e pulita, e la
-battuta dopo la scioglie (esempio: "Cazzo, un venditore glielo infilava a tutti negli spogliatoi, e lo ringraziavano."
-= faceva provare le scarpe; `richieste/2026-12-06-converse-all-star-prendono-nome-3d`). La parolaccia detta va anche in
-`schermo` (censurata). Malizia solo nelle parole: immagini innocenti, mai niente di esplicito, mai minori.
+"Cerca di fare qualcosa che impatta in prima persona la vita della persona, per esempio cosa cazzo succede se indossi
+la stessa scarpa tre volte di fila, e poi magari un video scientifico su quello… stai sprecando un sacco di soldi
+comprando questo abbigliamento… magari si scocciano di sentire la storia della maglietta gialla di Bruce Lee."
+Il protagonista è chi guarda: un'abitudine quotidiana coi vestiti e cosa gli succede davvero (scienza o soldi), con
+fonte vera. `reel nuovo` / `idee estrai` pescano prima dalla categoria `tu` del listone; storie di marchi e famosi solo
+quando quelle finiscono o se Antonio le chiede. Regole: `scrittura/BIGINO.md`, "Il tema: tu in prima persona".
+
+## Doppio senso nel gancio: sospeso (Antonio, 2026-12-08: "per il momento leva il doppio senso… a volte è veramente troppo spinto")
+
+Dal 2026-12-05 al 2026-12-07 ogni gancio apriva con un doppio senso malizioso (`richieste/2026-12-06-converse-all-star-prendono-nome-3d`).
+Ora è sospeso: il gancio è pulito e fa ansia e curiosità con la scena. Una parolaccia vera resta ammessa (anche in
+`schermo`, censurata), mai per alludere a qualcosa di sporco. Si rimette solo se Antonio lo chiede.
+
+## Scene curate come lo short di Einstein (Antonio, 2026-12-08: "racchiude in sé come penso debba essere un video animato")
+
+Ogni scena è curata al dettaglio: un posto riconoscibile e pieno di cose vere (un set o un angolo nuovo per battuta),
+una scritta che si scrive sulla parola (lavagna, post-it, foglio), il dettaglio chiave cerchiato e illuminato, reazioni
+corali in primo piano, camera sempre in movimento, ultima inquadratura che richiama la prima. "Pure se per ogni scena
+devi inventarti un background nuovo, cose nuove, lo devi fare." Regole: `scrittura/regole/18-scene-curate.md`; studio:
+`scrittura/studi/2026-12-08-einstein-scene-curate.md`. "avviso scena povera" del build va sistemato prima di consegnare.
 
 ## Gancio vivo dal fotogramma 0 (obbligatorio; Antonio, 2026-11-20: il reel jeans/acqua "è andato bene")
 

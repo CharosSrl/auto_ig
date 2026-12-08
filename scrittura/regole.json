@@ -60,8 +60,10 @@
     "verbi_monchi": ["fingere", "far finta", "fare finta", "sembrare", "farlo", "averle", "averli", "averla", "averlo"],
     "capisce_min_parole": 8
   },
-  "cta_obbligatoria": "Segui la pagina e metti like!",
-  "_cta": "Antonio, 2026-11-22: la CTA di TUTTI i video è seguire la pagina e mettere like (06-cta-e-caption).",
+  "cta_obbligatoria": "",
+  "_cta": "Antonio, 2026-12-08: niente CTA nel video ('puoi rimuovere la CTA finale'); prima, dal 2026-11-22, era 'Segui la pagina e metti like!' (06-cta-e-caption).",
+  "chiusura_vietata": ["sì o no", "si o no", "tu lo fai", "tu lo usi", "e tu", "e voi", "scrivilo", "scrivetelo", "nei commenti", "commenta", "commentate", "fammi sapere", "fatemi sapere", "tu da che parte", "a o b", "voi che ne pensate", "tu che ne pensi", "l'avevi notato", "lo sapevi"],
+  "_chiusura": "Antonio, 2026-12-08: il comment seeking viene dall'argomento divisivo, mai una domanda esplicita in chiusura (06-cta-e-caption).",
   "strutture_valutate": 3,
   "ganci_valutati_min": 3,
   "vietate": [

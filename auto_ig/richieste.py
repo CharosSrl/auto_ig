@@ -45,7 +45,7 @@ richiesta: {richiesta}    # cosa ha chiesto Antonio, parole sue
 # Formato (auto_ig/formati.yaml: scaletta, ricetta 3d/2d, CTA). Vuoto = richiesta libera senza CTA automatica.
 formato: {formato}        # storia | quiz | curiosita
 resa: {resa}              # 3d (modella Cintre e preset) | 2d (grafica a schede)
-cta: ""                   # vuoto = CTA del formato; viene aggiunta SEMPRE come ultima frase. UNA sola, legata al video
+cta: ""                   # vuoto = niente CTA (Antonio, 2026-12-08); se scritta, viene aggiunta come ultima frase
 mascotte: false           # modella Cintre (3D/2D): true SOLO se Antonio la chiede
 narratore: false          # la gruccia narratrice: true SOLO se Antonio la chiede (2026-11-29) | {{lato: sinistra}}
 
@@ -225,7 +225,8 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
     scene_text = data.get("testo_scena") or (data.get("titolo", "") if formati.scena(data) == "testo" else "")
     _prepara_foto(folder)
     if data.get("formato"):
-        seconds += 1.0                             # la CTA resta a schermo un po' dopo la voce
+        # la CTA resta a schermo un po' dopo la voce; senza CTA (dal 2026-12-08) mezzo secondo per tornare al gancio (loop)
+        seconds += 1.0 if formati._ha_cta(righe) else 0.5
     if err := regole.errore_durata(data, seconds):  # prima del render: non si perde tempo su un reel troppo lungo
         raise ValueError(f"{folder.name}: {err}")
     if regole.si_applica(data):

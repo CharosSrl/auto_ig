@@ -76,3 +76,23 @@ la chiarezza vince sul ritmo (regola 16, "avviso stacco rapido").
 rende più toon con i bordi neri spessi)", poi "sì" per toglierlo per sempre. Lezione: il 3D esce in stile `film`, senza
 contorni neri; `fumetto` solo su richiesta. Sulla stessa build: la salita sotto la barra "dà fastidio", al suo posto il
 suono `pozione` (nostro, sintetizzato).
+
+## 2026-12-07: basta storie di altri, il protagonista è chi guarda (dopo il reel della tuta di Bruce Lee)
+"Dal prossimo script in poi cerca di fare qualcosa che impatta in prima persona la vita della persona, per esempio
+cosa cazzo succede se indossi la stessa scarpa tre volte di fila, e poi magari un video scientifico su quello. Cosa
+cazzo succede se ti metti la maglia bianca in un giorno di sole, oppure stai sprecando un sacco di soldi comprando
+questo abbigliamento… questi sono i temi che devono andare forte, quelli in cui il viewer è coinvolto in prima
+persona, perché magari si scocciano di sentire la storia della maglietta gialla di Bruce Lee." Lezioni: nuova
+categoria `tu` nel listone (36 idee "cosa succede se…" / "stai sprecando soldi…"), pescata per prima da `reel nuovo`;
+gancio in seconda persona sull'abitudine, il segreto è il perché scientifico, il corpo lo mostra in 3D (BIGINO, "Il
+tema: tu in prima persona").
+
+## 2026-12-08: via il doppio senso, via la CTA, i commenti dal tema, scene curate come lo short di Einstein
+"Per il momento leva il doppio senso all'inizio perché a volte è veramente troppo spinto." E su Telegram: "Il comment
+seeking deve venire dall'argomento divisivo del video, non chiedere esplicitamente sì o no o cose del genere. In più
+puoi rimuovere la CTA finale." Poi lo short "Quella volta che Einstein silenziò un'intera classe" (2,7 milioni di
+views): "racchiude in sé come penso debba essere un video animato… molte sequenze, ma tutte chiare, posti curati al
+dettaglio, animazioni, scritte sulla lavagna, reaction… pure se per ogni scena devi inventarti un background nuovo,
+cose nuove, lo devi fare." Lezioni: gancio pulito senza malizia; niente CTA e niente "Sì o no?": l'ultima frase è una
+morale vera che divide (06-cta-e-caption); ogni battuta 3D è una scena curata con scritta che si scrive, dettaglio
+cerchiato, reazioni corali, set pieno di cose vere, loop finale (regola 18).

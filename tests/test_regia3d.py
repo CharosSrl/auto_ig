@@ -93,7 +93,7 @@ class GraficheTest(unittest.TestCase):
         self.assertEqual(regia3d.risolvi(righe, frasi), [])
         ev = regia3d.suoni(righe, frasi)
         nomi = [n for _, n, _ in ev]
-        self.assertEqual(nomi, ["salita", "ding", "timbro"])
+        self.assertEqual(nomi, ["pozione", "ding", "timbro"])   # 2026-12-07: la salita sotto la barra è diventata pozione
         g = righe[0]["scheda"]["scena3d"]["grafiche"][0]
         t_salita, t_ding = ev[0][0], ev[1][0]
         self.assertAlmostEqual(t_ding - t_salita, 1.0, places=2)                  # il ding quando il numero arriva

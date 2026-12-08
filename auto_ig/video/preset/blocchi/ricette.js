@@ -141,6 +141,23 @@ export const RICETTE = {
   tuBasket: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
     sopra: { tipo: 'canotta', colore: '#2a2d36', colore2: '#ffffff', stampa: 'numero', numero: '7' }, sotto: { tipo: 'pantaloncini', colore: '#2a2d36', colore2: '#ffffff', lungo: true },
     scarpe: { tipo: 'alte', colore: '#f7f7f7', colore2: '#e9463c' } },
+  // 2026-12-08, la tuta gialla di Bruce Lee: il lottatore del film (tuta intera gialla con la riga nera, scarpe nere e
+  // gialle), le due controfigure con la stessa tuta, la sposa di Kill Bill (bionda, stessa tuta), il regista
+  lottatore: { pelle: 2, capelli: 'corti', colCapelli: '#0f0b08', occhi: 'sottili', sopracciglia: 'folte',
+    sopra: { tipo: 'tuta', colore: '#f5c518', colore2: '#141414' }, sotto: { tipo: 'tuta', colore: '#f5c518', colore2: '#141414' },
+    scarpe: { tipo: 'sneaker', colore: '#f5c518', colore2: '#141414' } },
+  controfigura: { pelle: 2, capelli: 'ciuffo', colCapelli: '#1a1210', occhi: 'tondi', sopracciglia: 'folte',
+    sopra: { tipo: 'tuta', colore: '#f5c518', colore2: '#141414' }, sotto: { tipo: 'tuta', colore: '#f5c518', colore2: '#141414' },
+    scarpe: { tipo: 'sneaker', colore: '#f5c518', colore2: '#141414' } },
+  controfigura2: { pelle: 3, capelli: 'rasati', colCapelli: '#1a1210', occhi: 'furbi',
+    sopra: { tipo: 'tuta', colore: '#f5c518', colore2: '#141414' }, sotto: { tipo: 'tuta', colore: '#f5c518', colore2: '#141414' },
+    scarpe: { tipo: 'sneaker', colore: '#f5c518', colore2: '#141414' } },
+  sposa: { pelle: 0, capelli: 'lunghi', colCapelli: '#e9cf7a', occhi: 'ciglia', sopracciglia: 'sottili',
+    sopra: { tipo: 'tuta', colore: '#f5c518', colore2: '#141414' }, sotto: { tipo: 'tuta', colore: '#f5c518', colore2: '#141414' },
+    scarpe: { tipo: 'sneaker', colore: '#f5c518', colore2: '#141414' } },
+  regista: { pelle: 1, capelli: 'corti', colCapelli: '#5a3a22', occhi: 'tondi', sopracciglia: 'folte', cappello: 'cappellino', colCappello: '#1d1d1f',
+    sopra: { tipo: 'camicia', colore: '#e9e2d3', colore2: '#e9e2d3' }, sotto: { tipo: 'pantaloni', colore: '#4a3b2c' },
+    scarpe: { tipo: 'stivali', colore: '#2a1b14' }, accessori: ['occhialiSole'] },
   // 2026-12-04, storia del buco in più delle sneakers: tu che corri al parco, scarpe da running blu come l'oggetto
   tuCorsa: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
     sopra: { tipo: 'tshirt', colore: '#ff5a3c', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'pantaloncini', colore: '#1d2333' },

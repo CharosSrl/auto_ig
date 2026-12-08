@@ -17,12 +17,16 @@ export const ZONA = { x0: 0.12, x1: 0.83, y0: 0.13, y1: 0.84 };
 // (si fonde con ZONA): il soggetto si mette al centro di quella e ci sta intero.
 // - DETTAGLIO: default di `dettaglio` e `dallAlto` senza `sopra`, l'oggetto sta sopra i sottotitoli 3D (51-61 % dell'altezza)
 //   invece di finirci sotto (copertina del bomber: la giacca coperta dalle scritte);
-// - CTA: sotto il cartello "Segui la pagina e metti like!" (10-56 %), che prima copriva la faccia di chi balla.
-export const ZONA_DETTAGLIO = { y1: 0.5 };
+// - CTA (fino al 2026-12-07): sotto il cartello "Segui la pagina e metti like!" (10-56 %), che prima copriva la faccia di chi balla.
+export const ZONA_DETTAGLIO = { y1: 0.5 };   // storico: coi sottotitoli al centro; dal 2026-12-08 vale ZONA_SCENA
+// 2026-12-08 (Antonio: "rimetti il testo un po' più basso… così non sei costretto a fare le animazioni sopra il testo,
+// risultando in metà schermo vuoto"): i sottotitoli 3D stanno in basso (71-82 %, voce.MARGINE_3D) e TUTTE le camere
+// mettono il soggetto nella fascia 13-70 %, sopra le scritte: niente più metà schermo vuota.
+export const ZONA_SCENA = { y1: 0.70 };
 export const ZONA_CTA = { y0: 0.59 };
 // 2026-12-06: anche il primo piano e la quinta stanno sopra i sottotitoli (prima la faccia finiva dietro le scritte)
 export const ZONA_ALTA = ['dettaglio', 'dallAlto', 'primoPiano', 'quinta'];
-export const zonaDi = (s) => ({ ...ZONA, ...(s.zona || (ZONA_ALTA.includes(s.tipo) && s.sopra == null ? ZONA_DETTAGLIO : {})) });
+export const zonaDi = (s) => ({ ...ZONA, ...ZONA_SCENA, ...(s.zona || {}) });
 const W = 1080, H = 1920;
 
 // 2026-12-06 ("si annoiano… un primo piano su una persona"): primo piano e mezzo busto si mettono alla distanza giusta

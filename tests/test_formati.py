@@ -25,7 +25,8 @@ def curiosita(**kw):
 class TestCatalogo(unittest.TestCase):
     def test_ogni_formato_ha_scaletta_cta_e_due_rese(self):
         for nome, f in formati.catalogo()["formati"].items():
-            self.assertTrue(f["cta"] and f["struttura"] and f["hashtag"], nome)
+            self.assertTrue(f["struttura"] and f["hashtag"], nome)
+            self.assertEqual(f["cta"], "", nome)          # Antonio, 2026-12-08: niente CTA nel video
             self.assertEqual(set(f["rese"]), set(formati.RESE), nome)
             for resa, r in f["rese"].items():
                 self.assertTrue(r["ricetta"], f"{nome} {resa}")
@@ -51,11 +52,11 @@ class TestCatalogo(unittest.TestCase):
 
 
 class TestRegole(unittest.TestCase):
-    def test_cta_aggiunta_sempre_una_volta(self):
-        righe = formati.copione(curiosita())
+    def test_cta_solo_se_scritta(self):
+        self.assertEqual(len(formati.copione(curiosita())), 2)          # Antonio, 2026-12-08: niente CTA di base
+        righe = formati.copione(curiosita(cta="Segui la pagina e metti like!"))   # reel vecchi: la CTA resta
         self.assertEqual(len(righe), 3)
         self.assertEqual(righe[-1]["scheda"]["tipo"], "cta")
-        self.assertEqual(righe[-1]["testo"], formati.formato("curiosita")["cta"])
         self.assertEqual(len(formati.copione({**curiosita(), "copione": righe})), 3)   # già presente: non raddoppia
         self.assertEqual(formati.copione(curiosita(cta="Scarica Cintre!"))[-1]["testo"], "Scarica Cintre!")
 
@@ -81,7 +82,7 @@ class TestRegole(unittest.TestCase):
 
     def test_schede_e_scena(self):
         s = json.loads(formati.schede(formati.copione(curiosita())))
-        self.assertEqual([x["tipo"] for x in s], ["gancio", "fatto", "cta"])
+        self.assertEqual([x["tipo"] for x in s], ["gancio", "fatto"])
         self.assertEqual(formati.scena(curiosita()), "cartoon2d")
 
 
@@ -114,9 +115,9 @@ class TestRichiesta(unittest.TestCase):
         richieste.build(f, render_fn=render, speak_fn=speak)
         scene, params, seconds = calls[0]
         self.assertEqual(scene, "cartoon2d")
-        self.assertEqual(len(params["atti"].split(",")), 6)   # 5 frasi + CTA
-        self.assertEqual(json.loads(params["schede"])[-1]["tipo"], "cta")
-        self.assertEqual(seconds, 8.0)                        # la CTA resta a schermo un secondo in più
+        self.assertEqual(len(params["atti"].split(",")), 5)   # 5 frasi, niente CTA (2026-12-08)
+        self.assertNotEqual(json.loads(params["schede"])[-1]["tipo"], "cta")
+        self.assertEqual(seconds, 7.5)                        # senza CTA: mezzo secondo di coda per il loop
 
 
 if __name__ == "__main__":

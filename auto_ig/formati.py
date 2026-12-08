@@ -18,7 +18,8 @@ import yaml
 CATALOGO = Path(__file__).with_name("formati.yaml")
 RESE = ("3d", "2d")
 # Azione della call to action (formati.yaml → cta_azione): decide il cartello finale e il suo bottone.
-# Antonio, 2026-11-22: in TUTTI i video la CTA è "segui la pagina e metti like" (segui_like).
+# Antonio, 2026-11-22: in TUTTI i video la CTA era "segui la pagina e metti like" (segui_like); dal 2026-12-08 niente
+# CTA nei video nuovi (cta vuota nei formati), resta per i reel vecchi che la hanno nel copione.
 CTA_FISSA = "Segui la pagina e metti like!"
 AZIONI_CTA = {"segui_like": "Segui e like", "salva_condividi": "Salva e invia", "segui": "Segui @cintre_official",
               "commenta": "Scrivilo nei commenti", "app": "Link in bio"}
@@ -113,13 +114,13 @@ def narratore(data: dict) -> bool:
 
 
 def cta(data: dict) -> str:
-    return str(data.get("cta") or formato(data["formato"])["cta"]).strip()
+    return str(data.get("cta") or formato(data["formato"]).get("cta") or "").strip()
 
 
 def copione(data: dict) -> list:
     """Copione da leggere: quello della richiesta + la CTA finale (se il formato c'è e manca già)."""
     righe = list(data.get("copione") or [])
-    if not data.get("formato") or _ha_cta(righe):
+    if not data.get("formato") or _ha_cta(righe) or not cta(data):   # cta vuota = niente CTA (Antonio, 2026-12-08)
         return righe
     az = azione_cta(data)
     return righe + [{"testo": cta(data), "tono": "felice",
@@ -200,7 +201,8 @@ def descrivi(nome: str | None = None, resa: str | None = None) -> str:
             continue
         out += [f"== {k}: {f['nome']} ({f['durata'][0]}-{f['durata'][1]} s) — {f['scopo']}", "  Scaletta:"]
         out += [f"    {p['ruolo']:10} {p['guida']}" for p in f["struttura"]]
-        out += [f"    {'cta':10} {f['cta']} (aggiunta dal sistema)"]
+        if f.get("cta"):
+            out += [f"    {'cta':10} {f['cta']} (aggiunta dal sistema)"]
         for r, v in f["rese"].items():
             if resa and r != resa:
                 continue

@@ -11,7 +11,10 @@ Il foglio è `scrittura/idee/idee.csv` (si apre con LibreOffice / Google Fogli).
     python -m auto_ig.idee libera <id>                             # rimettila nel mucchio
     python -m auto_ig.idee conta                                   # quante per categoria e stato
 
-L'estrazione evita le categorie degli ultimi 3 reel estratti o fatti (07-varieta). L'idea è solo lo spunto: il fatto
+Dal 2026-12-07 si pesca prima dalla categoria `tu` (PRIMA_PERSONA): temi che toccano il viewer in prima persona,
+"cosa cazzo succede se indossi la stessa scarpa tre volte di fila", "stai sprecando soldi…" (Antonio: "questi sono
+i temi che devono andare forte… magari si scocciano di sentire la storia della maglietta gialla di Bruce Lee").
+Finite quelle, l'estrazione evita le categorie degli ultimi 3 reel estratti o fatti (07-varieta). L'idea è solo lo spunto: il fatto
 va verificato con la fonte (04-fatti-e-fonti) e il formato lo decide Antonio se lo dice; se no si alterna.
 """
 from __future__ import annotations
@@ -27,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 FOGLIO = ROOT / "scrittura" / "idee" / "idee.csv"
 CAMPI = ["id", "categoria", "idea", "formato", "fonte", "stato", "data", "cartella", "nota"]
 STATI = ("libera", "estratta", "fatta", "scartata")
+PRIMA_PERSONA = "tu"  # Antonio 2026-12-07: il viewer coinvolto in prima persona viene prima di tutto
 
 
 def leggi(f: Path = FOGLIO) -> list[dict]:
@@ -81,7 +85,9 @@ def estrai(righe: list[dict], categoria: str | None = None, formato: str | None 
               and (not categoria or r["categoria"] == categoria) and (not formato or r["formato"] == formato)]
     if not libere:
         raise SystemExit("nessuna idea libera con questi filtri")
-    if not categoria:
+    if not categoria and any(r["categoria"] == PRIMA_PERSONA for r in libere):
+        libere = [r for r in libere if r["categoria"] == PRIMA_PERSONA]
+    elif not categoria:
         evita = set(recenti(righe))
         altre = [r for r in libere if r["categoria"] not in evita]
         libere = altre or libere

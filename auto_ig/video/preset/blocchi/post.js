@@ -28,9 +28,12 @@ export function creaPost(THREE, renderer, opz = {}) {
   const ortho = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
   const mat = (frag, uniforms) => new THREE.ShaderMaterial({ vertexShader: VERT, fragmentShader: frag, uniforms, depthTest: false, depthWrite: false });
 
-  // 1) parti luminose (ginocchio morbido), già rimpicciolite
+  // 1) parti luminose (ginocchio morbido), già rimpicciolite. 2026-12-08: un pixel NaN (riflesso di una goccia)
+  //    diventava un quadrato nero per un fotogramma dopo la sfocatura: qui si scarta
   const mLuce = mat(`${LUMA} uniform sampler2D t; uniform float soglia; varying vec2 vUv;
-    void main(){ vec3 c = texture2D(t, vUv).rgb; float l = luma(c); float k = smoothstep(soglia, soglia * 1.6 + 0.1, l);
+    void main(){ vec3 c = min(texture2D(t, vUv).rgb, vec3(64.0)); float l = luma(c);
+      if (!(l == l) || !(l < 1e4)) { gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0); return; }   // NaN o infinito: niente quadrati neri nel bagliore
+      float k = smoothstep(soglia, soglia * 1.6 + 0.1, l);
       gl_FragColor = vec4(c * k, 1.0); }`, { t: { value: null }, soglia: { value: 0.85 } });
   // 2) sfocatura gaussiana separabile a 9 campioni
   const mSfoca = mat(`uniform sampler2D t; uniform vec2 dir; varying vec2 vUv;

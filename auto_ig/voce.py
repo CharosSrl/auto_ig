@@ -815,7 +815,11 @@ def pagine(words: list[Word], max_riga: int = 20, max_pagina: int = 38) -> list[
     return res
 
 
-MARGINE_CENTRO = 760   # px da sotto su 1920: sottotitoli al centro nei reel 3D
+# px da sotto su 1920 per i sottotitoli dei reel 3D. Dal 2026-11-30 al 2026-12-07 erano al centro (760: 52-60 %);
+# Antonio, 2026-12-08: "rimetti il testo un po' più basso, ovviamente rispettando le safeguards… così non stanno proprio
+# al centro del video". Ora il blocco sta a ~71-82 %, sopra la caption di Instagram (zona sicura fino all'84 %), e la
+# scena usa tutta la fascia 13-70 % (camera.js → ZONA_SCENA).
+MARGINE_CENTRO = 350
 
 
 def build_ass(sentences: list[Sentence], highlight: str = "#FFD166", text_color: str = "#FFFFFF",
@@ -835,7 +839,7 @@ def build_ass(sentences: list[Sentence], highlight: str = "#FFD166", text_color:
         size = max(size, 104)
     elif blocco:
         size, margin_bottom, outline, shadow = 76, 440, 6, 3
-    if margin_centro:   # reel 3D: blocco a ~52-60 % dell'altezza, sotto le facce (zona sicura, Antonio 2026-11-30)
+    if margin_centro:   # reel 3D: blocco in basso a ~71-82 %, sotto la scena (zona sicura; Antonio 2026-12-08)
         margin_bottom = MARGINE_CENTRO
     base = ass_color(text_color)
     head = f"""[Script Info]

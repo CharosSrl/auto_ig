@@ -7,9 +7,12 @@
 //            colore / colore2 (rinforzi).  piede: true → un calzino bianco dentro (caviglia e tallone).
 //            fai: gira | salta | scivola (il tallone esce e rientra a ogni passo, `volte`) | vescica (bollino rosso
 //            che pulsa sul tallone) | brilla (l'occhiello in più si illumina) | asola (il laccio passa nell'occhiello
-//            in più, fa l'asola e si incrocia: poi il tallone resta bloccato, niente più scivola)
+//            in più, fa l'asola e si incrocia: poi il tallone resta bloccato, niente più scivola) | suda (gocce di
+//            sudore scendono sui fianchi e fanno la pozza sotto; 2026-12-08) | puzza (gas verde dal collo della scarpa)
+//            `sudata: true` / `puzzolente: true` = già così dall'inizio
 import { plastica, tono, tela } from './geometria.js';
 import { easeOut, easeInOut, easeBack } from './pose.js';
+import { effettiScarpa } from './oggetti3d_puzza.js';
 
 const cl = (x) => Math.min(1, Math.max(0, x));
 const sin = Math.sin, cos = Math.cos, PI = Math.PI;
@@ -235,14 +238,15 @@ function scarpa(THREE, d) {
 }
 
 function sneaker(THREE, d) {
-  const g = new THREE.Group(), s = scarpa(THREE, d);
-  g.add(s.corpo);
+  const g = new THREE.Group(), s = scarpa(THREE, d), fx = effettiScarpa(THREE, formaCorsa());
+  g.add(s.corpo); g.add(fx.g);
   const tot = s.pezzi.map((m) => m.geometry.index.count);
   return {
     gruppo: g, punto: new THREE.Vector3(0, d.mira ?? -0.9, 0.3),     // mira sotto la scarpa: la scarpa sta nel terzo alto, sopra i sottotitoli 3D
     aggiorna(lt, t) {
       const [x, y, z] = d.dove || [0, 0, 0]; g.position.set(x, y, z); g.rotation.y = d.ry ?? 0; g.scale.setScalar(d.scala || 1);
       let dy = 0, sy = 1 + 0.01 * sin(t * 2.4), ry = 0.05 * sin(t * 0.8), rx = 0, alza = 0, ves = 0, luce = 0, asola = -1, bloccato = false;
+      let suda = d.sudata ? 1 : 0, puzza = d.puzzolente ? 1 : 0;
       for (const a of d.azioni || []) {
         const k = lt - tempo(a); if (k < 0) continue;
         if (a.fai === 'salta' && k < 0.75) {
@@ -256,6 +260,8 @@ function sneaker(THREE, d) {
           const per = a.periodo ?? 0.5, n = a.volte ?? 5, c = k / per;
           if (c < n) alza = Math.max(alza, Math.max(0, sin(c * PI)) ** 0.7);
         }
+        if (a.fai === 'suda') suda = Math.max(suda, easeOut(Math.min(1, k / 0.5)));
+        if (a.fai === 'puzza') puzza = Math.max(puzza, easeOut(Math.min(1, k / 0.6)));
         if (a.fai === 'vescica') ves = Math.max(ves, easeOut(Math.min(1, k / 0.35)));
         if (a.fai === 'brilla' && k < (a.durata ?? 2.0)) luce = Math.max(luce, Math.min(1, k / 0.15) * (0.6 + 0.4 * sin(k * 12)));
       }
@@ -271,6 +277,7 @@ function sneaker(THREE, d) {
       if (s.piede) s.piede.rotation.x = 0.15 * alza;
       if (s.vescica) { const pul = ves * (0.75 + 0.25 * sin(t * 9)); s.vescica.material.opacity = ves; s.vescica.material.emissiveIntensity = 1.6 * pul; s.vescica.scale.set(1.2 * (0.6 + 0.4 * ves), 0.6 + 0.4 * ves, 0.35); s.vescica.visible = ves > 0.01; }
       s.corpo.position.set(0, dy, 0); s.corpo.rotation.set(rx, ry, 0);
+      fx.g.position.set(0, dy, 0); fx.g.rotation.set(rx, ry, 0); fx.aggiorna(suda, puzza, t);
       s.corpo.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy));
     },
   };

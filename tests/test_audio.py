@@ -86,11 +86,12 @@ class RegoleAntonioTest(unittest.TestCase):
         return d
 
     def test_cta_segui_like(self):
-        """Antonio, 2026-11-22: in tutti i video la CTA è "segui la pagina e metti like"."""
+        """Antonio, 2026-11-22: la CTA era "segui la pagina e metti like"; dal 2026-12-08 non c'è, salvo nei reel vecchi."""
         for f in ("curiosita", "quiz", "storia"):
-            riga = formati.copione(self.base(formato=f))[-1]
+            self.assertNotEqual((formati.copione(self.base(formato=f))[-1].get("scheda") or {}).get("tipo"), "cta")
+            riga = formati.copione(self.base(formato=f, cta="Segui la pagina e metti like!"))[-1]
             self.assertEqual((riga["scheda"]["azione"], riga["testo"]), ("segui_like", "Segui la pagina e metti like!"))
-        self.assertEqual(formati.copione(self.base(cta_azione="segui"))[-1]["scheda"]["bottone"], "Segui @cintre_official")
+        self.assertEqual(formati.copione(self.base(cta_azione="segui", cta="Segui!"))[-1]["scheda"]["bottone"], "Segui @cintre_official")
         self.assertTrue(formati.valida(self.base(cta_azione="boh")))
 
     def test_hook_troppo_lungo(self):
@@ -154,7 +155,7 @@ class QuizTest(unittest.TestCase):
             {"testo": "È Genova!", "scheda": {"tipo": "risposta", "titolo": "?", "opzioni": ["Nîmes", "Genova", "Londra"], "giusta": 1}}]}
         self.assertEqual(formati.valida(d), [])
         self.assertEqual(formati.scena(d), "cartoon2d")
-        self.assertEqual(formati.copione(d)[-1]["scheda"]["azione"], "segui_like")   # Antonio, 2026-11-22: CTA fissa anche nei quiz
+        self.assertEqual(len(formati.copione(d)), 3)   # Antonio, 2026-12-08: niente CTA, neanche nei quiz
         d["copione"][2]["scheda"]["giusta"] = 3
         d["copione"][1]["scheda"]["opzioni"] = ["Nîmes", "Genova"]
         errs = formati.valida(d)

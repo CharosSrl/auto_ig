@@ -26,8 +26,11 @@ import { COSTRUISCI_NYLON } from './oggetti3d_nylon.js';
 import { COSTRUISCI_BASKET } from './oggetti3d_basket.js';
 import { COSTRUISCI_JEANS } from './oggetti3d_jeans.js';
 import { COSTRUISCI_CHUCK } from './oggetti3d_chuck.js';
+import { COSTRUISCI_TUTA } from './oggetti3d_tuta.js';
+import { COSTRUISCI_PUZZA } from './oggetti3d_puzza.js';
+import { COSTRUISCI_LAVAGNA } from './oggetti3d_lavagna.js';
 
-export const OGGETTI = ['cane', 'pallina', 'palline', 'microscopio', 'ganci', 'scarpaVelcro', 'tavolo', 'lampada', 'maglietta', 'cartelli', 'ciak', 'crocs', 'rivista', 'piumino', 'saccoAPelo', 'tenda', 'cartellino', 'anfibio', 'sci', 'bomber', 'jet', 'elicottero', 'sneaker', 'calzoni', 'vestitoCarta', 'rotolo', 'buste', 'legno', 'drappo', 'tinozza', 'martelletto', 'serbatoio', 'scatoloni', 'giaccaPelle', 'gamba', 'vetrina', 'paracadute', 'pantaloncini', 'pallone', 'jeans', 'tiro', 'mulo', 'assegno', 'pezza', 'chuck'];
+export const OGGETTI = ['cane', 'pallina', 'palline', 'microscopio', 'ganci', 'scarpaVelcro', 'tavolo', 'lampada', 'maglietta', 'cartelli', 'ciak', 'crocs', 'rivista', 'piumino', 'saccoAPelo', 'tenda', 'cartellino', 'anfibio', 'sci', 'bomber', 'jet', 'elicottero', 'sneaker', 'calzoni', 'vestitoCarta', 'rotolo', 'buste', 'legno', 'drappo', 'tinozza', 'martelletto', 'serbatoio', 'scatoloni', 'giaccaPelle', 'gamba', 'vetrina', 'paracadute', 'pantaloncini', 'pallone', 'jeans', 'tiro', 'mulo', 'assegno', 'pezza', 'chuck', 'tutaGialla', 'batteri', 'lavagna'];
 
 const cl = (x) => Math.min(1, Math.max(0, x));
 const sin = Math.sin, PI = Math.PI;
@@ -714,7 +717,7 @@ function ciak(THREE, d) {
   };
 }
 
-const COSTRUISCI = { cane, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada, pallina, maglietta, cartelli, ciak, crocs, rivista, ...COSTRUISCI_MONTAGNA, ...COSTRUISCI_SCARPE, ...COSTRUISCI_VOLO, ...COSTRUISCI_CORSA, ...COSTRUISCI_RIVOLUZIONE, ...COSTRUISCI_CARTA, ...COSTRUISCI_NERO, ...COSTRUISCI_CLARKS, ...COSTRUISCI_DEPOSITO, ...COSTRUISCI_NYLON, ...COSTRUISCI_BASKET, ...COSTRUISCI_JEANS, ...COSTRUISCI_CHUCK };
+const COSTRUISCI = { cane, palline, microscopio, ganci, scarpaVelcro, tavolo, lampada, pallina, maglietta, cartelli, ciak, crocs, rivista, ...COSTRUISCI_MONTAGNA, ...COSTRUISCI_SCARPE, ...COSTRUISCI_VOLO, ...COSTRUISCI_CORSA, ...COSTRUISCI_RIVOLUZIONE, ...COSTRUISCI_CARTA, ...COSTRUISCI_NERO, ...COSTRUISCI_CLARKS, ...COSTRUISCI_DEPOSITO, ...COSTRUISCI_NYLON, ...COSTRUISCI_BASKET, ...COSTRUISCI_JEANS, ...COSTRUISCI_CHUCK, ...COSTRUISCI_TUTA, ...COSTRUISCI_PUZZA, ...COSTRUISCI_LAVAGNA };
 
 // def.dove a 2 numeri = [x, z] a terra; a 3 = [x, y, z]
 export function creaOggetto(THREE, def, mondo) {

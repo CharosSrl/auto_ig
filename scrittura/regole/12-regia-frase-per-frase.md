@@ -47,6 +47,8 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
 - **Pose** (`cast[].azioni: [{parola, posa, espr, sguardo}]`): fermo, parla, cammina, corre, indica, conserte,
   facepalm, salta, gira, balla, saluta, spallucce, telefono, pensa, maniFianchi, seduto, esulta, disperato, ride,
   piegato, strappa, guardaGiu, triste, mostra.
+  Espressioni (`espr`): neutra, felice, risata, sorpresa, schifata, arrabbiata, furba, triste, e dal 2026-12-08
+  `lacrime` (ride fino alle lacrime, occhi > <) e `seria` (smette di ridere): le reazioni corali della regola 18.
 
   Camminata da → a, con `parte: {parola}` per scegliere quando parte.
 - **Oggetti** (`oggetti: [{tipo, id, dove, entra:{parola, come: pop|cade|vola}, azioni:[{parola, fai}]}]`):
@@ -76,6 +78,17 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
     alta, niente logo; `piede: true` mette il calzino con la gamba che sfuma (scivola con `volte`/`periodo`: il
     tallone esce a ogni passo; vescica; brilla: l'occhiello in più si illumina; asola: il laccio fa il heel lock e
     il tallone resta bloccato) (2026-12-04, `preset/blocchi/oggetti3d_corsa.js`). Avatar `tuCorsa`.
+    Dal 2026-12-08 anche `suda` (gocce che scendono sui fianchi, pozza sotto) e `puzza` (gas verde dal collo);
+    `sudata: true` / `puzzolente: true` = già così dal fotogramma 0.
+  - `batteri` (2026-12-08, `oggetti3d_puzza.js`, set `macro`): la soletta della scarpa al microscopio con le gocce di
+    sudore e la colonia di batteri (capsule con occhi, bocca e ciglia). `n0` all'inizio (0), `n` alla fine (18),
+    `grandi` (1,4), `gocce` (12), `gocceDallAlto: true`; fai moltiplica (`durata`), mangia, puzza, gocce. Rende bene
+    con `dallAlto` (la soletta sta in verticale nel 9:16) e `primoPiano` sulle facce dei batteri.
+  - `lavagna` (2026-12-08, `oggetti3d_lavagna.js`, regola 18): la scritta che si scrive sulla parola.
+    `stile: lavagna` (verde, gesso, cornice di legno e cavalletto) | `bianca` (lavagnetta col pennarello) | `postit` |
+    `foglio` (quaderno a righe); `righe: [...]` (2-4 parole l'una), `gia` = righe già scritte, `w`/`h`, `piedi: false`
+    per appenderla (allora `dove` y = bordo sotto). Fai: `scrivi` (`riga`, `durata`; suono `matita`) | `cerchia`
+    (`riga`, `colore`: un tratto a mano attorno alla riga che poi brilla col bloom).
   - `calzoni` sulla gruccia con le mollette, due vite nello stesso oggetto: `lungo: 0` = culotte di seta a sbuffo con
     la fascia al ginocchio, i bottoncini d'oro e la fibbia; `lungo: 1` = pantaloni lunghi di cotone a righe. Fai:
     allunga | accorcia (le gambe crescono o rientrano e la stoffa cambia con un lampo), gira, sventola; `colore`,
@@ -159,6 +172,13 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
   amicaPiumino, amicoPiumino, operaio, operaia; tuPunk, amicaPunk, dottore, signora, signora2 (2026-12-02);
   `sopra.tipo: bomber` e ricette tuBomber, pilota, pilota2 (2026-12-03). Un capo può cambiare a metà frase: nell'azione
   del cast `"sopra": {"colore": "#ff6a12", "rovescio": true}` (con `"cambia": 0.3` s dopo la parola, a metà della posa `gira`).
+- **`tutaGialla`** (2026-12-08, `oggetti3d_tuta.js`): la tuta intera gialla di Bruce Lee (Game of Death, poi Kill
+  Bill) sulla gruccia di Cintre: zip col tiretto, collo a fascetta nero, riga nera sui fianchi, braccia e gambe,
+  polsini e caviglie neri. È lunga: `dove` con y ≈ 4,4 perché le gambe non entrino nel pavimento. fai: gira |
+  sventola | salta | brilla. Avatar con la stessa tuta: `lottatore`, `controfigura`, `controfigura2`, `sposa`
+  (bionda); `regista` col cappellino e gli occhiali da sole. Set `pagoda`: piano di legno della pagoda in un teatro
+  di posa (colonne laccate rosse, pareti shoji illuminate, lanterne rosse, pannello con le montagne, rastrelliera
+  coi bastoni, cinepresa, faro e sedia da regista); aperto verso +z, pavimento lungo anche per i campi larghi.
 - **`chuck`** (2026-12-06, `oggetti3d_chuck.js`): sneaker di tela alta col puntale di gomma (forma delle Chuck Taylor
   All Star, senza logo): tela con la trama, foxing con le righine (`strisce`), 9 occhielli, lacci bianchi, toppa tonda
   alla caviglia, targhetta dietro; `colore`, `paio`; fai gira | salta | calpesta | brilla. Scala 0,4-0,45 accanto agli

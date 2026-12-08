@@ -134,9 +134,9 @@ function barra(ctx, g, k, t) {
 const DISEGNA = { numero, parola, barra };
 
 // lt = secondi dall'inizio della frase, dur = durata della frase, t = tempo assoluto (per i movimenti continui)
-// Dove stanno: sotto i sottotitoli (y 73 %), nella fascia libera tra le scritte (52-61 %) e la caption di Instagram
-// (dall'84 %). In alto coprivano la faccia di primi piani e mezzi busti (palestra 2026-12-06). `y` nel copione forza.
-export const Y_GRAFICA = 0.73, Y_BARRA = 0.64;
+// Dove stanno: in fondo alla scena, appena sopra i sottotitoli (71-82 % dal 2026-12-08), che prima erano al centro.
+// In alto coprivano la faccia di primi piani e mezzi busti (palestra 2026-12-06). `y` nel copione forza.
+export const Y_GRAFICA = 0.61, Y_BARRA = 0.63;
 export function disegnaGrafiche(ctx, lista, lt, dur, t) {
   for (const g0 of lista || []) {
     const g = g0.y != null ? g0 : { ...g0, y: g0.tipo === 'barra' ? Y_BARRA : Y_GRAFICA };

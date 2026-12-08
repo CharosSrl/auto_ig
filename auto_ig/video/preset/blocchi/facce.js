@@ -4,7 +4,9 @@
 // Stile: tratti scuri pieni, riflessi bianchi negli occhi, guance rosate leggere. Si legge anche a 100 px.
 
 export const OCCHI = ['tondi', 'ciglia', 'sottili', 'assonnati', 'furbi', 'grandi'];
-export const ESPRESSIONI = ['neutra', 'felice', 'risata', 'sorpresa', 'schifata', 'arrabbiata', 'furba', 'triste'];
+// `lacrime` e `seria` (2026-12-08, short di Einstein): le reazioni corali, chi ride fino alle lacrime con gli occhi
+// strizzati >< e chi smette di ridere e guarda serio.
+export const ESPRESSIONI = ['neutra', 'felice', 'risata', 'sorpresa', 'schifata', 'arrabbiata', 'furba', 'triste', 'lacrime', 'seria'];
 export const BOCCHE = ['X', 'M', 'F', 'A', 'E', 'O', 'U', 'L', 'S'];
 
 const INK = '#1d1418', BOCCA_DENTRO = '#4a1620', LINGUA = '#e2737b', DENTI = '#fffaf3';
@@ -20,6 +22,8 @@ const ESPR = {
   arrabbiata: { br: [{ y: -6, a: 0.42 }, { y: -6, a: 0.42 }], sc: 0.95, socchiusi: 0.3, bocca: 'arrabbiata' },
   furba:      { br: [{ y: -2, a: 0.15 }, { y: 16, a: -0.12 }], sc: 1, socchiusi: 0.4, bocca: 'furba' },
   triste:     { br: [{ y: 6, a: -0.4 }, { y: 6, a: -0.4 }], sc: 1, bocca: 'triste' },
+  lacrime:    { br: [{ y: 16, a: -0.2 }, { y: 16, a: -0.2 }], sc: 1, strizzati: true, lacrime: true, bocca: 'risata' },
+  seria:      { br: [{ y: -5, a: 0.12 }, { y: -5, a: 0.12 }], sc: 0.95, socchiusi: 0.5, bocca: 'seria' },
 };
 
 function ellisse(ctx, x, y, rx, ry, rot = 0) { ctx.beginPath(); ctx.ellipse(x, y, Math.max(rx, 0.1), Math.max(ry, 0.1), rot, 0, Math.PI * 2); }
@@ -28,6 +32,11 @@ function occhio(ctx, x, y, f, lato, e) {
   const tipo = f.occhi || 'tondi', sc = e.sc, [gx, gy] = f.sguardo || [0, 0];
   const pal = Math.min(1, Math.max(f.palpebra || 0, e.socchiusi || 0));
   ctx.save(); ctx.translate(x + gx * 7, y - gy * 5);
+  if (e.strizzati) {                                          // occhi strizzati dal ridere: > <
+    ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.beginPath();
+    ctx.moveTo(lato * 16, -14); ctx.lineTo(-lato * 14, 0); ctx.lineTo(lato * 16, 14);
+    ctx.stroke(); ctx.restore(); return;
+  }
   if (e.chiusi || pal >= 0.95) {                               // occhio chiuso: arco (felice ^ o battito —)
     ctx.strokeStyle = INK; ctx.lineWidth = 9; ctx.lineCap = 'round'; ctx.beginPath();
     if (e.chiusi) ctx.arc(0, 10, 20, Math.PI * 1.15, Math.PI * 1.85); else { ctx.moveTo(-19, 0); ctx.quadraticCurveTo(0, 7, 19, 0); }
@@ -112,6 +121,7 @@ function boccaForma(ctx, x, y, nome) {
     case 'arrabbiata': return aperta(ctx, x, y + 6, 34, 11, { denti: 0.9, lingua: 0 });
     case 'furba': return linea(ctx, [x - 26, y + 4, x + 6, y + 10, x + 32, y - 10], 8);
     case 'triste': return linea(ctx, [x - 30, y + 14, x, y - 6, x + 30, y + 14], 8);
+    case 'seria': return linea(ctx, [x - 20, y + 4, x + 20, y + 4], 8);
     // labiale (stesse 9 forme di labiale.py)
     case 'X': return linea(ctx, [x - 24, y + 2, x, y + 8, x + 24, y + 2]);
     case 'M': return linea(ctx, [x - 22, y + 4, x + 22, y + 4], 10);
@@ -146,6 +156,19 @@ export function disegnaFaccia(ctx, W, H, f) {
   }
   occhio(ctx, ox - dx, ey, f, -1, e);
   occhio(ctx, ox + dx, ey, f, 1, e);
+  if (e.lacrime) {                                             // lacrime dal ridere: due rivoli azzurri che schizzano
+    for (const s of [-1, 1]) {                                 // dagli angoli esterni e scendono sulle guance
+      const x = ox + s * (dx + 22), y = ey + 2;
+      ctx.strokeStyle = '#2f86c8'; ctx.lineWidth = 3.5; ctx.fillStyle = '#86d4ff';
+      ctx.beginPath(); ctx.moveTo(x, y - 6);
+      ctx.bezierCurveTo(x + s * 26, y - 2, x + s * 30, y + 30, x + s * 22, y + 58);
+      ctx.bezierCurveTo(x + s * 18, y + 70, x + s * 4, y + 70, x + s * 6, y + 56);
+      ctx.bezierCurveTo(x + s * 10, y + 34, x + s * 6, y + 14, x, y + 8); ctx.closePath(); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = 'rgba(255,255,255,0.9)'; ellisse(ctx, x + s * 16, y + 40, 3.5, 7, s * 0.2); ctx.fill();
+      ctx.fillStyle = '#86d4ff'; ctx.strokeStyle = '#2f86c8';                       // goccia che vola via
+      ellisse(ctx, x + s * 38, y - 10, 6, 8, s * 0.6); ctx.fill(); ctx.stroke();
+    }
+  }
   const sp = f.sopracciglia === 'folte' ? 12 : f.sopracciglia === 'sottili' ? 5 : 8;
   if (f.sopracciglia !== 'no') {
     sopracciglio(ctx, ox - dx, ey - 44, e.br[0], -1, sp);

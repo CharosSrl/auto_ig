@@ -78,12 +78,13 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
     d.set = d.set || ultimoSet; ultimoSet = d.set;
     // CTA senza regia: tutto il cast della frase prima balla, inquadrato largo (il cartello sta sopra)
     if ((!d.cast || !d.cast.length) && s.tipo === 'cta' && i > 0) {
-      const prima = REGIA_PREC[i - 1];
+      // 2026-12-08: se la risposta non ha persone (macro coi batteri) si balla nell'ultima frase che le aveva
+      const prima = [...REGIA_PREC].reverse().find((r) => r.cast && r.cast.length) || REGIA_PREC[i - 1];
       d.set = prima.set;
-      d.cast = prima.cast.map((c, k) => ({ chi: c.chi, dove: c.a || c.dove || [k ? 2.4 : -2.2, 1.5], ry: k ? -0.3 : 0.3, posa: 'balla', espr: 'risata',
+      d.cast = (prima.cast || []).map((c, k) => ({ chi: c.chi, dove: c.a || c.dove || [k ? 2.4 : -2.2, 1.5], ry: k ? -0.3 : 0.3, posa: 'balla', espr: 'risata',
         seduto: c.posa === 'seduto' && !(c.da && c.a) }));   // chi era seduto balla da seduto (non dentro la panca)
       d.oggetti = (prima.oggetti || []).filter((o) => ['cane', 'scarpaVelcro', 'maglietta', 'crocs'].includes(o.tipo)).map((o) => ({ ...o, entra: null, azioni: [], da: null, a: null, dove: o.a || o.dove }));   // il cane resta a far festa
-      d.camera = d.cast.length > 1 ? { tipo: 'gruppo', chi: d.cast[0].chi, verso: d.cast[1].chi, dist: 24 } : { tipo: 'figura', chi: d.cast[0].chi, dist: 22 };
+      d.camera = d.cast.length > 1 ? { tipo: 'gruppo', chi: d.cast[0].chi, verso: d.cast[1].chi, dist: 24 } : d.cast.length ? { tipo: 'figura', chi: d.cast[0].chi, dist: 22 } : { tipo: 'orbita', centro: [0, 2, 0] };
       // palestra 2026-12-03: prima sneaker, bomber, anfibio e piumino sparivano nel finale (lista fissa qui sopra).
       // Ora torna l'oggetto protagonista, fermo, con la camera del fotogramma 0 e chi balla tenuto in campo con lui.
       const P = PROTAGONISTA, idP = P && (P.def.id || P.def.tipo);

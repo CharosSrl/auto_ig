@@ -28,6 +28,21 @@ cambia qualcosa qui sotto, si aggiorna anche questo bigino.
 - **Un solo foglio di fotogrammi** da guardare (lo fa `reel fai`). Un secondo solo se c'è un avviso di inquadratura
   da sistemare. Niente immagini di laboratorio se non si costruisce niente.
 
+## Il tema: tu in prima persona (Antonio 2026-12-07, vale da qui in poi)
+"Cerca di fare qualcosa che impatta in prima persona la vita della persona… cosa cazzo succede se indossi la stessa
+scarpa tre volte di fila, e poi magari un video scientifico su quello… stai sprecando un sacco di soldi comprando
+questo abbigliamento… magari si scocciano di sentire la storia della maglietta gialla di Bruce Lee."
+- Il protagonista è **chi guarda**: una cosa che fa ogni giorno coi vestiti (scarpe, calze, jeans, maglia, lavatrice,
+  saldi) e cosa gli succede davvero, spiegato con la scienza o coi soldi. Le storie di marchi e famosi passano dopo.
+- `reel nuovo` pesca prima dalla categoria `tu` del listone (`idee.PRIMA_PERSONA`); le altre solo quando sono finite
+  o se Antonio chiede un tema preciso.
+- Gancio: "tu" + l'abitudine + la conseguenza peggiore, detta pulita e con ansia ("Tre giorni con le stesse scarpe,
+  e dentro ci è nata una colonia." = i batteri nelle scarpe). Il `segreto` è il **perché** scientifico (sudore che non
+  asciuga, batteri): `chi_lo_conosce` = l'ha provato sulla sua pelle.
+- Il corpo mostra il meccanismo in 3D: zoom dentro la scarpa, batteri che si moltiplicano, un `numero` che sale, il
+  sole che passa la maglia. Fatti solo da studi o enti veri (fonte e url nel copione), mai consigli medici inventati.
+- Chiusura: una morale che divide e in cui chi guarda si rivede (vedi "La chiusura"), niente domanda, niente CTA.
+
 ## La storia (15 vince su tutto)
 - **Storia in fila**: prima delle battute scrivi `autocontrollo.storia_in_fila` (2-4 frasi semplici, in ordine). Le
   battute raccontano quella linea e basta: niente dettagli laterali, anche se veri.
@@ -39,18 +54,16 @@ cambia qualcosa qui sotto, si aggiorna anche questo bigino.
   "quella roba", "altrove", "le" che rimanda al nulla. Il segreto si tace nascondendo il **perché**, non la scena.
 - **Una persona, un problema, una svolta.** Frasi legate (così, ma, finché, e da quel giorno), almeno una svolta "ma".
   Alterna una frase lunga (12-20 parole) e una secca che commenta ("E aveva ragione."). Mai botta e risposta.
-- **Al massimo 2 domande** più la chiusura a scelta; mai domande di 1-3 parole ("I ricchi?": il build si ferma).
+- **Al massimo 2 domande**; mai domande di 1-3 parole ("I ricchi?": il build si ferma).
 
 ## Il gancio (battuta 1)
 - Apre **sulla scena nel momento peggiore o più strano**: l'effetto senza la causa ("È caduta davanti a un camion,
   il camion le passa sopra, e lei si rialza senza un graffio"). Mai un riassunto, mai "perché / ecco come / il motivo".
 - Una frase d'un fiato, ≤ 14 parole (meglio 12), le prime 2-3 parole sono già il colpo, mai un anno per primo.
   Concreto: chi, dove, un oggetto che i ragazzi hanno. Il "tu" è sempre una persona nella scena, mai l'azienda.
-- **Doppio senso dalla prima frase, sempre** (Antonio 2026-12-05: "ricorda sempre questo tipo di gancio"; l'unico
-  commento è arrivato sul doppio senso del reel di Jordan): la primissima frase suona maliziosa ma alla lettera è vera
-  e pulita, e la battuta 2 la scioglie ("Cazzo, un venditore glielo infilava a tutti negli spogliatoi, e lo
-  ringraziavano." = faceva provare le scarpe). Parolacce sì (a schermo censurate: la parolaccia va anche in `schermo`).
-  Malizia solo nelle parole: immagini innocenti, mai niente di esplicito, mai minori.
+- **Niente doppio senso, per ora** (Antonio 2026-12-08: "per il momento leva il doppio senso all'inizio perché a
+  volte è veramente troppo spinto"): il gancio è pulito, fa ansia e curiosità con la scena e basta. Una parolaccia
+  vera resta ammessa se serve (a schermo censurata: va anche in `schermo`), mai per alludere a qualcosa di sporco.
 - `scalpore` obbligatorio: perché divide o sciocca. Una scossa nelle prime parole (parolaccia, accusa, "assurdo")
   evita l'avviso, ma la chiarezza viene prima.
 - `segreto`: `{cosa, parole, chi_lo_conosce}`. Le `parole` non si dicono prima della risposta (il build si ferma).
@@ -58,9 +71,18 @@ cambia qualcosa qui sotto, si aggiorna anche questo bigino.
 
 ## Struttura e durata
 - Ruoli: `gancio` → `attesa` → `rehook` (a metà, meglio non domanda: "Solo che c'era un problema.") → `attesa` →
-  `risposta` per ultima, all'80-85 % del video. 4-5 battute, **50-58 parole** in tutto, **sotto i 25 s** con la CTA.
-- La risposta svela intero ("Quel marchio era Levi's, che…") e chiude con una domanda a scelta che si capisce da sola:
-  "L'avevi notato? Sì o no?". Poi `cta` sempre e solo **"Segui la pagina e metti like!"**.
+  `risposta` per ultima, all'80-85 % del video. 4-5 battute, **50-58 parole** in tutto, **sotto i 25 s**.
+- La risposta svela intero ("Quel marchio era Levi's, che…") e chiude con la **chiusura che divide** qui sotto.
+  **Niente CTA**: `cta` vuota, il video finisce sull'ultima frase e riparte (Antonio 2026-12-08: "puoi rimuovere la
+  CTA finale").
+
+## La chiusura: i commenti nascono dal tema (Antonio 2026-12-08)
+"Il comment seeking deve venire dall'argomento divisivo del video, non chiedere esplicitamente sì o no."
+- L'ultima frase è una **morale o una presa di posizione** in cui chi guarda si rivede o si sente punto, e su cui
+  metà dei ragazzi è d'accordo e metà no. Modello: lo short di Einstein (2,7 milioni di views) chiude con "Puoi fare
+  giusto nove volte di fila, e la gente si ricorderà di te per l'unica volta che hai sbagliato".
+- Vietato chiedere: niente "Sì o no?", "Tu lo fai?", "E tu?", "Scrivilo nei commenti" (il build si ferma).
+- Deve essere vera e venire dalla storia appena raccontata (fonte nei `fatti` se è un fatto).
 - La risposta torna sull'immagine del gancio, così il video riparte.
 
 ## Lingua e voce
@@ -103,6 +125,16 @@ Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" co
   risposta svela il nome sul prodotto, non su un cartellino.
 - Modellato fedele, mai a cubetti, senza loghi; se manca si costruisce e si guarda nel laboratorio da tutti i lati.
 - In un punto libero del set: mai dentro un personaggio, mai tagliato.
+
+## Scene curate (regola 18; Antonio 2026-12-08: lo short di Einstein "racchiude come penso debba essere un video animato")
+- **Ogni battuta, un posto curato**: set nuovo o angolo nuovo, pieno di oggetti veri di contorno. Se manca, si
+  costruisce ("pure se per ogni scena devi inventarti un background nuovo, lo devi fare").
+- **Una scritta che si scrive sulla parola**: oggetto `lavagna` (`stile: lavagna | bianca | postit | foglio`,
+  `righe`, `azioni: [{parola, fai: scrivi, riga}]`), righe di 2-4 parole, suono `matita` da solo.
+- **Il dettaglio cerchiato** che si illumina (`fai: cerchia`), con una camera `dettaglio` sulla lavagna.
+- **Reazioni corali**: 2-3 persone diverse in primo piano con `espr: lacrime | seria | schifata | sorpresa`.
+- **L'ultima battuta torna nel set del gancio** (loop). Gli avvisi "scena povera" vanno sistemati.
+- **Sottotitoli in basso** (71-82 %): la scena usa tutta la fascia 13-70 %, niente metà schermo vuota.
 
 ## Regia 3D (`scena3d` di ogni battuta)
 ```json

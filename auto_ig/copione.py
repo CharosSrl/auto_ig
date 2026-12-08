@@ -86,6 +86,56 @@ def _nodi(x):
             yield from _nodi(v)
 
 
+# Scene curate (Antonio, 2026-12-08, short di Einstein: "ci sono molte sequenze, ma sono tutte sequenze chiare, posti
+# curati al dettaglio, animazioni, scritte sulla lavagna, reaction"): regola 18-scene-curate.
+SCRIVE = {"scrivi", "cerchia"}
+REAZIONI = {"lacrime", "risata", "schifata", "sorpresa", "seria", "arrabbiata", "triste"}
+
+
+def scene_curate(bt: list) -> list[str]:
+    """Avvisi della regola 18: ogni battuta 3D porta almeno una cosa curata (scritta che si scrive, grafica, reazione
+    in primo piano o un posto nuovo); nel reel almeno una scritta che si scrive, un dettaglio cerchiato, una reazione
+    corale, e l'ultima battuta torna nel posto del gancio (loop)."""
+    av, s3 = [], [(b.get("scheda") or {}).get("scena3d") for b in bt]
+    if not any(isinstance(x, dict) for x in s3):
+        return av
+    def azioni(x):
+        return [a for o in (x.get("oggetti") or []) if isinstance(o, dict) for a in (o.get("azioni") or []) if isinstance(a, dict)]
+    def reazioni(x):
+        cams = {c.get("chi") for c in (x.get("camere") or []) + ([x["camera"]] if isinstance(x.get("camera"), dict) else [])
+                if isinstance(c, dict) and c.get("tipo") in ("primoPiano", "mezzoBusto", "quinta", "dalBasso")}
+        return {p.get("chi") for p in (x.get("cast") or []) if isinstance(p, dict) and p.get("chi") in cams
+                and ({p.get("espr")} | {a.get("espr") for a in (p.get("azioni") or []) if isinstance(a, dict)}) & REAZIONI}
+    scritte = cerchi = corali = 0
+    prima = None
+    for i, x in enumerate(s3, 1):
+        if not isinstance(x, dict):
+            continue
+        fa = {a.get("fai") for a in azioni(x)}
+        scritte += bool(fa & SCRIVE); cerchi += "cerchia" in fa
+        r = reazioni(x); corali += len(r) >= 2
+        nuovo = x.get("set") != prima or x.get("angolo")
+        if not (fa & SCRIVE or x.get("grafiche") or r or nuovo):
+            av.append(f"scena povera, battuta {i}: stesso posto della battuta prima e niente di nuovo da guardare. "
+                      "Metti una scritta che si scrive (lavagna, post-it, foglio), una grafica, una reazione in primo "
+                      "piano o cambia posto (18-scene-curate, Antonio 2026-12-08)")
+        prima = x.get("set")
+    if not scritte:
+        av.append("scena povera: nessuna scritta che si scrive sulla parola (oggetto `lavagna`, fai: scrivi): nello short "
+                  "di Einstein la lavagna si riempie mentre lui parla (18-scene-curate)")
+    if not cerchi:
+        av.append("scena povera: nessun dettaglio cerchiato (lavagna, fai: cerchia) sul punto in cui sta la storia "
+                  "(18-scene-curate)")
+    if not corali:
+        av.append("scena povera: nessuna reazione corale (almeno 2 persone in primo piano con un'espressione forte, "
+                  "es. lacrime, seria, schifata) (18-scene-curate)")
+    xs = [x for x in s3 if isinstance(x, dict)]
+    if len(xs) > 1 and xs[-1].get("set") != xs[0].get("set"):
+        av.append("l'ultima battuta non torna nel posto del gancio: chiudi dove hai aperto, così il video riparte in "
+                  "loop (18-scene-curate)")
+    return av
+
+
 def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
     """(errori, avvisi). Errori = il copione va riscritto (il build si ferma). Avvisi = da valutare e dire ad Antonio.
     cta_fissa=False: video già fatto (CTA fissa 2026-11-22, campo scalpore 2026-11-24): le regole nuove sono solo avvisi."""
@@ -293,6 +343,7 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
                 if c1.get("tipo") == c2.get("tipo") and c1.get("chi") == c2.get("chi"):
                     av.append(f"due stacchi uguali di fila ({c1.get('tipo')} su {c1.get('chi')}): uno stacco cambia "
                               "taglio o soggetto, se no non si vede (16-ritmo)")
+        av += scene_curate(bt)
     # toni della voce (Antonio, 2026-11-28): con gemini-charon ogni battuta si recita nel suo tono
     toni = set(r.get("toni", []))
     for i, b in enumerate(bt, 1):
@@ -318,12 +369,22 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
             av.append(f"battuta {i}: parola ripetuta ({', '.join(ripetute)}) (03-lingua)")
         if len(str(b.get("schermo") or "").split()) > P["schermo_max"]:
             errs.append(f"battuta {i}: 'schermo' oltre {P['schermo_max']} parole (05-ritmo)")
-    # Antonio, 2026-12-03: prima della CTA fissa una domanda a scelta in coda alla risposta ("Tu lo usi? Sì o no?"),
-    # studio 2026-12-02-hook-virali-italia: chi chiude con una scelta fa 10-30 volte più commenti (06-cta-e-caption)
-    if cta_fissa and bt and not bt[-1].get("voce", "").rstrip().endswith("?"):
-        av.append("la risposta non chiude con una domanda a scelta per i commenti (es. 'Tu lo usi? Sì o no?'): "
-                  "va prima della CTA fissa (06-cta-e-caption, Antonio 2026-12-03)")
+    # Antonio, 2026-12-08: "il comment seeking deve venire dall'argomento divisivo del video, non chiedere
+    # esplicitamente sì o no" (prima, dal 2026-12-03, la risposta chiudeva con "Tu lo usi? Sì o no?"). L'ultima frase è
+    # una morale vera che divide: niente domanda finale, niente richiesta di commenti (06-cta-e-caption).
+    if bt:
+        ultima = bt[-1].get("voce", "").strip()
+        low = ultima.lower()
+        vietate = [w for w in r.get("chiusura_vietata") or []
+                   if re.search(rf"(?<![\w']){re.escape(w)}(?![\w'])", low)]
+        if ultima.endswith("?") or vietate:
+            (errs if cta_fissa else av).append(
+                f"la risposta chiude chiedendo un commento ({', '.join(vietate) or 'domanda finale'}): niente 'Sì o no?' "
+                "né domande esplicite, chiudi con una morale vera che divide, in cui chi guarda si rivede "
+                "(06-cta-e-caption, Antonio 2026-12-08)")
     fissa = r.get("cta_obbligatoria")
+    if cta_fissa and c["cta"].strip() and not fissa:
+        errs.append(f"CTA '{c['cta']}': dal 2026-12-08 niente CTA nel video, lascia 'cta' vuota (06-cta-e-caption)")
     if fissa and c["cta"].strip() != fissa:
         (errs if cta_fissa else av).append(f"CTA '{c['cta']}': in tutti i video è '{fissa}' (Antonio, 2026-11-22; 06-cta-e-caption)")
     if len(c["cta"].split()) > P["cta_max"]:
@@ -345,7 +406,7 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
         def frasi(t):
             return [f.strip() for f in re.findall(r"[^.?!…]+[.?!…]*", t) if parole(f)]
         tutte = [f for b in bt for f in frasi(b["voce"])]
-        chiusura = []                                   # la domanda a scelta finale (Antonio 2026-12-03) è libera
+        chiusura = []                                   # una domanda finale ha già il suo errore (06-cta-e-caption)
         for f in reversed(frasi(bt[-1]["voce"])):
             if not f.endswith("?"):
                 break
