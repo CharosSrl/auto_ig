@@ -303,5 +303,18 @@ def traccia(wav: Path, sentences, righe, battute=None, pronuncia: dict | None = 
             "lato": str(opz.get("lato") or "destra"), "s": float(opz.get("s") or 1.0)}
 
 
+def energia_fotogrammi(wav: Path, durata_min: float = 0.0) -> str:
+    """Energia della voce per fotogramma (0-35 in base 36, normalizzata sul 95° percentile): la bocca del presentatore
+    3D (preset/blocchi/presentatore.js, 2026-12-08). Stesso calcolo della traccia della gruccia."""
+    rms, durata = energia(wav)
+    nf = int(np.ceil(max(durata, durata_min) * FPS))
+    passo = 1 / FPS / HOP
+    fr = np.array([rms[int(i * passo): max(int(i * passo) + 1, int((i + 1) * passo))].max(initial=0.0)
+                   for i in range(nf)]) if len(rms) else np.zeros(0)
+    ref = float(np.percentile(fr[fr > 0], 95)) if (fr > 0).any() else 1.0
+    q = np.clip(np.round(fr / max(ref, 1e-6) * 35), 0, 35).astype(int)
+    return "".join("0123456789abcdefghijklmnopqrstuvwxyz"[v] for v in q)
+
+
 def param(tr: dict) -> str:
     return json.dumps(tr, separators=(",", ":"), ensure_ascii=False)

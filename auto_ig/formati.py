@@ -91,6 +91,10 @@ def valida(data: dict) -> list[str]:
     if not (nar in (None, True, False) or (isinstance(nar, dict) and set(nar) <= {"lato", "s"}
                                             and nar.get("lato", "destra") in ("destra", "sinistra"))):
         errs.append("narratore: true | false | {lato: destra|sinistra, s: scala} (la gruccia narratrice)")
+    pr = data.get("presentatore")
+    if not (pr in (None, True, False) or (isinstance(pr, dict) and set(pr) <= {"modello"}
+                                           and pr.get("modello", "felpa") in MODELLI_PRESENTATORE)):
+        errs.append(f"presentatore: true | false | {{modello: {'|'.join(MODELLI_PRESENTATORE)}}} (la mascotte 3D che racconta)")
     gancio = (data.get("copione") or [None])[0]
     testo = gancio.get("testo", "") if isinstance(gancio, dict) else str(gancio or "")
     if len(testo.split()) > MAX_PAROLE_HOOK and not testo.startswith("["):     # "[gancio] ..." = segnaposto
@@ -111,6 +115,19 @@ def narratore(data: dict) -> bool:
     `{lato: …}`), nei reel 2D e nei 3D a blocchi. Il codice resta tutto (preset/narratore.js, labiale.py)."""
     nar = data.get("narratore")
     return (nar is True or isinstance(nar, dict)) and scena(data) in SCENE_NARRATORE
+
+
+MODELLI_PRESENTATORE = ("felpa", "rocchetto", "cartellino")
+
+
+def presentatore(data: dict) -> str:
+    """Il presentatore 3D: la mascotte che racconta dall'angolo in basso a sinistra (Antonio, 2026-12-08, dopo lo studio
+    di Paglietta: "la felpa… collegala ai reel veri"). C'è di base nei reel 3D a blocchi; `presentatore: false` nella
+    richiesta lo toglie, `presentatore: {modello: rocchetto}` cambia mascotte. -> nome del modello, "" se non c'è."""
+    pr = data.get("presentatore", True)
+    if scena(data) != "blocchi3d" or pr is False or pr is None:
+        return ""
+    return str(pr.get("modello") or "felpa") if isinstance(pr, dict) else "felpa"
 
 
 def cta(data: dict) -> str:
@@ -142,6 +159,9 @@ def schede(righe: list, censura=None) -> str:
     """Parametro `schede` per le scene 2d: JSON con una scheda per frase (vuoto se nessuna).
     censura(testo) -> testo: applicata ai campi scritti a schermo (le parole forti diventano m*rte)."""
     s = [json.loads(json.dumps(_scheda(r) or {})) for r in righe]   # copia profonda: le tappe non toccano la richiesta
+    for r, sk in zip(righe, s):                     # il ruolo serve al presentatore 3D (gesto di base per ruolo)
+        if isinstance(r, dict) and r.get("ruolo") and sk:
+            sk.setdefault("ruolo", r["ruolo"])
     if censura:
         for sk in s:
             for k in CAMPI_TESTO:

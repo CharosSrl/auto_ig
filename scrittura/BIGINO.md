@@ -136,6 +136,14 @@ Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" co
 - **L'ultima battuta torna nel set del gancio** (loop). Gli avvisi "scena povera" vanno sistemati.
 - **Sottotitoli in basso** (71-82 %): la scena usa tutta la fascia 13-70 %, niente metà schermo vuota.
 
+## Il presentatore: la Felpa (Antonio 2026-12-08, dopo lo studio di Paglietta: "collegala ai reel veri")
+
+- Nei reel 3D c'è di base la mascotte Felpa in basso a sinistra (sopra i sottotitoli): la bocca segue la voce da sola.
+- Ogni battuta le dà un gesto sulla parola: `"presentatore": {"posa": "indica", "espr": "neutra", "azioni": [{"parola": "colonia",
+  "posa": "braccia", "espr": "sorpresa"}]}` dentro `scena3d`. Pose: fermo, saluta, indica (verso la scena), braccia (su, con
+  saltello), pensa. Espressioni: neutra (parla), felice, sorpresa, pensa. Senza, prende un gesto di base dal ruolo.
+- La scena si tiene a destra del suo riquadro da sola. `presentatore: false` nella richiesta la toglie.
+
 ## Regia 3D (`scena3d` di ogni battuta)
 ```json
 {"set": "maui",
@@ -164,4 +172,4 @@ Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" co
   barre, figura, così un cartello non è mai vuoto. Nel copione dai sempre i testi veri della storia (`rivista`:
   `testata`, `titolo`, `strilli`, `timbro`; `cartellino`: `sopra`, `testo`), corti. "avviso scritta" del build = testo
   troppo lungo: si accorcia prima di consegnare.
-- Niente titolo in alto, niente barra, niente narratore o mascotte se Antonio non li chiede.
+- Niente titolo in alto, niente barra, niente gruccia narratrice o modella Cintre se Antonio non li chiede (la Felpa presentatore invece c'è di base).

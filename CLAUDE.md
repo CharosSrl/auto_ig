@@ -119,6 +119,15 @@ corali in primo piano, camera sempre in movimento, ultima inquadratura che richi
 devi inventarti un background nuovo, cose nuove, lo devi fare." Regole: `scrittura/regole/18-scene-curate.md`; studio:
 `scrittura/studi/2026-12-08-einstein-scene-curate.md`. "avviso scena povera" del build va sistemato prima di consegnare.
 
+## Il presentatore Felpa nei reel 3D (Antonio, 2026-12-08: "la felpa… collegala ai reel veri, i sottotitoli possono rimanere quelli di prima")
+
+Dallo studio di Paglietta (`scrittura/studi/2026-12-08-paglietta-mascotte.md`; "fai solo roba che funziona veramente,
+non forzare la mano su cose che abbiamo già"): nei reel 3D c'è di base una mascotte nostra, la Felpa (omino con la
+testa-schermo nella felpa gialla col cappuccio), sempre in basso a sinistra sopra i sottotitoli, con la bocca sulla voce
+vera e un gesto per frase sulla parola detta (`scena3d.presentatore`). `presentatore: false` nella richiesta la toglie.
+Codice: `preset/blocchi/mascotte3d.js`, `preset/blocchi/presentatore.js`. Non è la gruccia narratrice né la modella
+Cintre, che restano solo su richiesta.
+
 ## Gancio vivo dal fotogramma 0 (obbligatorio; Antonio, 2026-11-20: il reel jeans/acqua "è andato bene")
 
 Il primo fotogramma non è mai una foto ferma: è una grafica GIÀ IN MOVIMENTO, con titolo grande e senza intestazione.

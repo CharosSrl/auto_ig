@@ -236,6 +236,16 @@ le persone e l'ambientazione, ma se si parla di un oggetto, quell'oggetto deve e
 - Prima del reel si guarda da più lati nel laboratorio `auto_ig/video/laboratorio/oggetti3d.html?tipo=crocs`, con
   una critica onesta: se a colpo d'occhio sembra un giocattolo a mattoncini, si rifà.
 
+## Il presentatore Felpa (Antonio, 2026-12-08)
+
+Mascotte 3D (`preset/blocchi/mascotte3d.js`, modelli felpa | rocchetto | cartellino) disegnata da
+`preset/blocchi/presentatore.js` in un riquadro suo in basso a sinistra (x 1-31 %, y 47-70 %), dopo la scena e sotto i
+sottotitoli: non compenetra niente e non cambia con gli stacchi. Bocca dall'energia vera della voce
+(`labiale.energia_fotogrammi`), gesti in `scena3d.presentatore` ({posa, espr, azioni: [{parola, posa, espr}]}), di base un
+gesto per ruolo. Col presentatore la camera centra la scena nella zona x 33-83 % (`ZONA_PRESENTATORE`). Nasce dallo
+studio di Paglietta (`scrittura/studi/2026-12-08-paglietta-mascotte.md`); si prova in `laboratorio/mascotte.html` e
+`laboratorio/mascotte_prova.html`.
+
 ## Controllo prima di consegnare
 Si fa una striscia di fotogrammi ogni 0,6-0,8 s, già coi sottotitoli veri e il tempo scritto sopra:
 `python -m auto_ig.richieste fotogrammi richieste/<cartella> [--ogni 0.7] [--tempi 0,2.5]` (palestra 2026-12-03;

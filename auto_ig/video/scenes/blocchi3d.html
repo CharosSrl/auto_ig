@@ -18,6 +18,10 @@
 //   camere: [{tipo, chi, ..., al}]             stacchi di camera dentro la frase (chi può essere anche l'id di un oggetto)
 //     zona: {y0, y1, x0, x1}                   la parte della zona sicura dove mettere il soggetto (camera.js, ZONA_*)
 //     tieni: [id o avatar]                      cose da tenere INTERE in campo insieme al soggetto (es. chi balla vicino all'oggetto)
+// Presentatore (Antonio, 2026-12-08): la mascotte Felpa in basso a sinistra che racconta (parametro `presentatore`,
+//   JSON {modello, fps, e}: e = energia della voce per fotogramma). Gesti per frase in scena3d.presentatore:
+//   {posa, espr, azioni: [{parola, posa, espr}]}; pose fermo|saluta|indica|braccia|pensa, espressioni
+//   neutra (la bocca segue la voce)|felice|sorpresa|pensa. Senza, un gesto di base per ruolo (presentatore.js).
 // Ogni frame: prima la scena 3D, poi sopra la tela 2D trasparente (flash, CTA, narratore; niente titolo in alto né barra).
 import { start } from './common.js';
 import { tempiAtti } from '../preset/regia.js';
@@ -28,7 +32,8 @@ import { narratore, statoNarratore, caricaTraccia, posNarratore } from '../prese
 import { creaAvatar } from '../preset/blocchi/corpo.js';
 import { RICETTE, casuale } from '../preset/blocchi/ricette.js';
 import { creaAmbiente } from '../preset/blocchi/ambienti.js';
-import { inquadra, scatola, comparseTagliate, ZONA_CTA, riempimento, SOGLIA_VUOTO } from '../preset/blocchi/camera.js';
+import { inquadra, scatola, comparseTagliate, ZONA_CTA, ZONA_PRESENTATORE, riempimento, SOGLIA_VUOTO } from '../preset/blocchi/camera.js';
+import { creaPresentatore, statoPresentatore } from '../preset/blocchi/presentatore.js';
 import { disegnaGrafiche } from '../preset/blocchi/grafiche3d.js';
 import { mescolaPose, easeInOut } from '../preset/blocchi/pose.js';
 import { creaEffetto } from '../preset/blocchi/effetti.js';
@@ -46,7 +51,7 @@ const AZIONI_A_TEMPO = new Set(['indica', 'conserte', 'facepalm', 'salta', 'gira
   'ride', 'piegato', 'strappa', 'guardaGiu', 'triste', 'mostra']);
 const PASSO = 1.7;              // lunghezza di un passo: la fase della camminata viene dallo spazio percorso
 
-start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narratore: '' }, (THREE, p, renderer) => {
+start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narratore: '', presentatore: '' }, (THREE, p, renderer) => {
   const S = p.schede ? JSON.parse(p.schede) : ESEMPIO;
   const atti = tempiAtti(p, S.length);
   const inizi = String(p.atti || atti.inizi.join(',')).split(',').map(Number);
@@ -160,6 +165,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
   const cam = new THREE.PerspectiveCamera(38, 1080 / 1920, 0.1, 500);
   // luce da film (2026-12-01): bagliore, grading caldo, vignetta e grana; ?post=0 per il render "piatto" di prima
   const POST = p.post === '0' ? null : creaPost(THREE, renderer, { stile: p.stile || 'film' });   // stile: film (base di nuovo dal 2026-12-07: Antonio "rimuovi il filtro… toon con i bordi neri") | fumetto | pixel
+  const PRES = p.presentatore ? creaPresentatore(THREE, renderer, JSON.parse(p.presentatore)) : null;
   const COLL = creaCollisioni(THREE);
   const RAY = new THREE.Raycaster();
   const tela = G.tela2d(THREE, renderer), ctx = tela.ctx;
@@ -236,6 +242,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
       }
       const ogCam = camD.chi && OG[camD.chi];
       const cs = { ...camD, chi: camD.chi && !ogCam ? avatar(camD.chi) : null, verso: camD.verso ? avatar(camD.verso) : null, colpi };
+      if (PRES && s.tipo !== 'cta') cs.zona = { ...ZONA_PRESENTATORE, ...(camD.zona || {}) };
       if (ogCam) { const pt = ogCam.mondoPunto(V()); if (camD.offset) pt.add(V(...camD.offset)); cs.punto = pt; cs.centro = pt.clone(); }
       if (Array.isArray(camD.centro)) cs.centro = V(...camD.centro);
       if (Array.isArray(camD.punto)) cs.punto = V(...camD.punto);
@@ -303,6 +310,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
       if (dentro.length) (window.compenetrati ||= []).push({ t: +t.toFixed(2), cosa: dentro });
       // 1) scena 3D
       renderer.autoClear = true; if (POST) POST.render(scene, cam, t); else renderer.render(scene, cam); renderer.autoClear = false;
+      if (PRES && s.tipo !== 'cta') PRES.disegna(t, statoPresentatore(d.presentatore, s.ruolo, lt));
 
       // 2) tela 2D sopra
       tela.inizia();
@@ -310,7 +318,8 @@ start({ schede: '', accento: '#ffd23f', formato: 'curiosita', durata: '12', narr
         G.finale(ctx, Math.min(1, lt / 0.6), { testo: s.titolo || '', bottone: s.bottone, azione: s.azione, accento: acc, t });
       }
       // numeroni, parole che sbattono, barre (preset/blocchi/grafiche3d.js, Antonio 2026-12-06)
-      if (d.grafiche) disegnaGrafiche(ctx, d.grafiche, lt, dur, t);
+      // col presentatore numeri e parole si spostano a destra del suo riquadro (cx = centro della zona x 33-83 %)
+      if (d.grafiche) disegnaGrafiche(ctx, PRES && s.tipo !== 'cta' ? d.grafiche.map((g) => ({ cx: 0.6, ...g })) : d.grafiche, lt, dur, t);
       // Niente titolo in alto nel 3D (Antonio, 2026-11-25: "rimuovi il testo sopra, il dialogo sotto va più che bene"):
       // a schermo restano solo i sottotitoli a blocco, la gruccia e il cartello finale.
       const bt = BT.filter((b) => b.t <= t).pop();

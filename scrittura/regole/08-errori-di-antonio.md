@@ -96,3 +96,10 @@ dettaglio, animazioni, scritte sulla lavagna, reaction… pure se per ogni scena
 cose nuove, lo devi fare." Lezioni: gancio pulito senza malizia; niente CTA e niente "Sì o no?": l'ultima frase è una
 morale vera che divide (06-cta-e-caption); ogni battuta 3D è una scena curata con scritta che si scrive, dettaglio
 cerchiato, reazioni corali, set pieno di cose vere, loop finale (regola 18).
+
+## 2026-12-08: solo cose che funzionano, non forzare quello che abbiamo
+"Voglio che fai solo roba che funziona veramente e no forzare la mano su cose che abbiamo già, la nostra prerogativa
+è sempre fare cose che già funzionano." Avevo proposto di rifare la gruccia in 3D come mascotte dopo lo studio di
+Paglietta. Regola: da un reel modello si copiano fedelmente i meccanismi che hanno funzionato (posizione, gesti,
+struttura, cura), costruendo cose nuove se serve; non si piegano per riusare la gruccia o i preset vecchi. Il personaggio
+resta nostro (mai copiare quello di un altro creator) e valgono le regole fisse (sotto 25 s, niente CTA).

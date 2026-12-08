@@ -48,6 +48,7 @@ resa: {resa}              # 3d (modella Cintre e preset) | 2d (grafica a schede)
 cta: ""                   # vuoto = niente CTA (Antonio, 2026-12-08); se scritta, viene aggiunta come ultima frase
 mascotte: false           # modella Cintre (3D/2D): true SOLO se Antonio la chiede
 narratore: false          # la gruccia narratrice: true SOLO se Antonio la chiede (2026-11-29) | {{lato: sinistra}}
+presentatore: true        # 3D: la mascotte Felpa che racconta in basso a sinistra (2026-12-08) | false | {{modello: rocchetto}}
 
 # Video sotto la voce: scena three.js (testo | oggetto | particelle | schede2d | ...) e colori
 scena: {scena}
@@ -258,7 +259,7 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
     if formati.narratore(data):                    # gruccia narratrice: labiale ed espressioni dall'audio vero
         narra = labiale.param(labiale.traccia(o["wav"], sentences, righe, bt, v.get("pronuncia"),
                                               data.get("narratore")))
-    render_fn(formati.scena(data), _parametri(data, righe, sentences, seconds, cz, bt, ev, narra),
+    render_fn(formati.scena(data), _parametri(data, righe, sentences, seconds, cz, bt, ev, narra, _presentatore(data, o["wav"], seconds)),
               max(3.0, seconds), o["mp4"].parent, progress=progress, audio=traccia, ass=o["ass"], name="video",
               quality=str(data.get("qualita") or "alta"), log=log)
     from .video import VIDEO_DIR
@@ -281,7 +282,17 @@ def _eventi(data: dict, righe: list, sentences: list, log: Callable[[str], None]
     return bt, ev
 
 
-def _parametri(data: dict, righe: list, sentences: list, seconds: float, cz, bt, ev, narra: str = "") -> dict:
+def _presentatore(data: dict, wav: Path, seconds: float) -> str:
+    """Parametro `presentatore` della scena 3D: modello e bocca dall'energia vera della voce ("" se non c'è)."""
+    modello = formati.presentatore(data)
+    if not modello:
+        return ""
+    return json.dumps({"modello": modello, "fps": labiale.FPS, "e": labiale.energia_fotogrammi(wav, seconds)},
+                      separators=(",", ":"))
+
+
+def _parametri(data: dict, righe: list, sentences: list, seconds: float, cz, bt, ev, narra: str = "",
+               pres: str = "") -> dict:
     """Parametri della scena (query string della pagina three.js), uguali per il video e per i fotogrammi."""
     colors = data["colori"]
     scene_text = data.get("testo_scena") or (data.get("titolo", "") if formati.scena(data) == "testo" else "")
@@ -297,6 +308,7 @@ def _parametri(data: dict, righe: list, sentences: list, seconds: float, cz, bt,
             "cornice": str(data.get("cornice") or ""),   # preset cornice della foto (foto2d.js)
             "mascotte": "1" if data.get("mascotte") is True else "0",
             "narratore": narra,
+            "presentatore": pres,             # la mascotte Felpa in basso a sinistra (preset/blocchi/presentatore.js)
             "stile": str(data.get("stile") or "")}   # filtro del 3D: film (base) | fumetto | pixel (post.js)
 
 
@@ -325,7 +337,8 @@ def fotogrammi(folder: Path, tempi: list[float] | None = None, ogni: float = 0.7
     shutil.rmtree(dest, ignore_errors=True)
     dest.mkdir(parents=True)
     try:
-        file = render_fotogrammi(formati.scena(data), _parametri(data, righe, sentences, seconds, cz, bt, ev),
+        file = render_fotogrammi(formati.scena(data), _parametri(data, righe, sentences, seconds, cz, bt, ev, "",
+                                                             _presentatore(data, o["wav"], seconds)),
                                  seconds, tempi, dest, quality=quality, log=log)
     finally:
         from .video import VIDEO_DIR

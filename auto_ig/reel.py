@@ -49,6 +49,7 @@ argomento: []
 resa: 3d
 mascotte: false
 narratore: false
+presentatore: true
 scena: blocchi3d
 colori:
   sfondo: "#12141c"

@@ -24,6 +24,9 @@ export const ZONA_DETTAGLIO = { y1: 0.5 };   // storico: coi sottotitoli al cent
 // mettono il soggetto nella fascia 13-70 %, sopra le scritte: niente più metà schermo vuota.
 export const ZONA_SCENA = { y1: 0.70 };
 export const ZONA_CTA = { y0: 0.59 };
+// col presentatore (la Felpa in basso a sinistra, preset/blocchi/presentatore.js, 2026-12-08) la scena si tiene
+// a destra del suo riquadro, così il soggetto non finisce dietro la mascotte
+export const ZONA_PRESENTATORE = { x0: 0.33 };
 // 2026-12-06: anche il primo piano e la quinta stanno sopra i sottotitoli (prima la faccia finiva dietro le scritte)
 export const ZONA_ALTA = ['dettaglio', 'dallAlto', 'primoPiano', 'quinta'];
 export const zonaDi = (s) => ({ ...ZONA, ...ZONA_SCENA, ...(s.zona || {}) });

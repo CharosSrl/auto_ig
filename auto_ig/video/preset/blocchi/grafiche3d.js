@@ -85,26 +85,26 @@ function numero(ctx, g, k, t) {
   const v = (g.da ?? 0) + ((g.a ?? 100) - (g.da ?? 0)) * (1 - Math.pow(1 - u, 3));
   const str = (g.prima || '') + (u >= 1 && g.testo ? g.testo : fmt(v, g.decimali || 0)) + (g.unita || '');
   const y = H * (g.y ?? 0.27), col = g.colore || '#ffd23f';
-  raggi(ctx, CX, y, 360, clamp(arrivo / 0.18), t, 'rgba(255,255,255,0.9)');
+  raggi(ctx, (g.cx != null ? W * g.cx : CX), y, 360, clamp(arrivo / 0.18), t, 'rgba(255,255,255,0.9)');
   // entra a molla, mentre sale vibra un filo, all'arrivo un colpo (si gonfia e torna)
   const s = pop(clamp(k / 0.35)) * (1 + (u < 1 ? 0.025 * Math.sin(k * 60) : 0) + (arrivo > 0 ? 0.22 * Math.exp(-arrivo * 9) : 0));
-  ctx.save(); ctx.translate(CX, y); ctx.rotate(-0.05 + 0.02 * Math.sin(t * 2)); ctx.scale(s, s);
-  scrittaFumetto(ctx, str, 0, 0, g.px || 200, col, { maxW: W * 0.7 });
+  ctx.save(); ctx.translate((g.cx != null ? W * g.cx : CX), y); ctx.rotate(-0.05 + 0.02 * Math.sin(t * 2)); ctx.scale(s, s);
+  scrittaFumetto(ctx, str, 0, 0, g.px || 200, col, { maxW: W * (g.cx != null ? 0.5 : 0.7) });
   ctx.restore();
-  scintille(ctx, CX, y, clamp(arrivo / 0.5), col);
-  etichetta(ctx, g.etichetta, CX, y + (g.px || 200) * 0.72, clamp((k - 0.2) / 0.4));
+  scintille(ctx, (g.cx != null ? W * g.cx : CX), y, clamp(arrivo / 0.5), col);
+  etichetta(ctx, g.etichetta, (g.cx != null ? W * g.cx : CX), y + (g.px || 200) * 0.72, clamp((k - 0.2) / 0.4));
 }
 
 function parola(ctx, g, k, t) {
   const y = H * (g.y ?? 0.27), col = g.colore || '#ff3b3b';
   const e = clamp(k / 0.16), s = e < 1 ? 2.4 - 1.4 * e * e : 1 + 0.12 * Math.exp(-(k - 0.16) * 10) * Math.cos((k - 0.16) * 40);
   const tr = k < 0.5 ? 14 * Math.exp(-k * 9) : 0;                          // trema appena sbatte
-  raggi(ctx, CX, y, 300, clamp((k - 0.12) / 0.15), t, '#fff3b0');
+  raggi(ctx, (g.cx != null ? W * g.cx : CX), y, 300, clamp((k - 0.12) / 0.15), t, '#fff3b0');
   ctx.save(); ctx.globalAlpha = clamp(k / 0.08);
-  ctx.translate(CX + tr * Math.sin(k * 90), y + tr * Math.cos(k * 70)); ctx.rotate(g.ruota ?? -0.09); ctx.scale(s, s);
-  scrittaFumetto(ctx, g.testo || '', 0, 0, g.px || 220, col, { maxW: W * 0.7 });
+  ctx.translate((g.cx != null ? W * g.cx : CX) + tr * Math.sin(k * 90), y + tr * Math.cos(k * 70)); ctx.rotate(g.ruota ?? -0.09); ctx.scale(s, s);
+  scrittaFumetto(ctx, g.testo || '', 0, 0, g.px || 220, col, { maxW: W * (g.cx != null ? 0.5 : 0.7) });
   ctx.restore(); ctx.globalAlpha = 1;
-  scintille(ctx, CX, y, clamp((k - 0.12) / 0.5), col);
+  scintille(ctx, (g.cx != null ? W * g.cx : CX), y, clamp((k - 0.12) / 0.5), col);
 }
 
 function barra(ctx, g, k, t) {

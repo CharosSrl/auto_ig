@@ -1,0 +1,75 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>laboratorio mascotte</title>
+<style>html,body{margin:0;background:#16141a;font-family:system-ui,"DejaVu Sans",sans-serif}
+#w{position:relative;display:inline-block}.et{position:absolute;color:#fff;font:600 22px system-ui;background:rgba(0,0,0,.55);padding:3px 10px;border-radius:8px}</style>
+</head><body><div id="w"></div>
+<script type="module">
+// Laboratorio delle mascotte 3D (Antonio, 2026-12-08: "fammi le proposte").
+//   ?modello=rocchetto|cartellino|felpa   &s=500 (lato cella)
+//   Celle: di fronte (neutra), 3/4 che indica parlando, braccia su felice, pensa, saluta sorpresa, di lato.
+import * as THREE from '../vendor/three.module.min.js';
+import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
+import { creaMascotte } from '../preset/blocchi/mascotte3d.js';
+
+const q = new URLSearchParams(location.search);
+const modello = q.get('modello') || 'rocchetto', S = +(q.get('s') || 500);
+const celle = [
+  ['di fronte', [0, 0.18, 1], 'fermo', 'neutra'], ['parla e indica', [0.55, 0.2, 0.85], 'indica', 'parla'],
+  ['felice', [-0.35, 0.15, 0.95], 'braccia', 'felice'], ['pensa', [0.3, 0.1, 0.95], 'pensa', 'pensa'],
+  ['sorpresa', [-0.5, 0.25, 0.85], 'saluta', 'sorpresa'], ['di lato', [1, 0.15, 0.15], 'fermo', 'neutra'],
+];
+const per = 3, W = per * S, H = Math.ceil(celle.length / per) * S * 1.3, CH = S * 1.3;
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+renderer.setPixelRatio(1); renderer.setSize(W, H); renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.setScissorTest(true); document.getElementById('w').appendChild(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color('#3a3f4d');
+scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.35;
+const pav = new THREE.Mesh(new THREE.CircleGeometry(6, 48), new THREE.MeshStandardMaterial({ color: '#cfc8bd', roughness: 0.9 }));
+pav.rotation.x = -Math.PI / 2; pav.receiveShadow = true; scene.add(pav);
+const sun = new THREE.DirectionalLight('#fff1dc', 2.4); sun.position.set(5, 9, 7); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048); sun.shadow.normalBias = 0.03; Object.assign(sun.shadow.camera, { left: -4, right: 4, top: 4, bottom: -4 });
+const rim = new THREE.DirectionalLight('#9fc4ff', 1.6); rim.position.set(-6, 5, -6);
+scene.add(new THREE.HemisphereLight('#d6e8ff', '#9b8a76', 1.0), sun, rim);
+const m = creaMascotte(THREE, { modello }); scene.add(m.gruppo);
+if (q.get('scena')) inScena(); else celle.forEach(([nome, dir, posa, espr], i) => {
+  m.posa(posa); m.faccia(espr);
+  const bb = new THREE.Box3().setFromObject(m.gruppo), ctr = bb.getCenter(new THREE.Vector3()), alt = bb.getSize(new THREE.Vector3()).y;
+  const cam = new THREE.PerspectiveCamera(30, 1 / 1.3, 0.05, 100);
+  cam.position.copy(ctr).addScaledVector(new THREE.Vector3(...dir).normalize(), alt * 2.6); cam.lookAt(ctr);
+  const col = i % per, rig = Math.floor(i / per), x = col * S, y = H - (rig + 1) * CH;
+  renderer.setViewport(x, y, S, CH); renderer.setScissor(x, y, S, CH); renderer.render(scene, cam);
+  const et = document.createElement('div'); et.className = 'et'; et.textContent = nome;
+  et.style.left = (x + 10) + 'px'; et.style.top = (rig * CH + 10) + 'px'; document.getElementById('w').appendChild(et);
+});
+renderer.domElement.id = 'c';
+if (!q.get('scena')) document.title = 'pronto';
+
+// ?scena=cameretta: un fotogramma 9:16 come nel reel, mascotte in basso a sinistra e sottotitolo in alto
+async function inScena() {
+  const { creaAmbiente } = await import('../preset/blocchi/ambienti.js');
+  const { creaAvatar } = await import('../preset/blocchi/corpo.js').catch(() => ({}));
+  const W9 = 540, H9 = 960;
+  renderer.setScissorTest(false); renderer.setSize(W9, H9);
+  const sc = new THREE.Scene(); creaAmbiente(THREE, sc, renderer, q.get('scena'));
+  scene.remove(m.gruppo); sc.add(m.gruppo);
+  const { creaOggetto } = await import('../preset/blocchi/oggetti3d.js');
+  const sn = creaOggetto(THREE, { tipo: 'sneaker', dove: [2.0, 0, 9.0], ry: -0.5, scala: 1.05 }, { avatar: () => null, oggetto: () => null });
+  sc.add(sn.gruppo); sn.aggiorna(0, 1);
+  m.gruppo.position.set(-0.9, 0, 12); m.gruppo.rotation.y = 0.45; m.gruppo.scale.setScalar(+(q.get('scala') || 1.25));
+  m.posa(q.get('posa') || 'indica'); m.faccia(q.get('espr') || 'parla');
+  const cam = new THREE.PerspectiveCamera(42, W9 / H9, 0.1, 300); cam.position.set(0.8, 4.6, 25); cam.lookAt(0.6, 3.4, 0);
+  renderer.render(sc, cam);
+  // sottotitolo in alto come Paglietta: pillola scura, parola chiave in un riquadro azzurro
+  const c2 = document.createElement('canvas'); c2.width = W9; c2.height = H9; const g = c2.getContext('2d');
+  g.drawImage(renderer.domElement, 0, 0); g.font = '700 21px system-ui, "DejaVu Sans", sans-serif';
+  const parti = [['Il problema è che ', false], ['la scarpa', true], [' resta bagnata', false]];
+  const tot = parti.reduce((t, [p]) => t + g.measureText(p).width, 0), x0 = (W9 - tot) / 2, y0 = 90;
+  g.fillStyle = 'rgba(12,14,20,.85)'; g.beginPath(); g.roundRect(x0 - 16, y0 - 26, tot + 32, 46, 12); g.fill();
+  let x = x0; for (const [p, k] of parti) { const w = g.measureText(p).width;
+    if (k) { g.fillStyle = '#2f6bff'; g.beginPath(); g.roundRect(x - 4, y0 - 21, w + 8, 34, 6); g.fill(); }
+    g.fillStyle = '#fff'; g.fillText(p, x, y0 + 4); x += w; }
+  renderer.domElement.replaceWith(c2); c2.id = 'c';
+  document.title = 'pronto';
+}
+</script></body></html>
