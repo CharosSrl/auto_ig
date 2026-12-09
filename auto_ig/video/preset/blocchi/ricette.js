@@ -180,6 +180,14 @@ export const RICETTE = {
     sopra: { tipo: 'camicia', colore: '#f4f1ea', colore2: '#f4f1ea' }, sotto: { tipo: 'gonna', colore: '#3f5c8a' },
     scarpe: { tipo: 'zoccoli', colore: '#a8743f' } },
   // 2026-12-04, storia del vestito di carta: "tu" ragazza col caschetto che apre la busta e taglia il vestito; il
+  // 2026-12-09, reel del colloquio ("impara a vestirti"): il candidato in giacca blu e camicia bianca, ma con le
+  // sneaker grigie di fango; la selezionatrice col blazer bordeaux, la coda e gli occhiali
+  tuColloquio: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'giacca', colore: '#24365f', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'pantaloni', colore: '#24365f' },
+    scarpe: { tipo: 'sneaker', colore: '#b8ad98', colore2: '#6b5238' } },
+  selezionatrice: { pelle: 2, capelli: 'coda', colCapelli: '#2b1a10', occhi: 'ciglia', sopracciglia: 'sottili',
+    sopra: { tipo: 'giacca', colore: '#7a2335', colore2: '#f4f1ea', stampa: null }, sotto: { tipo: 'pantaloni', colore: '#2a2a33' },
+    scarpe: { tipo: 'tacchi', colore: '#1d1d1f' }, accessori: ['occhiali', 'orecchini'] },
   // dirigente della ditta della carta, anni Sessanta: giacca grigia, camicia bianca, occhiali, capelli con la riga
   tuCarta: { pelle: 2, capelli: 'caschetto', colCapelli: '#1f140c', occhi: 'ciglia', lentiggini: true,
     sopra: { tipo: 'tshirt', colore: '#f4f1ea', colore2: '#c8232c', stampa: 'cuore' }, sotto: { tipo: 'jeans', colore: '#41679e' },

@@ -103,3 +103,19 @@ cerchiato, reazioni corali, set pieno di cose vere, loop finale (regola 18).
 Paglietta. Regola: da un reel modello si copiano fedelmente i meccanismi che hanno funzionato (posizione, gesti,
 struttura, cura), costruendo cose nuove se serve; non si piegano per riusare la gruccia o i preset vecchi. Il personaggio
 resta nostro (mai copiare quello di un altro creator) e valgono le regole fisse (sotto 25 s, niente CTA).
+
+## 2026-12-09: il messaggio di fondo è "impara a vestirti" (la pagina porta all'app Cintre)
+"In realtà questa è una pagina che deve portare dei clienti in un'app… Cintre… un guardaroba virtuale in cui tu
+scansioni i capi d'abbigliamento, e lui ti fa il match e l'abbinamento giusto." "Se prima erano dei video molto
+random, su temi a caso, senza nulla e scopo, adesso cercheremo di fare tutti i video in cui la gente deve imparare a
+vestirsi… scene inventate in cui qualcuno fa una brutta figura al lavoro perché era vestito male, oppure casi reali…
+oppure curiosità su abbinamenti, però il focus deve essere sempre che bisogna imparare a vestirsi." La CTA resta tolta.
+Lezione: prima di scegliere il tema ci si chiede "chi guarda esce sapendo che deve imparare a vestirsi?". Se no, si
+cambia tema (i panni stesi e la muffa, i batteri nelle scarpe: veri ma fuori scopo).
+
+## 2026-12-09: niente listone, il tema nasce sul momento e diventa una storia
+"Il listone delle idee lo puoi eliminare, perché adesso cercheremo di farlo un po' più dinamico… nel senso che ci
+improvvisiamo qualche storia sul momento. Magari pensi a un argomento e poi dallo esplodi in una dinamica, in una
+storia, qualcosa, sempre storytelling." Lezione: ogni reel parte da un argomento scelto ora (sullo scopo "impara a
+vestirti") e diventa una storia con protagonista, posto, svolta e figuraccia o rivincita (13-storytelling); i consigli
+stanno dentro la storia, mai in elenco.

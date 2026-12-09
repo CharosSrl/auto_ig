@@ -5,7 +5,7 @@
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 import { Scritta } from './scritte.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto', 'maui', 'sanfrancisco', 'spogliatoio', 'pagoda'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto', 'maui', 'sanfrancisco', 'spogliatoio', 'pagoda', 'colloquio'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -834,6 +834,71 @@ const COSTRUTTORI = {
     quadro(THREE, g, -17.7, 8.5, -2, { w: 3, h: 2.4, ry: Math.PI / 2, seed: 4 });
     return { cielo: '#d7efe8' };
   },
+  // la stanza dei colloqui di un'azienda di oggi (2026-12-09, reel "impara a vestirti"): pareti grigio chiaro, la
+  // vetrata sulla città con i palazzi, la scrivania bianca col portatile, la tazza e la pila di curriculum, due
+  // sedie per il candidato, la poltrona girevole, l'insegna (inventata), lo scaffale coi raccoglitori colorati,
+  // l'erogatore d'acqua, piante e quadri. Aperto verso +z, il centro (-6..6, -4..6) resta libero per il cast.
+  colloquio(THREE, g, o) {
+    pavimento(THREE, g, 40, 40, '#ffffff', 0, texParquet(THREE, '#b9a58a'));
+    const parete = o.parete || '#e4e6ea';
+    cubo(THREE, g, 40, 16, 0.5, parete, 0, 8, -12, { r: 0 });
+    for (const s of [-1, 1]) cubo(THREE, g, 0.5, 16, 40, tono(parete, -0.06), s * 18, 8, 6, { r: 0 });
+    cubo(THREE, g, 40, 0.5, 0.3, '#b8bcc4', 0, 0.25, -11.7, { r: 0 });                                   // battiscopa
+    insegna(THREE, g, o.insegna || 'RISORSE UMANE', -9.5, 12.6, -11.6, 7.5, 1.4, { sfondo: '#1f2f5a', colore: '#ffffff' });
+    // vetrata sulla città: cielo di giorno, palazzi in controluce, montanti neri
+    const vt = new THREE.Group(); vt.position.set(6.5, 7.6, -11.68); g.add(vt);
+    const cielo = tela(THREE, 512, 320, (c, W, H) => {
+      const gr = c.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#8fc4f0'); gr.addColorStop(1, '#e6f2fb'); c.fillStyle = gr; c.fillRect(0, 0, W, H);
+      const r = rnd(21);
+      for (let x = 0; x < W;) { const bw = 30 + r() * 50, bh = H * (0.25 + r() * 0.5); c.fillStyle = ['#7d8ea6', '#93a3b8', '#6c7d95'][Math.floor(r() * 3)];
+        c.fillRect(x, H - bh, bw, bh); c.fillStyle = 'rgba(255,255,255,0.35)';
+        for (let yy = H - bh + 8; yy < H - 6; yy += 12) for (let xx = x + 5; xx < x + bw - 6; xx += 10) c.fillRect(xx, yy, 5, 6);
+        x += bw + 4; }
+    });
+    const vetro = new THREE.Mesh(new THREE.PlaneGeometry(13, 8), new THREE.MeshStandardMaterial({ map: cielo, emissive: '#ffffff', emissiveMap: cielo, emissiveIntensity: 0.55, roughness: 0.2 }));
+    vt.add(vetro);
+    cubo(THREE, vt, 13.4, 0.3, 0.3, '#22252b', 0, 4.1, 0.1, { r: 0 }); cubo(THREE, vt, 13.4, 0.3, 0.3, '#22252b', 0, -4.1, 0.1, { r: 0 });
+    for (const x of [-6.6, -2.2, 2.2, 6.6]) cubo(THREE, vt, 0.25, 8.4, 0.3, '#22252b', x, 0, 0.1, { r: 0 });
+    // scrivania bianca, gambe metalliche, portatile aperto, tazza, pila di curriculum, poltrona girevole
+    const sx = 9.5, sz = -6.5;
+    cubo(THREE, g, 7, 0.3, 3.2, '#f4f4f2', sx, 3.0, sz, { r: 0.05 });
+    for (const dx of [-3.2, 3.2]) cubo(THREE, g, 0.2, 2.9, 2.8, '#9aa0aa', sx + dx, 1.45, sz, { r: 0.03 });
+    cubo(THREE, g, 2.0, 0.08, 1.4, '#2a2d33', sx + 0.6, 3.2, sz + 0.2, { r: 0.03 });
+    const sch = cubo(THREE, g, 2.0, 1.3, 0.08, '#2a2d33', sx + 0.6, 3.85, sz - 0.5, { r: 0.03 }); sch.rotation.x = -0.25;
+    const lum = new THREE.Mesh(new THREE.PlaneGeometry(1.8, 1.1), new THREE.MeshStandardMaterial({ color: '#cfe4ff', emissive: '#9cc8ff', emissiveIntensity: 0.6 }));
+    lum.position.set(sx + 0.6, 3.86, sz - 0.45); lum.rotation.x = -0.25; g.add(lum);
+    const tz = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.45, 16), P(THREE, '#e9463c')); tz.position.set(sx - 2.2, 3.38, sz + 0.5); tz.castShadow = true; g.add(tz);
+    for (let i = 0; i < 6; i++) cubo(THREE, g, 1.1, 0.05, 1.5, i % 2 ? '#fbfbf7' : '#f1efe6', sx - 1.4 + (i % 3) * 0.03, 3.18 + i * 0.05, sz + 0.1, { r: 0.01, ombra: false });
+    lampadaAccesa(THREE, g, sx + 2.8, 3.15, sz - 0.8, '#fff1d6');
+    const pol = new THREE.Group(); pol.position.set(sx, 0, sz - 2.8); g.add(pol);
+    cubo(THREE, pol, 2.0, 0.4, 1.9, '#1d1d1f', 0, 2.0, 0, { r: 0.15 }); cubo(THREE, pol, 2.0, 2.4, 0.35, '#1d1d1f', 0, 3.3, -0.8, { r: 0.15 });
+    cubo(THREE, pol, 0.2, 1.7, 0.2, '#8a9099', 0, 0.95, 0, { r: 0.05 }); cubo(THREE, pol, 1.8, 0.15, 0.2, '#8a9099', 0, 0.12, 0, { r: 0.05 }); cubo(THREE, pol, 0.2, 0.15, 1.8, '#8a9099', 0, 0.12, 0, { r: 0.05 });
+    // scaffale coi raccoglitori colorati e le piante, a sinistra contro il muro
+    const sc = new THREE.Group(); sc.position.set(-12.5, 0, -10.2); g.add(sc);
+    cubo(THREE, sc, 7, 8.6, 0.25, '#d9d4cb', 0, 4.3, -1.0); for (const y of [0.2, 2.9, 5.6, 8.4]) cubo(THREE, sc, 7, 0.2, 2.0, '#e8e3d9', 0, y, 0);
+    for (const s of [-1, 1]) cubo(THREE, sc, 0.2, 8.6, 2.0, '#d9d4cb', s * 3.4, 4.3, 0);
+    const rac = ['#2f5fa8', '#e9463c', '#f2b632', '#2f8f6b', '#1d1d1f', '#7a5aa8'], rr = rnd(9);
+    for (const y0 of [0.3, 3.0]) for (let i = 0; i < 9; i++) cubo(THREE, sc, 0.55, 2.2, 1.6, rac[Math.floor(rr() * 6)], -2.9 + i * 0.68, y0 + 1.1, 0.1, { r: 0.06 });
+    pianta(THREE, sc, 1.6, 0, 0.6, 4); sc.children[sc.children.length - 1].position.y = 5.7;
+    for (let i = 0; i < 4; i++) cubo(THREE, sc, 1.0, 1.2, 1.2, '#c9a77a', -2.5 + i * 1.1, 6.3, 0.1, { r: 0.08 });
+    // erogatore d'acqua
+    const er = new THREE.Group(); er.position.set(15.5, 0, -8.5); g.add(er);
+    cubo(THREE, er, 1.6, 4.2, 1.6, '#f2f2f0', 0, 2.1, 0, { r: 0.1 });
+    const bt = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.7, 2.0, 20), new THREE.MeshPhysicalMaterial({ color: '#8fc8f2', transparent: true, opacity: 0.7, roughness: 0.1 }));
+    bt.position.y = 5.2; er.add(bt);
+    // due sedie per il candidato davanti alla scrivania
+    for (const x of [-13.5, -10.8]) { const se = new THREE.Group(); se.position.set(x, 0, -4.5); se.rotation.y = 0.6; g.add(se);
+      cubo(THREE, se, 1.8, 0.3, 1.8, '#2f5fa8', 0, 1.9, 0, { r: 0.1 }); cubo(THREE, se, 1.8, 2.0, 0.25, '#2f5fa8', 0, 3.0, -0.8, { r: 0.1 });
+      for (const [a, b] of [[-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]]) cubo(THREE, se, 0.14, 1.8, 0.14, '#8a9099', a, 0.9, b, { r: 0.03 }); }
+    // orologio, quadri e piante
+    const or = new THREE.Group(); or.position.set(-2.5, 12.2, -11.6); g.add(or);
+    const qd = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.0, 0.2, 32), P(THREE, '#ffffff')); qd.rotation.x = Math.PI / 2; or.add(qd);
+    or.add(new THREE.Mesh(new THREE.TorusGeometry(1.0, 0.1, 8, 32), P(THREE, '#1d1d1f')));
+    for (const [l, a] of [[0.7, 0.9], [0.45, 3.4]]) { const la = cubo(THREE, or, 0.08, l, 0.06, '#1d1d1f', 0, 0, 0.15, { r: 0 }); la.geometry.translate(0, l / 2, 0); la.rotation.z = a; }
+    quadro(THREE, g, -17.7, 8.5, 0, { w: 3, h: 2.4, ry: Math.PI / 2, seed: 7 }); quadro(THREE, g, 17.7, 8.5, 1, { w: 2.6, h: 3, ry: -Math.PI / 2, seed: 3 });
+    pianta(THREE, g, 15.8, -2.5, 1.2, 8); pianta(THREE, g, -16, 3, 1.0, 2); pianta(THREE, g, 2.2, -10.6, 0.9, 5);
+    return { cielo: '#e6eef6' };
+  },
   // bosco fitto di pini con una radura (2026-12-03, storia del bomber): il pilota caduto in mezzo agli alberi.
   // Pini instanziati (tanti, leggeri), un ventaglio aperto verso +z così la camera da terra vede la radura,
   // sassi, un tronco caduto, felci. Visto dall'alto il verde del bomber si perde tra gli alberi.
@@ -1275,6 +1340,7 @@ export const UMORI = {
   spogliatoio: { ...INTERNO, post: { caldo: 0.55, freddo: 0.45, bloom: 0.45, vignetta: 0.3 } },
   // pagoda: sera nel teatro di posa, lanterne calde, carta di riso illuminata, un faro bianco caldo di lato
   pagoda: { ...INTERNO, sole: ['#ffd2a0', 3.4, [20, 16, 22]], hemi: ['#ffd8b0', '#5a2a18', 0.75], post: { caldo: 0.85, freddo: 0.35, bloom: 0.55, vignetta: 0.35 } },
+  colloquio: { ...INTERNO, sole: ['#fff1dc', 3.4, [20, 16, 22]], hemi: ['#eef3ff', '#9c8a72', 0.85], post: { caldo: 0.45, freddo: 0.4, bloom: 0.4 } },
   cameretta: INTERNO, aula: INTERNO, ufficio: INTERNO, sanfrancisco: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
   tg: { post: { caldo: 0.2, freddo: 0.3, bloom: 0.55, vignetta: 0.25 } }, quiz: { post: { caldo: 0.3, bloom: 0.6 } }, macro: { post: { caldo: 0.2, bloom: 0.6 } },
 };

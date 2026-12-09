@@ -80,6 +80,11 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
     il tallone resta bloccato) (2026-12-04, `preset/blocchi/oggetti3d_corsa.js`). Avatar `tuCorsa`.
     Dal 2026-12-08 anche `suda` (gocce che scendono sui fianchi, pozza sotto) e `puzza` (gas verde dal collo);
     `sudata: true` / `puzzolente: true` = già così dal fotogramma 0.
+  - Set `colloquio` (2026-12-10, reel "impara a vestirti"): la stanza dei colloqui di oggi (vetrata sulla città,
+    scrivania bianca col portatile e i curriculum, poltrona, due sedie blu, scaffale coi raccoglitori, erogatore,
+    insegna RISORSE UMANE); centro libero per il cast. Avatar `tuColloquio` (giacca blu, sneaker infangate) e
+    `selezionatrice` (blazer bordeaux, occhiali). `sneaker` con `sporca: true` = fango sui bordi e sulla punta.
+    Per il dettaglio sulla scarpa mettila lontana dal cast (es. `[-9, 0, 3.5]`), se no la camera si allontana.
   - `stendino` e `muffa` (2026-12-09, `oggetti3d_umido.js`, reel panni stesi in camera): lo stendino a X coi panni bagnati
     (`fai: vapore | gocciola | asciuga | sventola`; `vapore: true` acceso da subito) e la chiazza di muffa da mettere a filo
     di un muro (`w`, `h`, `gia` 0-1; `fai: cresce | condensa | spore`). Il vapore copre il muro: accendilo solo dove serve.

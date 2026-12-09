@@ -10,6 +10,7 @@
 //            in più, fa l'asola e si incrocia: poi il tallone resta bloccato, niente più scivola) | suda (gocce di
 //            sudore scendono sui fianchi e fanno la pozza sotto; 2026-12-08) | puzza (gas verde dal collo della scarpa)
 //            `sudata: true` / `puzzolente: true` = già così dall'inizio
+//            `sporca: true` (2026-12-09) = fango secco sui bordi e sulla punta, intersuola e lacci ingrigiti
 import { plastica, tono, tela } from './geometria.js';
 import { easeOut, easeInOut, easeBack } from './pose.js';
 import { effettiScarpa } from './oggetti3d_puzza.js';
@@ -48,7 +49,7 @@ function formaCorsa() {
 }
 
 // la tomaia in mesh: colori e trafori disegnati su una tela (u in orizzontale, th in verticale)
-function telaTomaia(THREE, col, col2) {
+function telaTomaia(THREE, col, col2, sporca = 0) {
   return tela(THREE, 1024, 512, (c, w, h) => {
     c.fillStyle = col; c.fillRect(0, 0, w, h);
     // traforo a nido d'ape
@@ -74,13 +75,40 @@ function telaTomaia(THREE, col, col2) {
     // strisce catarifrangenti sul tallone
     c.setLineDash([]); c.fillStyle = 'rgba(235,240,245,0.85)';
     c.fillRect(w * 0.01, h * 0.44, w * 0.06, h * 0.035); c.fillRect(w * 0.01, h * 0.525, w * 0.06, h * 0.035);
+    if (sporca) fango(c, w, h, sporca);
   });
+}
+
+// scarpa sporca (2026-12-09, reel del colloquio): fango secco lungo il bordo basso e sulla punta, schizzi, aloni grigi
+// e pieghe scure sulla punta. Seme fisso: la stessa scarpa in ogni fotogramma.
+function fango(c, w, h, k) {
+  let sm = 11; const r = () => ((sm = (sm * 16807) % 2147483647) / 2147483647);
+  const macchia = (x, y, rx, ry, col, a) => {
+    c.globalAlpha = a; c.fillStyle = col; c.beginPath();
+    for (let i = 0; i <= 14; i++) { const an = (i / 14) * 2 * PI, q = 0.65 + 0.45 * r(); c.lineTo(x + cos(an) * rx * q, y + sin(an) * ry * q); }
+    c.closePath(); c.fill();
+  };
+  // alone grigio diffuso (polvere) su tutta la tomaia
+  for (let i = 0; i < 40 * k; i++) macchia(r() * w, r() * h, 30 + r() * 60, 20 + r() * 40, '#6b6152', 0.10);
+  // fango lungo i due bordi bassi (vicino all'intersuola) e più fitto sulla punta
+  for (const lato of [0, 1]) for (let i = 0; i < 70 * k; i++) {
+    const x = Math.pow(r(), 0.7) * w, bordo = lato ? h - r() * h * 0.16 : r() * h * 0.16;
+    const punta = x > w * 0.75 ? 1.5 : 1;
+    macchia(x, bordo, (10 + r() * 26) * punta, 6 + r() * 14, r() < 0.5 ? '#5a4330' : '#7a5d3e', 0.55 + 0.35 * r());
+  }
+  for (let i = 0; i < 26 * k; i++) macchia(w * (0.82 + r() * 0.18), r() * h, 14 + r() * 30, 10 + r() * 24, '#4e3a28', 0.5);
+  // schizzi piccoli più in alto
+  for (let i = 0; i < 120 * k; i++) macchia(r() * w, r() * h, 2 + r() * 5, 2 + r() * 4, '#4a3624', 0.7);
+  // pieghe scure sulla punta (la scarpa è vecchia)
+  c.globalAlpha = 0.45; c.strokeStyle = '#3b2f24'; c.lineWidth = 3;
+  for (let i = 0; i < 6; i++) { const y = h * (0.25 + 0.1 * i); c.beginPath(); c.moveTo(w * 0.74, y); c.quadraticCurveTo(w * 0.78, y + 14, w * 0.82, y - 6); c.stroke(); }
+  c.globalAlpha = 1;
 }
 
 function scarpa(THREE, d) {
   const F = formaCorsa(), corpo = new THREE.Group();
   const col = d.colore || '#2c6bed', col2 = d.colore2 || '#16203a';
-  const tomaia = new THREE.MeshStandardMaterial({ map: telaTomaia(THREE, col, col2), roughness: 0.78 });
+  const tomaia = new THREE.MeshStandardMaterial({ map: telaTomaia(THREE, col, col2, d.sporca ? 1 : 0), roughness: d.sporca ? 0.9 : 0.78 });
   const fodera = new THREE.MeshStandardMaterial({ color: tono(col2, 0.1), roughness: 0.95, side: THREE.BackSide });
 
   // tomaia: griglia con UV, poi si toglie l'apertura del collo
@@ -153,7 +181,7 @@ function scarpa(THREE, d) {
     const l = new THREE.Mesh(new THREE.TorusGeometry(0.13, 0.04, 8, 28), matLuce); l.position.copy(e.c).addScaledVector(e.n, 0.01); l.quaternion.copy(e.q); corpo.add(l); luci.push(l);
   }
   // lacci: incrociati sui primi 6, poi due versioni della cima: fiocco normale / heel lock con l'asola
-  const matLaccio = plastica(THREE, '#f3f1ea', { roughness: 0.8 });
+  const matLaccio = plastica(THREE, d.sporca ? '#c9bc9f' : '#f3f1ea', { roughness: 0.8 });
   const tubo = (pts, r = 0.033, chiuso = false) => new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts, chiuso), 32, r, 6, chiuso), matLaccio);
   const ponte = (a, b, su = 0.07) => { const m = a.c.clone().add(b.c).multiplyScalar(0.5).addScaledVector(a.n.clone().add(b.n).normalize(), su); corpo.add(ombre(tubo([a.c, m, b.c]))); };
   ponte(occ.s[0], occ.d[0]);
@@ -201,7 +229,7 @@ function scarpa(THREE, d) {
     let lo = Infinity, hi = -Infinity; for (let k = 0; k < sp.count; k++) { lo = Math.min(lo, sp.getY(k)); hi = Math.max(hi, sp.getY(k)); }
     for (let k = 0; k < sp.count; k++) { const u = cl(F.uOf(sp.getZ(k))), yn = (sp.getY(k) - lo) / (hi - lo), y0 = y0f(u), y1 = y1f(u); sp.setY(k, F.fondo(u) + y0 + yn * (y1 - y0)); }
     g2.computeVertexNormals(); return g2; };
-  const schiuma = new THREE.MeshPhysicalMaterial({ color: '#f4f2ec', roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 });
+  const schiuma = new THREE.MeshPhysicalMaterial({ color: d.sporca ? '#b9ab8e' : '#f4f2ec', roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 });
   corpo.add(ombre(new THREE.Mesh(piega(new THREE.ExtrudeGeometry(sagoma(0.14), { depth: 1, bevelEnabled: true, bevelThickness: 0.07, bevelSize: 0.07, bevelSegments: 4, curveSegments: 4 }), () => 0.13, (u) => F.mid(u) - 0.02), schiuma)));
   // una scanalatura colorata a metà intersuola
   const fascia = new THREE.Mesh(piega(new THREE.ExtrudeGeometry(sagoma(0.215), { depth: 1, bevelEnabled: false, curveSegments: 4 }), (u) => 0.3 + 0.08 * (1 - liscio(0.25, 0.75, u)), (u) => 0.34 + 0.08 * (1 - liscio(0.25, 0.75, u))), plastica(THREE, tono(col, -0.1)));

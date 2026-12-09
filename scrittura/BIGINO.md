@@ -7,13 +7,13 @@ Si apre un file di `regole/` **solo** se un errore del controllo non si capisce 
 cambia qualcosa qui sotto, si aggiorna anche questo bigino.
 
 ## Il giro (tutto il meccanico lo fa `auto_ig/reel.py`)
-1. `python -m auto_ig.reel nuovo` → idea, fonte, cartella con lo scheletro, catalogo 3D, set degli ultimi reel.
-   Opzioni: `--categoria X --indice N`, `--id N`, `--formato quiz` (solo se Antonio lo chiede), `--data`.
-   Le idee già fatte possono tornare (Antonio: "non fa niente"): allora si racconta un'altra storia sullo stesso tema.
+1. Scegli il tema (se Antonio non lo dà) sullo scopo "impara a vestirti", diverso dagli ultimi reel, poi
+   `python -m auto_ig.reel nuovo "<tema>"` → cartella con lo scheletro, catalogo 3D, set degli ultimi reel.
+   Opzioni: `--formato quiz` (solo se Antonio lo chiede), `--data`. Il listone delle idee non c'è più (2026-12-09).
 2. Verifica la fonte con **una** ricerca web (meglio Wikipedia inglese o il sito del marchio). Se il fatto non
-   regge o il segreto non è famoso: `python -m auto_ig.reel scarta <cartella> "motivo"` e di nuovo `nuovo`.
+   regge o il segreto non è famoso: `python -m auto_ig.reel scarta <cartella>` e di nuovo `nuovo` con un altro tema.
 3. Scrivi `copione.json` (campi sotto) e in `richiesta.yaml` solo `titolo`, `argomento` e le fonti in commento.
-4. `python -m auto_ig.reel fai <cartella> --manda` → controllo, build, un foglio di fotogrammi, Telegram, idea fatta.
+4. `python -m auto_ig.reel fai <cartella> --manda` → controllo, build, un foglio di fotogrammi, Telegram.
    Errori del controllo = si riscrive. Avvisi = si sistemano quelli di inquadratura e suono, gli altri si dicono.
 5. Resoconto ad Antonio: 3-5 righe, con la riga "regole: …" e gli avvisi rimasti.
 
@@ -28,14 +28,27 @@ cambia qualcosa qui sotto, si aggiorna anche questo bigino.
 - **Un solo foglio di fotogrammi** da guardare (lo fa `reel fai`). Un secondo solo se c'è un avviso di inquadratura
   da sistemare. Niente immagini di laboratorio se non si costruisce niente.
 
+## Lo scopo: imparare a vestirsi (Antonio 2026-12-09, vince su "tu in prima persona")
+La pagina porta gente sull'app **Cintre** (guardaroba virtuale: scansioni i vestiti, lei ti fa l'abbinamento giusto per
+quello che ti serve). Ogni reel ha un solo messaggio di fondo: **bisogna imparare a vestirsi**. "Lo faremo
+divertente, però questo è il messaggio di fondo."
+- Filoni: scena inventata di **brutta figura** perché vestito male (lavoro, colloquio, appuntamento, matrimonio,
+  funerale, palestra); **caso reale** di gente vestita male e figuraccia (fonte vera); **curiosità sugli abbinamenti**
+  (colori, proporzioni, cosa va con cosa e perché).
+- La morale che chiude divide e insegna: chi guarda capisce che vestirsi bene si impara e si chiede se lui lo sa fare.
+- Niente CTA, niente nome dell'app nel video: il ponte verso Cintre è il tema.
+- Le idee "tu" su scienza e soldi (sotto) valgono solo se portano a questo messaggio.
+- **Il tema nasce sul momento** (Antonio 2026-12-09: "pensi a un argomento e poi dallo esplodi in una dinamica, in una
+  storia… sempre storytelling"): niente listone. Si sceglie un argomento (un capo, un'occasione, un errore di
+  abbinamento) e lo si fa esplodere in una storia con un protagonista, un posto, una svolta e una figuraccia o una
+  rivincita; il "come ci si veste" si impara dentro la storia, mai come elenco di consigli.
+
 ## Il tema: tu in prima persona (Antonio 2026-12-07, vale da qui in poi)
 "Cerca di fare qualcosa che impatta in prima persona la vita della persona… cosa cazzo succede se indossi la stessa
 scarpa tre volte di fila, e poi magari un video scientifico su quello… stai sprecando un sacco di soldi comprando
 questo abbigliamento… magari si scocciano di sentire la storia della maglietta gialla di Bruce Lee."
 - Il protagonista è **chi guarda**: una cosa che fa ogni giorno coi vestiti (scarpe, calze, jeans, maglia, lavatrice,
   saldi) e cosa gli succede davvero, spiegato con la scienza o coi soldi. Le storie di marchi e famosi passano dopo.
-- `reel nuovo` pesca prima dalla categoria `tu` del listone (`idee.PRIMA_PERSONA`); le altre solo quando sono finite
-  o se Antonio chiede un tema preciso.
 - Gancio: "tu" + l'abitudine + la conseguenza peggiore, detta pulita e con ansia ("Tre giorni con le stesse scarpe,
   e dentro ci è nata una colonia." = i batteri nelle scarpe). Il `segreto` è il **perché** scientifico (sudore che non
   asciuga, batteri): `chi_lo_conosce` = l'ha provato sulla sua pelle.

@@ -23,10 +23,10 @@ quando un errore del controllo non si capisce dal bigino, o quando Antonio lo ch
    anche se veri, ogni battuta si capisce da sola senza video né segreto (campo `capisce`), italiano completo:
    niente "quella roba", niente verbi monchi ("per fingere"). Il segreto si tace nascondendo il perché, mai rendendo
    vaga la scena. Il build si ferma se mancano i campi o trova parole vaghe.
-0b. **L'argomento**: se Antonio non lo dice, si pesca dal listone delle idee (Antonio, 2026-12-03: "almeno 700 idee…
-   per ogni generazione ne scegli una a caso"): `python -m auto_ig.idee estrai` (evita le categorie degli ultimi 3).
-   Il fatto si verifica con la fonte prima del copione: se non regge, `idee scarta <id> "motivo"` e se ne estrae
-   un'altra. A reel fatto, `idee fatta <id> richieste/<cartella>`. Il foglio è `scrittura/idee/idee.csv`.
+0b. **L'argomento**: se Antonio non lo dice, lo sceglie Claude ogni volta sullo scopo "impara a vestirti" (sezione
+   "Lo scopo" qui sotto), diverso dagli ultimi reel: `python -m auto_ig.reel nuovo "<tema>"`. Il listone delle idee
+   è stato eliminato (Antonio, 2026-12-09: "lo puoi eliminare, adesso cercheremo di farlo un po' più dinamico").
+   Un fatto vero si verifica con la fonte prima del copione: se non regge, `reel scarta <cartella>` e si cambia tema.
 1. Leggi `marca/lezioni.md`: sono le regole ricavate dai dati, vincono su tutto.
 2. Carica le skill `regia-reel` (suoni, formati, curva di retention, ganci a modello) e `linguaggio-giovani`.
    Se il reel ha personaggi o oggetti animati, carica anche `animazione-personaggi-2d` e `motion-design`
@@ -96,14 +96,27 @@ dava del ladro perché avevi le Clarks"). Quello che il gancio tace va nel campo
 lo svelano: si dicono solo nella risposta, altrimenti il build si ferma. Il gancio si dice d'un fiato, con tono `arrabbiata`
 (`[angry]`, voce Corrado; Antonio 2026-12-04). Regole e studio di 54 short virali: `scrittura/regole/14-gancio-ansia.md`.
 
+## Lo scopo: imparare a vestirsi, per portare gente sull'app Cintre (Antonio, 2026-12-09, vince sul tema)
+
+La pagina esiste per portare utenti sull'app **Cintre**: un guardaroba virtuale dove scansioni i tuoi vestiti e l'app
+ti fa l'abbinamento giusto per quello che ti serve. Quindi ogni reel ha lo stesso messaggio di fondo: **bisogna
+imparare a vestirsi**. "Se prima erano dei video molto random, su temi a caso… adesso cercheremo di fare tutti i video
+in cui la gente deve imparare a vestirsi… poi lo faremo divertente, però questo è il messaggio di fondo." Tre filoni:
+- **scene inventate di brutta figura**: qualcuno si veste male (al lavoro, al colloquio, al primo appuntamento, a un
+  matrimonio) e paga la figuraccia;
+- **casi reali** di gente vestita male e delle brutte figure che ne sono venute (con fonte vera);
+- **curiosità sugli abbinamenti**: colori, proporzioni, cosa va con cosa e perché.
+Niente CTA e niente pubblicità dell'app nel video (Antonio: "non ti sto chiedendo di metterne una"): il ponte verso
+Cintre è il tema stesso. Abitudini, scienza e soldi coi vestiti (sotto) restano solo se portano allo stesso messaggio.
+Regole: `scrittura/BIGINO.md`, "Lo scopo: imparare a vestirsi".
+
 ## Temi in prima persona, prima di tutto (Antonio, 2026-12-07: "questi sono i temi che devono andare forte")
 
 "Cerca di fare qualcosa che impatta in prima persona la vita della persona, per esempio cosa cazzo succede se indossi
 la stessa scarpa tre volte di fila, e poi magari un video scientifico su quello… stai sprecando un sacco di soldi
 comprando questo abbigliamento… magari si scocciano di sentire la storia della maglietta gialla di Bruce Lee."
 Il protagonista è chi guarda: un'abitudine quotidiana coi vestiti e cosa gli succede davvero (scienza o soldi), con
-fonte vera. `reel nuovo` / `idee estrai` pescano prima dalla categoria `tu` del listone; storie di marchi e famosi solo
-quando quelle finiscono o se Antonio le chiede. Regole: `scrittura/BIGINO.md`, "Il tema: tu in prima persona".
+fonte vera. Storie di marchi e famosi solo se Antonio le chiede. Regole: `scrittura/BIGINO.md`, "Il tema: tu in prima persona".
 
 ## Doppio senso nel gancio: sospeso (Antonio, 2026-12-08: "per il momento leva il doppio senso… a volte è veramente troppo spinto")
 

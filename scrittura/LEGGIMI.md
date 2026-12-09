@@ -26,8 +26,8 @@ suoni e animazione restano nelle skill `regia-reel`, `animazione-personaggi-2d` 
 4. Un esempio in `esempi/` dello stesso formato.
 
 ## Flusso di lavoro
-0. **Argomento**: se Antonio non lo dà, `python -m auto_ig.idee estrai` pesca a caso dal listone
-   `idee/idee.csv` (900+ spunti con la fonte da verificare).
+0. **Argomento**: se Antonio non lo dà, lo sceglie Claude sullo scopo "impara a vestirti" (BIGINO, "Lo scopo");
+   il listone delle idee è stato eliminato il 2026-12-09.
 1. **Idea**: il fatto deve far dire "ma che cazzo?!" e dividere (10-scalpore). Si scrive il perché in `scalpore`.
 2. **Fatti**: ognuno con la sua fonte in `fatti[]`. Quello che non è verificato non si dice.
 3. **3 strutture** in `strutture_valutate[]`: se ne sceglie una e si scrive il perché.
