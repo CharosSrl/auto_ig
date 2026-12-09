@@ -80,6 +80,9 @@ Antonio, 2026-11-28: "dettaglialo al massimo, ogni frase deve avere una animazio
     il tallone resta bloccato) (2026-12-04, `preset/blocchi/oggetti3d_corsa.js`). Avatar `tuCorsa`.
     Dal 2026-12-08 anche `suda` (gocce che scendono sui fianchi, pozza sotto) e `puzza` (gas verde dal collo);
     `sudata: true` / `puzzolente: true` = già così dal fotogramma 0.
+  - `stendino` e `muffa` (2026-12-09, `oggetti3d_umido.js`, reel panni stesi in camera): lo stendino a X coi panni bagnati
+    (`fai: vapore | gocciola | asciuga | sventola`; `vapore: true` acceso da subito) e la chiazza di muffa da mettere a filo
+    di un muro (`w`, `h`, `gia` 0-1; `fai: cresce | condensa | spore`). Il vapore copre il muro: accendilo solo dove serve.
   - `batteri` (2026-12-08, `oggetti3d_puzza.js`, set `macro`): la soletta della scarpa al microscopio con le gocce di
     sudore e la colonia di batteri (capsule con occhi, bocca e ciglia). `n0` all'inizio (0), `n` alla fine (18),
     `grandi` (1,4), `gocce` (12), `gocceDallAlto: true`; fai moltiplica (`durata`), mangia, puzza, gocce. Rende bene

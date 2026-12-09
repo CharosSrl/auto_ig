@@ -85,7 +85,9 @@ SUONO_TIPO_FAI = {("cartellino", "dondola"): "cassa", ("rivista", "trema"): "car
                   ("pantaloncini", "allunga"): "stoffa", ("pantaloncini", "accorcia"): "stoffa", ("pallone", "salta"): "rimbalzo",
                   ("tiro", "tira"): "raglio", ("tiro", "raglia"): "raglio", ("mulo", "raglia"): "raglio", ("tiro", "strappa"): "stoffa_strappo",
                   ("jeans", "strappa"): "stoffa_strappo", ("jeans", "retro"): "whoosh_lungo", ("assegno", "vola"): "carta",
-                  ("lavagna", "scrivi"): "matita", ("lavagna", "cerchia"): "matita"}   # 2026-12-08: gesso e pennarello
+                  ("lavagna", "scrivi"): "matita", ("lavagna", "cerchia"): "matita",
+                  ("stendino", "gocciola"): "acqua", ("stendino", "vapore"): "vento", ("stendino", "asciuga"): "swish",
+                  ("muffa", "cresce"): "gonfia", ("muffa", "condensa"): "acqua", ("muffa", "spore"): "vento"}   # 2026-12-08: gesso e pennarello
 SUONO_ENTRA = {"pop": "pop", "cade": "pop_morbido", "vola": "whoosh_lungo"}
 SUONO_TIPO_ENTRA = {("rivista", "cade"): "carta", ("cartellino", "pop"): "cassa"}
 SUONO_POSA = {"salta": "boing", "strappa": "strappo"}
