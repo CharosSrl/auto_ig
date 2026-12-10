@@ -640,7 +640,10 @@ def allinea_whisper(wav: Path, sentences: list[Sentence], min_quota: float = 0.6
         h = k
         while h < len(tempi) and tempi[h] is None:
             h += 1
-        da = tempi[k - 1][1] if k > 0 else max(LEAD_IN, (tempi[h][0] - 0.3) if h < len(tempi) else LEAD_IN)
+        # le prime parole non riconosciute (nomi stranieri: "Sfila Rihanna", 2026-12-10) partono a LEAD_IN: il wav è già
+        # tagliato al primo suono, quindi la voce c'è da subito; prima si partiva 0,3 s prima della prima riconosciuta
+        # e il controllo dell'attacco bocciava una voce che in realtà parlava già
+        da = tempi[k - 1][1] if k > 0 else LEAD_IN
         a = tempi[h][0] if h < len(tempi) else da + 0.35 * (h - k)
         pesi = [len(nostre[x][2]) + 1 for x in range(k, h)]
         t = da

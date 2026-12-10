@@ -215,7 +215,8 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
         av.append("gancio senza scossa: niente parolaccia, accusa, assurdo o numero choc nelle prime parole. "
                   "Senza scalpore la gente non si ferma (10-scalpore, Antonio 2026-11-24)")
     tu = set(r.get("attacco_parole", []))
-    if tu and not any(w in tu for w in parole(g["voce"])):
+    # filone `famosi` (Antonio 2026-12-10, A/B con `errore-tu`): il protagonista è la star, il "tu" non serve
+    if tu and c.get("filone") != "famosi" and not any(w in tu for w in parole(g["voce"])):
         av.append("gancio non parla a chi guarda: serve la seconda persona su una sua abitudine ('Cosa cazzo succede "
                   "se metti…', 'Perché cazzo fai ancora…') (11-attacco-a-te, Antonio 2026-11-25)")
     # gancio che non spoilera (14-gancio-ansia; Antonio 2026-12-03: "un hook che non ti riassume tutto all'inizio…

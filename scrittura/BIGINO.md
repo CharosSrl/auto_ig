@@ -43,6 +43,24 @@ divertente, però questo è il messaggio di fondo."
   abbinamento) e lo si fa esplodere in una storia con un protagonista, un posto, una svolta e una figuraccia o una
   rivincita; il "come ci si veste" si impara dentro la storia, mai come elenco di consigli.
 
+## I due filoni, alternati per l'A/B test (Antonio 2026-12-10)
+"I video dovrebbero andare molto più sul personale, del tipo: Stai ancora sbagliando a fare questo?" e "anche l'idea
+dei famosi va bene… possiamo alternare, per fare pure A/B testing di ciò che va meglio." Si alternano reel per reel:
+il prossimo è sempre dell'altro filone rispetto all'ultimo. Nel copione va `filone`: `errore-tu` o `famosi`, così
+quando arrivano i numeri si confrontano i due.
+- **A, `errore-tu`: "Stai ancora sbagliando?"** Il protagonista è chi guarda, preso in castagna su un errore nel
+  vestirsi che probabilmente fa adesso. Il gancio lo accusa in seconda persona ("Stai ancora chiudendo l'ultimo bottone
+  della giacca?", "Cintura nera con le scarpe marroni, davvero?"): qui la domanda d'accusa è ammessa come gancio,
+  purché l'errore si capisca subito e il perché resti nel `segreto`. Poi la storia della figuraccia che quell'errore
+  ti fa fare (lavoro, appuntamento, colloquio) e perché gli altri se ne accorgono subito; chiude la regola giusta
+  detta come morale che divide. Chi guarda deve pensare "aspetta, ma io lo faccio".
+- **B, `famosi`: l'outfit di un famoso analizzato.** Un look vero (red carpet, Sanremo, partita, prima del film)
+  raccontato come storia ("Alla prima tutti in nero, lei arriva tutta rossa…") e la regola di abbinamento che c'è
+  dietro, che chiunque può copiare. Si giudica **solo l'outfit, mai il corpo o la persona**; meglio "perché funziona"
+  che "che schifo"; le figuracce solo se famose e documentate (fonte nel copione). Niente foto (quasi mai PD/CC0):
+  l'outfit si ricostruisce su un avatar 3D senza la sua faccia, il nome si dice nella voce. Il famoso deve essere noto a
+  un ragazzo italiano di 16 anni.
+
 ## Il tema: tu in prima persona (Antonio 2026-12-07, vale da qui in poi)
 "Cerca di fare qualcosa che impatta in prima persona la vita della persona… cosa cazzo succede se indossi la stessa
 scarpa tre volte di fila, e poi magari un video scientifico su quello… stai sprecando un sacco di soldi comprando
@@ -70,7 +88,8 @@ questo abbigliamento… magari si scocciano di sentire la storia della maglietta
 - **Al massimo 2 domande**; mai domande di 1-3 parole ("I ricchi?": il build si ferma).
 
 ## Il gancio (battuta 1)
-- Apre **sulla scena nel momento peggiore o più strano**: l'effetto senza la causa ("È caduta davanti a un camion,
+- Filone `errore-tu`: può aprire con la domanda d'accusa "Stai ancora…?" (vedi "I due filoni"). Altrimenti
+  apre **sulla scena nel momento peggiore o più strano**: l'effetto senza la causa ("È caduta davanti a un camion,
   il camion le passa sopra, e lei si rialza senza un graffio"). Mai un riassunto, mai "perché / ecco come / il motivo".
 - Una frase d'un fiato, ≤ 14 parole (meglio 12), le prime 2-3 parole sono già il colpo, mai un anno per primo.
   Concreto: chi, dove, un oggetto che i ragazzi hanno. Il "tu" è sempre una persona nella scena, mai l'azienda.
@@ -100,7 +119,8 @@ questo abbigliamento… magari si scocciano di sentire la storia della maglietta
 
 ## Lingua e voce
 - Ragazzo di 20 anni che racconta a un amico: slang e parolacce sì (intere nella voce, lo schermo censura da solo).
-  Mai bestemmie, insulti a gruppi o al corpo, sesso, droghe, fatti inventati, giudizi su persone vere.
+  Mai bestemmie, insulti a gruppi o al corpo, sesso, droghe, fatti inventati, giudizi sul corpo o sulla persona di gente vera
+  (dei famosi si giudica solo l'outfit, filone `famosi`).
 - **Da bambino piccolo**: nella voce niente date (prima, dopo, tanto tempo fa), niente percentuali o numeri di 2+
   cifre (un botto, un casino). Il numero vero solo in `schermo` e in caption. Parole corte e semplici.
 - Toni (`tono`): gancio `arrabbiata`; corpo alternando `infastidita` e `sarcastica`; ultima battuta `felice`.

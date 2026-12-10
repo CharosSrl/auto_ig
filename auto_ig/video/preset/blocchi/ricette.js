@@ -241,6 +241,39 @@ export const RICETTE = {
   impiegato: { pelle: 0, capelli: 'corti', colCapelli: '#2a1a10', occhi: 'sottili', sopracciglia: 'folte',
     sopra: { tipo: 'giacca', colore: '#5a4a3a', colore2: '#ffffff' }, sotto: { tipo: 'pantaloni', colore: '#4a3d30' },
     scarpe: { tipo: 'stivali', colore: '#2a1b14' }, accessori: ['occhiali'] },
+  // 2026-12-10, reel dell'ultimo bottone ("Stai ancora…?", filone errore-tu): "tu" al matrimonio in completo blu con
+  // TUTTI i bottoni chiusi (la X di pieghe), lo zio sarto col metro e la giacca giusta (solo quello sopra), lo sposo,
+  // due invitate. Cambio sul copione: {"parola": "…", "sopra": {"bottoni": "sopra"}} sbottona quello in basso.
+  tuMatrimonio: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'giacca', colore: '#2c3e6b', colore2: '#ffffff', stampa: null, bottoni: 'tutti' }, sotto: { tipo: 'pantaloni', colore: '#2c3e6b' },
+    scarpe: { tipo: 'stivali', colore: '#1d1410' } },
+  zioSarto: { pelle: 0, capelli: 'corti', colCapelli: '#9a9a9a', occhi: 'sottili', sopracciglia: 'folte',
+    sopra: { tipo: 'giacca', colore: '#6b4a32', colore2: '#f4f1ea', stampa: null, bottoni: 'sopra' }, sotto: { tipo: 'pantaloni', colore: '#3b2c22' },
+    scarpe: { tipo: 'stivali', colore: '#2a1b14' }, accessori: ['occhiali'] },
+  sposo: { pelle: 2, capelli: 'corti', colCapelli: '#1f140c', occhi: 'tondi', sopracciglia: 'folte',
+    sopra: { tipo: 'giacca', colore: '#18181c', colore2: '#ffffff', stampa: null, bottoni: 'sopra' }, sotto: { tipo: 'pantaloni', colore: '#18181c' },
+    scarpe: { tipo: 'stivali', colore: '#0f0f10' } },
+  invitata: { pelle: 3, capelli: 'chignon', colCapelli: '#1a1210', occhi: 'ciglia', sopracciglia: 'sottili',
+    sopra: { tipo: 'canotta', colore: '#5aa88f' }, sotto: { tipo: 'gonna', colore: '#5aa88f' },
+    scarpe: { tipo: 'tacchi', colore: '#d9b25a' }, accessori: ['orecchini'] },
+  invitata2: { pelle: 0, capelli: 'lunghi', colCapelli: '#a8642c', occhi: 'ciglia', sopracciglia: 'sottili',
+    sopra: { tipo: 'canotta', colore: '#e98a6f' }, sotto: { tipo: 'gonna', colore: '#e98a6f' },
+    scarpe: { tipo: 'tacchi', colore: '#f4f1ea' }, accessori: ['orecchini', 'borsa'] },
+  // 2026-12-10, reel del mantello giallo al Met Gala (filone famosi): la star è un avatar nostro, NON la sua faccia
+  // (nome solo nella voce); abitino rosa corto e copricapo dorato, il mantello è l'oggetto `mantello`. Gli assistenti
+  // in nero che reggono lo strascico, i fotografi sono nel set `metgala`.
+  star: { pelle: 3, capelli: 'chignon', colCapelli: '#1a1210', occhi: 'ciglia', sopracciglia: 'sottili', cappello: 'corona', colCappello: '#d9a93a',
+    sopra: { tipo: 'canotta', colore: '#f2a7b8' }, sotto: { tipo: 'gonna', colore: '#f2a7b8' },
+    scarpe: { tipo: 'tacchi', colore: '#d9a93a' }, accessori: ['orecchini', 'catenina'] },
+  assistente: { pelle: 1, capelli: 'corti', colCapelli: '#2a1a10', occhi: 'tondi',
+    sopra: { tipo: 'giacca', colore: '#15151a', colore2: '#15151a', stampa: null }, sotto: { tipo: 'pantaloni', colore: '#15151a' },
+    scarpe: { tipo: 'stivali', colore: '#0f0f10' } },
+  assistente2: { pelle: 2, capelli: 'coda', colCapelli: '#1a1210', occhi: 'ciglia',
+    sopra: { tipo: 'giacca', colore: '#15151a', colore2: '#15151a', stampa: null }, sotto: { tipo: 'pantaloni', colore: '#15151a' },
+    scarpe: { tipo: 'stivali', colore: '#0f0f10' } },
+  giornalista: { pelle: 0, capelli: 'caschetto', colCapelli: '#e7c25a', occhi: 'ciglia', sopracciglia: 'sottili',
+    sopra: { tipo: 'giacca', colore: '#c8262e', colore2: '#15151a', stampa: null }, sotto: { tipo: 'pantaloni', colore: '#15151a' },
+    scarpe: { tipo: 'tacchi', colore: '#15151a' }, accessori: ['telefono'] },
 };
 
 const COLORI = ['#e9463c', '#2f6fd1', '#f6d36b', '#2f8f6b', '#c7a6f0', '#f29ab8', '#1d1d1f', '#ffffff', '#9aa3ad', '#f5a66b'];

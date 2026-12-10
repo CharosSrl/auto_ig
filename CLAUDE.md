@@ -110,6 +110,16 @@ Niente CTA e niente pubblicità dell'app nel video (Antonio: "non ti sto chieden
 Cintre è il tema stesso. Abitudini, scienza e soldi coi vestiti (sotto) restano solo se portano allo stesso messaggio.
 Regole: `scrittura/BIGINO.md`, "Lo scopo: imparare a vestirsi".
 
+## Due filoni alternati, per l'A/B test (Antonio, 2026-12-10)
+
+"I video dovrebbero andare molto più sul personale, del tipo: Stai ancora sbagliando a fare questo?" e "anche l'idea dei
+famosi va bene… possiamo alternare, per fare pure A/B testing di ciò che va meglio." Reel dopo reel si alterna:
+- **`errore-tu`**: il gancio prende in castagna chi guarda su un errore nel vestirsi ("Stai ancora…?", domanda d'accusa
+  ammessa come gancio), poi la figuraccia che gli fa fare e la regola giusta;
+- **`famosi`**: l'outfit vero di un famoso raccontato come storia e la regola di abbinamento dietro; solo l'outfit,
+  mai corpo o persona, niente foto (avatar 3D senza la sua faccia), figuracce solo documentate.
+Il campo `filone` del copione dice quale dei due, per confrontare i numeri. Regole: `scrittura/BIGINO.md`, "I due filoni".
+
 ## Temi in prima persona, prima di tutto (Antonio, 2026-12-07: "questi sono i temi che devono andare forte")
 
 "Cerca di fare qualcosa che impatta in prima persona la vita della persona, per esempio cosa cazzo succede se indossi

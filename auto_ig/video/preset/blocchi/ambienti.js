@@ -5,7 +5,7 @@
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 import { Scritta } from './scritte.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto', 'maui', 'sanfrancisco', 'spogliatoio', 'pagoda', 'colloquio'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto', 'maui', 'sanfrancisco', 'spogliatoio', 'pagoda', 'colloquio', 'matrimonio', 'metgala'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -21,7 +21,7 @@ function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', so
 }
 
 const P = (THREE, c, ex) => plastica(THREE, c, ex);
-const PI = Math.PI, sin = Math.sin;
+const PI = Math.PI, sin = Math.sin, cos = Math.cos;
 function cubo(THREE, g, w, h, d, c, x, y, z, { r = 0.06, ex, ombra = true } = {}) {
   const m = new THREE.Mesh(r ? boxTondo(THREE, w, h, d, r, 2) : new THREE.BoxGeometry(w, h, d), Array.isArray(c) || (c && c.isMaterial) ? c : P(THREE, c, ex));
   m.position.set(x, y, z); m.castShadow = ombra; m.receiveShadow = true; g.add(m); return m;
@@ -899,6 +899,109 @@ const COSTRUTTORI = {
     pianta(THREE, g, 15.8, -2.5, 1.2, 8); pianta(THREE, g, -16, 3, 1.0, 2); pianta(THREE, g, 2.2, -10.6, 0.9, 5);
     return { cielo: '#e6eef6' };
   },
+  // matrimonio in giardino al tramonto (2026-12-10, reel dell'ultimo bottone): prato, arco di fiori in fondo, file di
+  // sedie bianche coi fiocchi ai lati, tavoli tondi con la tovaglia, i centrotavola e i bicchieri, la torta a tre piani,
+  // pali con le lucine tra un palo e l'altro. Il centro (x -6..6, z -4..8) resta libero per il cast.
+  matrimonio(THREE, g, o) {
+    prato(THREE, g, '#6c9b4a');
+    const bianco = '#f7f4ee', r = rnd(41);
+    const pavim = new THREE.Mesh(new THREE.PlaneGeometry(9, 26), P(THREE, '#efe6d6')); pavim.rotation.x = -PI / 2; pavim.position.set(0, 0.03, -2); pavim.receiveShadow = true; g.add(pavim);   // passerella chiara
+    // arco di fiori in fondo
+    const ar = new THREE.Group(); ar.position.set(0, 0, -12); g.add(ar);
+    const curva = new THREE.EllipseCurve(0, 0, 4.2, 7.5, 0, PI, false), pts = curva.getPoints(40).map((q) => new THREE.Vector3(q.x, q.y, 0));
+    ar.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 60, 0.22, 8, false), P(THREE, '#e9dcc4')));
+    const fiori = ['#f6c3cf', '#ffffff', '#f19bb0', '#fde3a7', '#d97a9a'];
+    for (let i = 0; i < 160; i++) { const q = pts[Math.floor(r() * pts.length)], m = new THREE.Mesh(new THREE.SphereGeometry(0.28 + r() * 0.25, 10, 8), P(THREE, fiori[i % 5], { roughness: 0.8 }));
+      m.position.set(q.x + (r() - 0.5) * 0.9, q.y + (r() - 0.5) * 0.9, (r() - 0.5) * 0.8); m.castShadow = true; ar.add(m); }
+    for (let i = 0; i < 40; i++) { const q = pts[Math.floor(r() * pts.length)], f = new THREE.Mesh(new THREE.SphereGeometry(0.3, 6, 5), P(THREE, '#5f8f45', { flatShading: true })); f.scale.set(1.3, 0.6, 1); f.position.set(q.x + (r() - 0.5), q.y + (r() - 0.5), (r() - 0.5) * 0.9); ar.add(f); }
+    // file di sedie bianche ai lati della passerella, coi fiocchi
+    for (const sx of [-1, 1]) for (let fila = 0; fila < 4; fila++) for (let k = 0; k < 3; k++) {
+      const se = new THREE.Group(); se.position.set(sx * (6.5 + k * 2.2), 0, -9 + fila * 2.6); g.add(se);
+      cubo(THREE, se, 1.5, 0.2, 1.4, bianco, 0, 1.7, 0, { r: 0.05 }); cubo(THREE, se, 1.5, 1.8, 0.15, bianco, 0, 2.7, -0.65, { r: 0.05 });
+      for (const [a, b] of [[-0.6, -0.55], [0.6, -0.55], [-0.6, 0.55], [0.6, 0.55]]) cubo(THREE, se, 0.12, 1.7, 0.12, bianco, a, 0.85, b, { r: 0.03 });
+      if (k === 0) { const fi = new THREE.Mesh(new THREE.TorusGeometry(0.25, 0.08, 6, 12), P(THREE, '#f19bb0')); fi.position.set(-sx * 0.78, 2.4, -0.55); fi.rotation.y = PI / 2; se.add(fi); }
+    }
+    // tavoli tondi del ricevimento davanti, ai lati
+    const tavolo = (x, z, torta = false) => {
+      const t = new THREE.Group(); t.position.set(x, 0, z); g.add(t);
+      const tov = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.45, 2.7, 32), P(THREE, bianco, { roughness: 0.95 })); tov.position.y = 1.35; tov.castShadow = true; tov.receiveShadow = true; t.add(tov);
+      if (torta) { [[1.1, 0.9], [0.8, 0.8], [0.5, 0.7]].reduce((y, [rr, h]) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(rr, rr, h, 28), P(THREE, '#fbf6ec', { roughness: 0.7 })); p.position.y = y + h / 2; p.castShadow = true; t.add(p);
+          const nastro = new THREE.Mesh(new THREE.TorusGeometry(rr + 0.01, 0.06, 6, 28), P(THREE, '#f19bb0')); nastro.rotation.x = PI / 2; nastro.position.y = y + 0.12; t.add(nastro); return y + h; }, 2.7);
+        const top = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), P(THREE, '#f6c3cf')); top.position.y = 5.3; t.add(top); return; }
+      const vaso = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.2, 0.7, 14), new THREE.MeshPhysicalMaterial({ color: '#dff0ff', transparent: true, opacity: 0.6, roughness: 0.1 })); vaso.position.y = 3.05; t.add(vaso);
+      for (let i = 0; i < 9; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), P(THREE, fiori[i % 5])); m.position.set((r() - 0.5) * 0.6, 3.5 + r() * 0.35, (r() - 0.5) * 0.6); t.add(m); }
+      for (let i = 0; i < 6; i++) { const a = i * PI / 3, bi = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.05, 0.5, 10), new THREE.MeshPhysicalMaterial({ color: '#ffffff', transparent: true, opacity: 0.55, roughness: 0.05 })); bi.position.set(cos(a) * 1.6, 2.95, sin(a) * 1.6); t.add(bi);
+        const pi2 = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 20), P(THREE, '#ffffff')); pi2.position.set(cos(a) * 1.2, 2.72, sin(a) * 1.2); t.add(pi2); }
+    };
+    tavolo(-12, 6); tavolo(12, 5); tavolo(-15.5, -1); tavolo(14.5, -2, true);
+    // pali con le lucine calde tra i pali
+    const pali = [[-9, -12], [-10, 2], [-9, 12], [9, -12], [10, 2], [9, 12]];
+    for (const [x, z] of pali) cubo(THREE, g, 0.25, 9, 0.25, '#7a5a3a', x, 4.5, z, { r: 0.05 });
+    const lampadine = new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffcf7a', emissiveIntensity: 2.2 });
+    const filo = (a, b) => { const A = new THREE.Vector3(a[0], 8.8, a[1]), B = new THREE.Vector3(b[0], 8.8, b[1]), M = A.clone().lerp(B, 0.5); M.y -= 1.6;
+      const cu = new THREE.QuadraticBezierCurve3(A, M, B); g.add(new THREE.Mesh(new THREE.TubeGeometry(cu, 30, 0.025, 4, false), P(THREE, '#2a2a2a')));
+      for (let i = 1; i < 14; i++) { const q = cu.getPoint(i / 14), l = new THREE.Mesh(new THREE.SphereGeometry(0.12, 8, 6), lampadine); l.position.copy(q); l.position.y -= 0.15; g.add(l); } };
+    for (const s of [0, 3]) { filo(pali[s], pali[s + 1]); filo(pali[s + 1], pali[s + 2]); }
+    filo(pali[0], pali[3]); filo(pali[1], pali[4]); filo(pali[2], pali[5]);
+    // siepe e alberi in fondo
+    for (let x = -30; x <= 30; x += 2.4) cubo(THREE, g, 2.6, 3 + r() * 0.6, 2, ['#3f6f33', '#477a39'][Math.round(r())], x, 1.5, -18, { r: 0.5 });
+    for (const [x, z, s] of [[-22, -24, 1.6], [-14, -26, 1.3], [16, -25, 1.5], [24, -22, 1.2]]) albero(THREE, g, x, z, s, Math.round(x));
+    return { cielo: '#ffcf9c' };
+  },
+  // red carpet di gala di notte (2026-12-10, reel del mantello giallo al Met Gala): la facciata di un museo con le
+  // colonne illuminate in fondo, la scalinata, il tappeto chiaro lungo che scende fino allo spiazzo, i paletti col
+  // cordone di velluto, i fotografi dietro le transenne ai lati coi flash che scattano di continuo. Lo spiazzo
+  // (x -6..6, z -8..8) è piatto, così lo strascico del mantello ci sta tutto dietro la star.
+  metgala(THREE, g, o) {
+    pavimento(THREE, g, 80, 80, '#3a3a40');
+    const pietra = '#e8e0d0', r = rnd(77);
+    // scalinata (da z -9 a -19) e facciata
+    for (let i = 0; i < 10; i++) cubo(THREE, g, 40, 0.45 * (i + 1), 1.1, tono(pietra, -0.04 - (i % 2) * 0.03), 0, 0.225 * (i + 1), -9.5 - i * 1.0, { r: 0.02 });
+    const yS = 4.5, zF = -21;
+    cubo(THREE, g, 44, 18, 2, tono(pietra, -0.08), 0, yS + 9, zF - 1, { r: 0 });
+    for (let i = -5; i <= 5; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.9, 13, 20), P(THREE, pietra, { roughness: 0.7 })); c.position.set(i * 3.8, yS + 6.5, zF + 0.8); c.castShadow = true; c.receiveShadow = true; g.add(c);
+      cubo(THREE, g, 2.0, 0.6, 2.0, pietra, i * 3.8, yS + 13.2, zF + 0.8); }
+    cubo(THREE, g, 44, 2.4, 2.6, pietra, 0, yS + 14.6, zF + 0.6);
+    for (let i = -4; i <= 4; i += 2) insegna(THREE, g, 'GALA', i * 3.8 + 1.9, yS + 8, zF + 1.8, 2.4, 6.5, { sfondo: '#1a2a5a', colore: '#f2d38a' });   // stendardi tra le colonne
+    // luci calde che salgono sulla facciata
+    for (let i = -5; i <= 5; i += 2) { const l = new THREE.PointLight('#ffd9a0', 30, 16, 2); l.position.set(i * 3.8, yS + 1.5, zF + 3); g.add(l); }
+    // tappeto chiaro che scende dalla scalinata allo spiazzo
+    const tap = '#efe3cf';
+    for (let i = 0; i < 10; i++) cubo(THREE, g, 8, 0.05, 1.1, tap, 0, 0.45 * (i + 1) + 0.03, -9.5 - i * 1.0, { r: 0, ombra: false });
+    const tp = new THREE.Mesh(new THREE.PlaneGeometry(14, 20), P(THREE, tap, { roughness: 0.95 })); tp.rotation.x = -PI / 2; tp.position.set(0, 0.04, 1); tp.receiveShadow = true; g.add(tp);
+    // paletti dorati col cordone di velluto
+    const oro = P(THREE, '#d9b25a', { metalness: 0.8, roughness: 0.25 }), vel = P(THREE, '#7a1426', { roughness: 0.8 });
+    for (const sx of [-1, 1]) { const zz = [-8, -3, 2, 7, 11];
+      zz.forEach((z, i) => { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 2.4, 12), oro); p.position.set(sx * 8, 1.2, z); g.add(p); const b = new THREE.Mesh(new THREE.SphereGeometry(0.2, 12, 8), oro); b.position.set(sx * 8, 2.5, z); g.add(b);
+        const ba = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.5, 0.15, 16), oro); ba.position.set(sx * 8, 0.08, z); g.add(ba);
+        if (i < zz.length - 1) { const A = new THREE.Vector3(sx * 8, 2.2, z), B = new THREE.Vector3(sx * 8, 2.2, zz[i + 1]), M = A.clone().lerp(B, 0.5); M.y -= 0.6;
+          g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(A, M, B), 20, 0.1, 6, false), vel)); } }); }
+    // fotografi dietro le transenne, ai lati: sagome a blocchi scure con la macchina e il flash che scatta
+    const flash = [];
+    for (const sx of [-1, 1]) {
+      cubo(THREE, g, 0.3, 1.6, 26, '#9aa0aa', sx * 10.5, 0.8, 0, { r: 0.05 });
+      for (let i = 0; i < 9; i++) for (let fila = 0; fila < 2; fila++) {
+        const x = sx * (11.8 + fila * 1.9), z = -10 + i * 3 + fila * 1.3, h = 1 + r() * 0.3, f = new THREE.Group(); f.position.set(x, fila * 0.6, z); f.rotation.y = -sx * PI / 2 + (r() - 0.5) * 0.4; g.add(f);
+        const vest = ['#1b1b20', '#2a2a33', '#24242c', '#3a3330'][Math.floor(r() * 4)];
+        cubo(THREE, f, 1.6, 2 * h, 0.9, vest, 0, 2 + h, 0, { r: 0.1 }); cubo(THREE, f, 1.0, 1.0, 1.0, ['#e0b18a', '#a8724a', '#6b4429', '#f0c9a4'][Math.floor(r() * 4)], 0, 3.6 + 2 * h - 1.9, 0, { r: 0.25 });
+        for (const s of [-0.45, 0.45]) cubo(THREE, f, 0.5, 1.8, 0.6, vest, s, 0.9, 0, { r: 0.08 });
+        cubo(THREE, f, 0.9, 0.6, 0.6, '#111114', 0, 3.6 + 2 * h - 1.9, 0.8, { r: 0.08 });
+        const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.55, 0.3), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0 })); fl.position.set(0, 3.6 + 2 * h - 1.45, 1.12); f.add(fl);
+        flash.push({ fl, k: r() * 10, v: 0.7 + r() * 1.4 });
+      }
+    }
+    const luce = new THREE.PointLight('#ffffff', 0, 30, 2); luce.position.set(0, 6, 6); g.add(luce);
+    const fa = new THREE.Group(); fa.userData.anima = (t) => {
+      let tot = 0;
+      for (const q of flash) { const u = (t * q.v + q.k) % 1.7, on = u < 0.07 ? 1 - u / 0.07 : 0; q.fl.material.opacity = on; tot += on; }
+      luce.intensity = Math.min(60, tot * 18);
+    };
+    g.add(fa);
+    // limousine nera lontana a destra e lampioni
+    const li = new THREE.Group(); li.position.set(24, 0, 10); g.add(li); cubo(THREE, li, 4, 1.6, 12, '#0d0d10', 0, 1.2, 0, { r: 0.4 }); cubo(THREE, li, 3.6, 1.2, 6, '#1a1d24', 0, 2.5, 0.5, { r: 0.4 });
+    for (const z of [-4, 6]) lampioneAntico(THREE, g, -20, z);
+    return { cielo: '#0e1430' };
+  },
   // bosco fitto di pini con una radura (2026-12-03, storia del bomber): il pilota caduto in mezzo agli alberi.
   // Pini instanziati (tanti, leggeri), un ventaglio aperto verso +z così la camera da terra vede la radura,
   // sassi, un tronco caduto, felci. Visto dall'alto il verde del bomber si perde tra gli alberi.
@@ -1340,6 +1443,9 @@ export const UMORI = {
   spogliatoio: { ...INTERNO, post: { caldo: 0.55, freddo: 0.45, bloom: 0.45, vignetta: 0.3 } },
   // pagoda: sera nel teatro di posa, lanterne calde, carta di riso illuminata, un faro bianco caldo di lato
   pagoda: { ...INTERNO, sole: ['#ffd2a0', 3.4, [20, 16, 22]], hemi: ['#ffd8b0', '#5a2a18', 0.75], post: { caldo: 0.85, freddo: 0.35, bloom: 0.55, vignetta: 0.35 } },
+  matrimonio: { ...TRAMONTO, post: { caldo: 0.9, freddo: 0.35, bloom: 0.65 } },
+  metgala: { sole: ['#c9d6ff', 1.6, [18, 22, 18]], cielo: ['#070b1f', '#1d2350'], hemi: ['#6f7fc0', '#3a2a22', 0.55], fill: ['#ffd9a0', 0.55], contro: ['#9fb4ff', 2.0],
+    post: { caldo: 0.55, freddo: 0.6, bloom: 0.9, vignetta: 0.4 } },
   colloquio: { ...INTERNO, sole: ['#fff1dc', 3.4, [20, 16, 22]], hemi: ['#eef3ff', '#9c8a72', 0.85], post: { caldo: 0.45, freddo: 0.4, bloom: 0.4 } },
   cameretta: INTERNO, aula: INTERNO, ufficio: INTERNO, sanfrancisco: INTERNO, laboratorio: INTERNO, negozio: { ...INTERNO, post: { caldo: 0.6, freddo: 0.3, bloom: 0.45 } },
   tg: { post: { caldo: 0.2, freddo: 0.3, bloom: 0.55, vignetta: 0.25 } }, quiz: { post: { caldo: 0.3, bloom: 0.6 } }, macro: { post: { caldo: 0.2, bloom: 0.6 } },

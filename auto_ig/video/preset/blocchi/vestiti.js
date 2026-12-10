@@ -151,7 +151,30 @@ function busto(ctx, w, h, faccia, r) {
     const sotto2 = so.colore2 || '#f4f1ea';
     ctx.fillStyle = sotto2; ctx.beginPath(); ctx.moveTo(w * 0.36, 0); ctx.lineTo(w * 0.64, 0); ctx.lineTo(w * 0.56, vita - 8); ctx.lineTo(w * 0.44, vita - 8); ctx.fill();
     ctx.fillStyle = scuro; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(w / 2 + s * w * 0.14, 0); ctx.lineTo(w / 2 + s * w * 0.3, 0); ctx.lineTo(w / 2 + s * w * 0.08, h * 0.45); ctx.closePath(); ctx.fill(); }
-    ctx.fillStyle = '#2b2b2b'; ctx.beginPath(); ctx.arc(w * 0.6, h * 0.62, 5, 0, 7); ctx.fill();
+    if (so.bottoni) {                                   // 2026-12-10, reel dell'ultimo bottone: due bottoni veri
+      // 'sopra' = giusto: chiuso quello alto, sotto i lembi si aprono a V. 'tutti' = sbagliato: chiuso anche quello basso,
+      // il tessuto tira e fa la X di pieghe dai bottoni verso i fianchi e le spalle
+      const yA = vita * 0.5, yB = vita * 0.78, tutti = so.bottoni === 'tutti';
+      ctx.fillStyle = sotto2; ctx.beginPath(); ctx.moveTo(w / 2, yA + 6);
+      if (tutti) { ctx.lineTo(w * 0.47, vita - 8); ctx.lineTo(w * 0.53, vita - 8); } else { ctx.lineTo(w * 0.3, vita - 8); ctx.lineTo(w * 0.7, vita - 8); }
+      ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = scuro; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(w / 2, yA); ctx.lineTo(tutti ? w * 0.47 : w * 0.3, vita - 8); ctx.moveTo(w / 2, yA); ctx.lineTo(tutti ? w * 0.53 : w * 0.7, vita - 8); ctx.stroke();
+      if (tutti) {
+        ctx.lineCap = 'round';
+        for (const [x0, y0, x1, y1, lw] of [[0.5, yB, 0.08, vita * 0.98, 5], [0.5, yB, 0.92, vita * 0.98, 5], [0.5, yB, 0.14, yB - vita * 0.22, 4], [0.5, yB, 0.86, yB - vita * 0.22, 4],
+          [0.5, yA, 0.18, yA - vita * 0.2, 3], [0.5, yA, 0.82, yA - vita * 0.2, 3], [0.5, yB, 0.3, vita - 6, 3], [0.5, yB, 0.7, vita - 6, 3]]) {
+          for (const [col, k, dy] of [['rgba(255,255,255,0.32)', 1.0, -4], [tono(c, -0.55), 1.6, 0]]) {      // luce sopra, ombra sotto: la piega in rilievo
+            ctx.strokeStyle = col; ctx.lineWidth = lw * k; ctx.beginPath(); ctx.moveTo(w * x0, y0 + dy); ctx.quadraticCurveTo(w * (x0 + x1) / 2, (y0 + y1) / 2 + 6 + dy, w * x1, y1 + dy); ctx.stroke();
+          }
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 3;
+        for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(w / 2 + s * 10, yB + 4); ctx.quadraticCurveTo(w / 2 + s * w * 0.2, yB + 20, w / 2 + s * w * 0.4, vita - 4); ctx.stroke(); }
+      }
+      for (const [y, chiuso] of [[yA, true], [yB, tutti]]) {
+        ctx.fillStyle = '#1c1c1e'; ctx.beginPath(); ctx.arc(chiuso ? w / 2 : w * 0.34, y, 7, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.arc((chiuso ? w / 2 : w * 0.34) - 2, y - 2, 2.5, 0, 7); ctx.fill();
+      }
+    } else { ctx.fillStyle = '#2b2b2b'; ctx.beginPath(); ctx.arc(w * 0.6, h * 0.62, 5, 0, 7); ctx.fill(); }
     if (so.stampa) stampa(ctx, w / 2, h * 0.3, w * 0.14, so.stampa === 'righe' ? 'logo' : so.stampa, c, sotto2);
     return;
   }

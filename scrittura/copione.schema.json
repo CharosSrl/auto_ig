@@ -8,6 +8,7 @@
     "idea": {"type": "string", "description": "la storia in una riga: perché fa dire 'ma che cazzo?!'"},
     "scalpore": {"type": "string", "description": "obbligatorio dal 2026-11-24: in una frase, perché il gancio divide o sciocca (regole/10-scalpore.md)"},
     "formato": {"enum": ["curiosita", "quiz", "storia"]},
+    "filone": {"enum": ["errore-tu", "famosi"], "description": "dal 2026-12-10, alternato reel per reel per l'A/B test: errore-tu = 'Stai ancora sbagliando?', famosi = outfit di un famoso (BIGINO, 'I due filoni')"},
     "richiesta_antonio": {"type": "string", "description": "le parole di Antonio"},
     "segreto": {"type": "object", "description": "dal 2026-12-03 (regole/14-gancio-ansia.md): quello che il gancio tace e le parole che lo svelano, vietate prima della risposta",
       "required": ["cosa", "parole", "chi_lo_conosce"], "properties": {"cosa": {"type": "string"}, "parole": {"type": "array", "items": {"type": "string"}}, "chi_lo_conosce": {"type": "string", "description": "dal 2026-12-04 (14-gancio-ansia, regola 8): dove un ragazzo italiano ha già visto il segreto; se non lo conosce, si scarta l'idea"}}},
