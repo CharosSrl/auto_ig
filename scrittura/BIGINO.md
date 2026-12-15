@@ -46,7 +46,7 @@ divertente, però questo è il messaggio di fondo."
 ## I due filoni, alternati per l'A/B test (Antonio 2026-12-10)
 "I video dovrebbero andare molto più sul personale, del tipo: Stai ancora sbagliando a fare questo?" e "anche l'idea
 dei famosi va bene… possiamo alternare, per fare pure A/B testing di ciò che va meglio." Si alternano reel per reel:
-il prossimo è sempre dell'altro filone rispetto all'ultimo. Nel copione va `filone`: `errore-tu` o `famosi`, così
+il prossimo è sempre dell'altro filone rispetto all'ultimo (la `serie` dal 2026-12-15 è un terzo filone a parte, vedi sotto). Nel copione va `filone`: `errore-tu`, `famosi` o `serie`, così
 quando arrivano i numeri si confrontano i due.
 - **A, `errore-tu`: "Stai ancora sbagliando?"** Il protagonista è chi guarda, preso in castagna su un errore nel
   vestirsi che probabilmente fa adesso. Il gancio lo accusa in seconda persona ("Stai ancora chiudendo l'ultimo bottone
@@ -60,6 +60,17 @@ quando arrivano i numeri si confrontano i due.
   che "che schifo"; le figuracce solo se famose e documentate (fonte nel copione). Niente foto (quasi mai PD/CC0):
   l'outfit si ricostruisce su un avatar 3D senza la sua faccia, il nome si dice nella voce. Il famoso deve essere noto a
   un ragazzo italiano di 16 anni.
+
+## La serie a puntate col voto A/B (Antonio 2026-12-15: "per me va bene la serie a puntate")
+Dallo short di @paralisisaldormir (serie "El taxímetro", 8 parti, 22 milioni di views): la storia si spezza in parti
+da < 25 s, ognuna si ferma sul momento più alto con **due scelte sull'abbinamento** (A / B) e chi guarda vota nei
+commenti; la parte dopo segue la scelta che ha vinto e lì si impara la regola.
+- **Formato a parte** (Antonio: "deve essere praticamente un format a parte"): `reel nuovo "…" --formato serie`.
+- Copione: `formato: serie`, `filone: serie`, `serie: {titolo, parte, scelte: {A, B}}`, dalla parte 2 `votato: "A"|"B"`. Solo nella
+  serie l'ultima battuta può chiudere con "Tu che scegli?" (il controllo della chiusura si spegne).
+- La parte 1 non mostra mai il vestito scelto prima del bivio; il `segreto` è la regola che si svela nella parte dopo.
+- Le scelte si vedono **dentro la scena**: due avatar vestiti A e B con la lettera su una lavagnetta, mai scritte sopra.
+- Caption: "Parte N di …", le due scelte in chiaro e "scegli tu nei commenti: la parte dopo segue la scelta che vince".
 
 ## Il tema: tu in prima persona (Antonio 2026-12-07, vale da qui in poi)
 "Cerca di fare qualcosa che impatta in prima persona la vita della persona… cosa cazzo succede se indossi la stessa
@@ -144,10 +155,10 @@ Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" co
   l'espressione si vedono da vicino. Campo largo solo per dire dove siamo, 1-1,5 s. Primo piano e mezzo busto si
   avvicinano da soli (non serve `dist`).
 - **Mai uno schermo con poco da guardare**: per ogni frase "cosa c'è di interessante adesso?". Se è un omino in una
-  stanza: primo piano, dettaglio, un oggetto che entra o una grafica.
-- **Almeno una grafica per reel, meglio due** (`grafiche`): `numero` che sale sul numero vero della storia
-  (`"a": 600, "unita": " milioni", "etichetta": "paia vendute"`), `parola` che sbatte (`"testo": "$ 0"`), `barra`
-  per un confronto. Il numero sta a schermo, la voce dice "un casino".
+  stanza: primo piano, dettaglio, un oggetto che entra o una scritta che si scrive nella scena.
+- **Niente grafiche sopra il video** (Antonio 2026-12-15: "rimuoviamo tutte le cose a schermo, le scritte che
+  escono… per sempre"): `grafiche` fa fermare il controllo. Il numero o la parola forte si scrivono dentro la scena
+  (lavagna, post-it, `telefono` con la chat, cartello, insegna); sopra il video restano solo i sottotitoli.
 - **Crea sempre qualcosa di nuovo** (set, oggetto, posa, grafica, movimento di camera) e dillo nel resoconto; si
   riusa solo quando serve davvero.
 - Avvisi del build da sistemare: "stacco rapido", "camera ferma", "scena vuota", "coperto".
@@ -169,9 +180,10 @@ Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" co
 - **L'ultima battuta torna nel set del gancio** (loop). Gli avvisi "scena povera" vanno sistemati.
 - **Sottotitoli in basso** (71-82 %): la scena usa tutta la fascia 13-70 %, niente metà schermo vuota.
 
-## Il presentatore: la Felpa (Antonio 2026-12-08, dopo lo studio di Paglietta: "collegala ai reel veri")
+## Il presentatore: la Felpa — TOLTA per sempre dal 2026-12-15 (Antonio: "rimuoviamo anche il robot… per sempre")
 
-- Nei reel 3D c'è di base la mascotte Felpa in basso a sinistra (sopra i sottotitoli): la bocca segue la voce da sola.
+Spenta di base: niente `presentatore` nella `scena3d`. Torna solo se Antonio la chiede (`presentatore: true`). Com'era:
+- Nei reel 3D c'era di base la mascotte Felpa in basso a sinistra (sopra i sottotitoli): la bocca segue la voce da sola.
 - Ogni battuta le dà un gesto sulla parola: `"presentatore": {"posa": "indica", "espr": "neutra", "azioni": [{"parola": "colonia",
   "posa": "braccia", "espr": "sorpresa"}]}` dentro `scena3d`. Pose: fermo, saluta, indica (verso la scena), braccia (su, con
   saltello), pensa. Espressioni: neutra (parla), felice, sorpresa, pensa. Senza, prende un gesto di base dal ruolo.
@@ -185,8 +197,7 @@ Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" co
  "oggetti": [{"tipo": "assegno", "id": "a1", "dove": [0, 4, 1], "scala": 0.9,
               "azioni": [{"parola": "rimborsa", "fai": "vola", "da": [-10, 8, 3], "suono": "cassa"}]}],
  "camere": [{"tipo": "figura", "chi": "gestore", "dist": 10},
-            {"parola": "rimborsa", "tipo": "dettaglio", "chi": "a1", "dist": 9, "suono": false}],
- "grafiche": [{"tipo": "numero", "parola": "rimborsa", "da": 0, "a": 600, "unita": " milioni", "etichetta": "paia vendute"}]}
+            {"parola": "rimborsa", "tipo": "dettaglio", "chi": "a1", "dist": 9, "suono": false}]}
 ```
 - Ogni battuta: almeno un'azione e uno stacco di camera **sulla parola detta** (`parola`, `dopo`, `volta`); uno
   stacco ogni 1,5-3 s, sempre nello stesso mondo. Quello che la voce nomina entra in scena in quell'istante.
@@ -205,4 +216,4 @@ Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" co
   barre, figura, così un cartello non è mai vuoto. Nel copione dai sempre i testi veri della storia (`rivista`:
   `testata`, `titolo`, `strilli`, `timbro`; `cartellino`: `sopra`, `testo`), corti. "avviso scritta" del build = testo
   troppo lungo: si accorcia prima di consegnare.
-- Niente titolo in alto, niente barra, niente gruccia narratrice o modella Cintre se Antonio non li chiede (la Felpa presentatore invece c'è di base).
+- Niente titolo in alto, niente barra, niente gruccia narratrice o modella Cintre se Antonio non li chiede, né la Felpa presentatore (tolta il 2026-12-15).

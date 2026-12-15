@@ -120,6 +120,13 @@ storia, qualcosa, sempre storytelling." Lezione: ogni reel parte da un argomento
 vestirti") e diventa una storia con protagonista, posto, svolta e figuraccia o rivincita (13-storytelling); i consigli
 stanno dentro la storia, mai in elenco.
 
+## 2026-12-15: serie a puntate col voto, niente scritte sopra il video, niente mascotte
+Dopo lo studio di sei reel che aveva mandato (il più forte: @paralisisaldormir, 3D fatto da Claude, serie a puntate con
+due opzioni da votare): "Sì, per me va bene la serie a puntate… tenendo conto di tutto quello che hai visto. Quindi scene
+curatissime. Rimuoviamo tutte le cose a schermo, le scritte che escono, rimuoviamo anche il robot, che fa da mascotte.
+Per sempre." Lezione: `filone: serie` con il bivio A/B sull'abbinamento alla fine di ogni parte; sopra il video solo i
+sottotitoli (`grafiche` vietate, le scritte stanno nella scena: lavagna, post-it, telefono); la Felpa presentatore spenta.
+
 ## 2026-12-10: più personale ("Stai ancora sbagliando?") e famosi, alternati per l'A/B test
 "Secondo me i video dovrebbero andare molto più sul personale, del tipo Stai ancora sbagliando a fare questo?" Poi,
 sull'analisi dei vestiti dei famosi: "anche l'idea dei famosi va bene, non metterla in pausa. Possiamo tipo alternare.

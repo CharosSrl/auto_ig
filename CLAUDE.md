@@ -142,10 +142,26 @@ corali in primo piano, camera sempre in movimento, ultima inquadratura che richi
 devi inventarti un background nuovo, cose nuove, lo devi fare." Regole: `scrittura/regole/18-scene-curate.md`; studio:
 `scrittura/studi/2026-12-08-einstein-scene-curate.md`. "avviso scena povera" del build va sistemato prima di consegnare.
 
-## Il presentatore Felpa nei reel 3D (Antonio, 2026-12-08: "la felpa… collegala ai reel veri, i sottotitoli possono rimanere quelli di prima")
+## Serie a puntate col voto A/B: un formato a parte (Antonio, 2026-12-15: "per me va bene la serie a puntate… deve essere praticamente un format a parte")
+
+Dallo studio di sei reel mandati da Antonio (il più forte: @paralisisaldormir, 3D fatto da Claude, serie "El taxímetro"
+in 8 parti da 22 milioni di views): la storia si spezza in parti, ogni parte si ferma sul momento più alto con **due
+scelte A/B sull'abbinamento** e chi guarda vota nei commenti; la parte dopo segue la scelta che vince. È un **formato a parte** (`formato: serie` in `formati.yaml`, fuori dall'alternanza
+`errore-tu`/`famosi`; `reel nuovo "…" --formato serie`). Nel copione `formato: serie`, `filone: serie` e `serie: {titolo, parte, scelte: {A, B}}` (dalla parte 2 anche `votato`): solo qui l'ultima frase può
+chiedere "Tu che scegli?". Le scelte si vedono dentro la scena (due avatar vestiti A e B con la lettera su una
+lavagnetta), mai scritte sopra il video. Prima serie: `richieste/2026-12-16-serie-cena-dai-genitori-lei-3d`.
+
+## Niente scritte a schermo, niente mascotte (Antonio, 2026-12-15: "rimuoviamo tutte le cose a schermo, le scritte che escono, rimuoviamo anche il robot… per sempre")
+
+Sopra il video restano **solo i sottotitoli**. Le grafiche che uscivano sopra la scena (`grafiche`: numero che sale,
+parola che sbatte, barra) sono vietate: `copione controlla` si ferma. Le scritte stanno dentro il mondo 3D (lavagna,
+post-it, telefono con la chat, cartelli, insegne). La Felpa presentatore è spenta per sempre (torna solo se Antonio la
+chiede, `presentatore: true`).
+
+## Il presentatore Felpa nei reel 3D: TOLTO dal 2026-12-15 (era del 2026-12-08)
 
 Dallo studio di Paglietta (`scrittura/studi/2026-12-08-paglietta-mascotte.md`; "fai solo roba che funziona veramente,
-non forzare la mano su cose che abbiamo già"): nei reel 3D c'è di base una mascotte nostra, la Felpa (omino con la
+non forzare la mano su cose che abbiamo già"): nei reel 3D c'era di base una mascotte nostra, la Felpa (omino con la
 testa-schermo nella felpa gialla col cappuccio), sempre in basso a sinistra sopra i sottotitoli, con la bocca sulla voce
 vera e un gesto per frase sulla parola detta (`scena3d.presentatore`). `presentatore: false` nella richiesta la toglie.
 Codice: `preset/blocchi/mascotte3d.js`, `preset/blocchi/presentatore.js`. Non è la gruccia narratrice né la modella
@@ -200,8 +216,8 @@ se Antonio lo chiede.
 le grafiche erano tutte statiche… numeroni che crescono… se ci sono poche cose sullo schermo, un primo piano… crea sempre
 cose nuove"; poi "troppi cambi di inquadratura rapidissimi, deve essere più chiaro"):
 `scrittura/regole/16-ritmo-e-riempimento.md`. Uno stacco ogni 2-3 s (mai sotto 1,5 s, al massimo 3 per frase), metà degli stacchi stretti (facce
-in primo piano), almeno una grafica a schermo (`grafiche`: `numero` che sale, `parola` che sbatte, `barra`;
-`preset/blocchi/grafiche3d.js`), mai uno schermo quasi vuoto, ogni reel con qualcosa di nuovo. "avviso stacco rapido",
+in primo piano), niente grafiche sopra il video dal 2026-12-15 (il movimento lo danno oggetti e scritte dentro la scena),
+mai uno schermo quasi vuoto, ogni reel con qualcosa di nuovo. "avviso stacco rapido",
 "avviso camera ferma", "avviso scena vuota" e "avviso coperto" del build vanno sistemati prima di consegnare.
 **Il prodotto sempre in scena** (Antonio, 2026-12-06: "si parla di Converse… il prodotto deve essere sempre presente,
 sempre in massima qualità, con un render perfetto"): `scrittura/regole/17-prodotto-sempre.md`. L'oggetto della storia

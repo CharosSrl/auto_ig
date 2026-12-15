@@ -151,6 +151,14 @@ function busto(ctx, w, h, faccia, r) {
     const sotto2 = so.colore2 || '#f4f1ea';
     ctx.fillStyle = sotto2; ctx.beginPath(); ctx.moveTo(w * 0.36, 0); ctx.lineTo(w * 0.64, 0); ctx.lineTo(w * 0.56, vita - 8); ctx.lineTo(w * 0.44, vita - 8); ctx.fill();
     ctx.fillStyle = scuro; for (const s of [-1, 1]) { ctx.beginPath(); ctx.moveTo(w / 2 + s * w * 0.14, 0); ctx.lineTo(w / 2 + s * w * 0.3, 0); ctx.lineTo(w / 2 + s * w * 0.08, h * 0.45); ctx.closePath(); ctx.fill(); }
+    if (so.cravatta) {                                  // 2026-12-15, serie "la cena": la cravatta sulla camicia, nodo e punta a lancia
+      const cv = so.cravatta, yP = Math.min(h * 0.44, vita - 16);
+      ctx.fillStyle = cv; ctx.beginPath(); ctx.moveTo(w / 2 - 9, 3); ctx.lineTo(w / 2 + 9, 3); ctx.lineTo(w / 2 + 6, 17); ctx.lineTo(w / 2 - 6, 17); ctx.closePath(); ctx.fill();   // nodo
+      ctx.beginPath(); ctx.moveTo(w / 2 - 6, 17); ctx.lineTo(w / 2 + 6, 17); ctx.lineTo(w / 2 + 13, yP - 12); ctx.lineTo(w / 2, yP); ctx.lineTo(w / 2 - 13, yP - 12); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = tono(cv, -0.4); ctx.lineWidth = 2; ctx.stroke();
+      ctx.strokeStyle = tono(cv, 0.25); ctx.lineWidth = 2.5;                  // righine regimental
+      for (let y = 26; y < yP - 14; y += 13) { ctx.beginPath(); ctx.moveTo(w / 2 - 9, y + 5); ctx.lineTo(w / 2 + 9, y - 5); ctx.stroke(); }
+    }
     if (so.bottoni) {                                   // 2026-12-10, reel dell'ultimo bottone: due bottoni veri
       // 'sopra' = giusto: chiuso quello alto, sotto i lembi si aprono a V. 'tutti' = sbagliato: chiuso anche quello basso,
       // il tessuto tira e fa la X di pieghe dai bottoni verso i fianchi e le spalle

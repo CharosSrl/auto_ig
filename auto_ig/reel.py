@@ -46,7 +46,7 @@ argomento: []
 resa: 3d
 mascotte: false
 narratore: false
-presentatore: true
+presentatore: false
 scena: blocchi3d
 colori:
   sfondo: "#12141c"
@@ -204,7 +204,7 @@ def main(argv: list[str] | None = None) -> int:
     n = sub.add_parser("nuovo")
     n.add_argument("tema", help="di cosa parla il reel, sempre sullo scopo 'impara a vestirti'")
     n.add_argument("--data", help="data di uscita, default domani")
-    n.add_argument("--formato", default="curiosita", help="solo se Antonio lo chiede (quiz, curiosita…)")
+    n.add_argument("--formato", default="curiosita", help="solo se Antonio lo chiede (quiz, curiosita, serie…)")
     f = sub.add_parser("fai"); f.add_argument("cartella")
     f.add_argument("--manda", action="store_true"); f.add_argument("--ogni", type=float, default=1.2)
     s = sub.add_parser("scarta"); s.add_argument("cartella")

@@ -23,7 +23,7 @@ from pathlib import Path
 
 from . import censura
 
-FORMATI_REEL = ("quiz", "curiosita")
+FORMATI_REEL = ("quiz", "curiosita", "serie")   # serie a puntate dal 2026-12-15
 MAX_SECONDI = 25.0
 # Antonio, 2026-12-01: "con lui [ElevenLabs] dovrai creare tutti i text to speech". Dal 2026-12-04 una sola
 # configurazione ("sempre e solo questa"): voce Corrado Noventa, eleven_v3, stability 0, similarity 0,8, style 0,6,
@@ -44,7 +44,8 @@ def si_applica(data: dict) -> bool:
 def formato_chiesto(richiesta: str) -> str | None:
     """Il formato nominato da Antonio nella richiesta (parole sue), se ne nomina uno solo."""
     t = (richiesta or "").lower()
-    trovati = {f for f, rx in (("curiosita", r"curiosit[àa]"), ("quiz", r"\bquiz"), ("storia", r"\bstori[ae]\b"))
+    trovati = {f for f, rx in (("curiosita", r"curiosit[àa]"), ("quiz", r"\bquiz"), ("storia", r"\bstori[ae]\b"),
+                                         ("serie", r"\bserie\b|\bpuntat[ae]\b"))
                if re.search(rx, t)}
     return trovati.pop() if len(trovati) == 1 else None
 

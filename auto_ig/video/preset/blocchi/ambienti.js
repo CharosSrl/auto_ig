@@ -466,7 +466,7 @@ const COSTRUTTORI = {
     return { cielo: '#f3e6c8' };
   },
   cameretta(THREE, g, o) {
-    pavimento(THREE, g, 30, 30, '#ffffff', 0, texParquet(THREE, '#d2a26c'));
+    pavimento(THREE, g, 30, 60, '#ffffff', 0, texParquet(THREE, '#d2a26c'));   // 2026-12-15: lungo verso la camera, i campi larghi non vedono più il vuoto
     cubo(THREE, g, 30, 16, 0.5, o.parete || '#c9b8f0', 0, 8, -12, { r: 0 });
     cubo(THREE, g, 0.5, 16, 30, tono(o.parete || '#c9b8f0', -0.08), -15, 8, 3, { r: 0 }); cubo(THREE, g, 0.5, 16, 30, tono(o.parete || '#c9b8f0', -0.08), 15, 8, 3, { r: 0 });
     const tap = new THREE.Mesh(new THREE.CircleGeometry(6, 40), P(THREE, '#f29ab8')); tap.rotation.x = -Math.PI / 2; tap.position.set(0, 0.03, -1); tap.receiveShadow = true; g.add(tap);

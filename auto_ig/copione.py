@@ -65,14 +65,31 @@ def _schema(c: dict, r: dict) -> list[str]:
             errs.append(f"manca '{k}' (scrittura/copione.schema.json)")
         elif not isinstance(c[k], tipo):
             errs.append(f"'{k}' deve essere {tipo.__name__}")
-    if c.get("formato") not in (None, "curiosita", "quiz", "storia"):
-        errs.append("formato: curiosita | quiz | storia")
+    if c.get("formato") not in (None, "curiosita", "quiz", "storia", "serie"):
+        errs.append("formato: curiosita | quiz | storia | serie")
+    if c.get("formato") == "serie" and c.get("serie") is None:
+        errs.append("formato serie: manca 'serie' {titolo, parte, scelte: {A, B}} (Antonio 2026-12-15)")
     for i, b in enumerate(c.get("battute") or [], 1):
         if not isinstance(b, dict) or not str(b.get("voce") or "").strip():
             errs.append(f"battuta {i}: serve 'voce'")
         elif b.get("ruolo") not in r["ruoli"]:
             errs.append(f"battuta {i}: ruolo '{b.get('ruolo')}' non valido ({' | '.join(r['ruoli'])})")
+    s = c.get("serie")
+    if s is not None:
+        sc = s.get("scelte") if isinstance(s, dict) else None
+        if not (isinstance(s, dict) and str(s.get("titolo") or "").strip() and isinstance(s.get("parte"), int)
+                and isinstance(sc, dict) and str(sc.get("A") or "").strip() and str(sc.get("B") or "").strip()):
+            errs.append("serie: {titolo, parte (numero), scelte: {A, B}} (serie a puntate col voto, Antonio 2026-12-15)")
+        elif s.get("parte", 1) > 1 and not str(s.get("votato") or "").strip():
+            errs.append("serie: dalla parte 2 serve 'votato' (A o B, quello che ha vinto nei commenti della parte prima)")
     return errs
+
+
+def _serie(c: dict) -> bool:
+    """Serie a puntate (Antonio, 2026-12-15, dallo studio di @paralisisaldormir): ogni parte si ferma sul momento più
+    alto con due scelte A/B da votare nei commenti, la parte dopo segue il voto."""
+    s = c.get("serie")
+    return isinstance(s, dict) and isinstance(s.get("scelte"), dict)
 
 
 def _nodi(x):
@@ -117,7 +134,7 @@ def scene_curate(bt: list) -> list[str]:
         nuovo = x.get("set") != prima or x.get("angolo")
         if not (fa & SCRIVE or x.get("grafiche") or r or nuovo):
             av.append(f"scena povera, battuta {i}: stesso posto della battuta prima e niente di nuovo da guardare. "
-                      "Metti una scritta che si scrive (lavagna, post-it, foglio), una grafica, una reazione in primo "
+                      "Metti una scritta che si scrive (lavagna, post-it, foglio, telefono), una reazione in primo "
                       "piano o cambia posto (18-scene-curate, Antonio 2026-12-08)")
         prima = x.get("set")
     if not scritte:
@@ -301,10 +318,11 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
         for gr in grafiche:
             if gr.get("tipo") not in GRAFICHE_3D:
                 errs.append(f"grafica '{gr.get('tipo')}' sconosciuta ({' | '.join(GRAFICHE_3D)}) (12-regia)")
-        if not grafiche:
-            av.append("nessuna grafica a schermo: metti almeno un numerone che sale o una parola che sbatte "
-                      "(scena3d.grafiche: numero | parola | barra) sul numero o sulla parola più forte della storia "
-                      "(16-ritmo, Antonio 2026-12-06)")
+        if grafiche:
+            # Antonio, 2026-12-15: "rimuoviamo tutte le cose a schermo, le scritte che escono… per sempre". Le scritte
+            # stanno solo dentro la scena (lavagna, telefono, cartelli): a schermo restano i sottotitoli.
+            errs.append("grafiche a schermo (numero | parola | barra): dal 2026-12-15 niente scritte che escono sopra "
+                        "la scena; scrivi dentro il mondo 3D (lavagna, telefono, cartello) (16-ritmo)")
         camere = [c for x in s3s for c in ((x.get("camere") or []) or ([x["camera"]] if isinstance(x.get("camera"), dict) else []))
                   if isinstance(c, dict)]
         stretti = [c for c in camere if c.get("tipo") in PIANI_STRETTI]
@@ -378,7 +396,9 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
         low = ultima.lower()
         vietate = [w for w in r.get("chiusura_vietata") or []
                    if re.search(rf"(?<![\w']){re.escape(w)}(?![\w'])", low)]
-        if ultima.endswith("?") or vietate:
+        if _serie(c):
+            pass                    # serie a puntate: la parte chiude sul bivio A/B da votare (Antonio 2026-12-15)
+        elif ultima.endswith("?") or vietate:
             (errs if cta_fissa else av).append(
                 f"la risposta chiude chiedendo un commento ({', '.join(vietate) or 'domanda finale'}): niente 'Sì o no?' "
                 "né domande esplicite, chiudi con una morale vera che divide, in cui chi guarda si rivede "

@@ -27,7 +27,8 @@ class TestCatalogo(unittest.TestCase):
         for nome, f in formati.catalogo()["formati"].items():
             self.assertTrue(f["struttura"] and f["hashtag"], nome)
             self.assertEqual(f["cta"], "", nome)          # Antonio, 2026-12-08: niente CTA nel video
-            self.assertEqual(set(f["rese"]), set(formati.RESE), nome)
+            # la serie a puntate (2026-12-15) è solo 3D
+            self.assertEqual(set(f["rese"]), {"3d"} if nome == "serie" else set(formati.RESE), nome)
             for resa, r in f["rese"].items():
                 self.assertTrue(r["ricetta"], f"{nome} {resa}")
                 for s in r["scene"]:
@@ -127,8 +128,10 @@ if __name__ == "__main__":
 class TestPresentatore(unittest.TestCase):
     """La mascotte Felpa che racconta nei reel 3D (Antonio, 2026-12-08)."""
 
-    def test_di_base_nel_3d(self):
-        self.assertEqual(formati.presentatore({"scena": "blocchi3d"}), "felpa")
+    def test_spenta_di_base(self):
+        # Antonio, 2026-12-15: "rimuoviamo anche il robot, che fa da mascotte. Per sempre"
+        self.assertEqual(formati.presentatore({"scena": "blocchi3d"}), "")
+        self.assertEqual(formati.presentatore({"scena": "blocchi3d", "presentatore": True}), "felpa")
         self.assertEqual(formati.presentatore({"scena": "blocchi3d", "presentatore": {"modello": "rocchetto"}}), "rocchetto")
         self.assertEqual(formati.presentatore({"scena": "blocchi3d", "presentatore": False}), "")
         self.assertEqual(formati.presentatore({"scena": "cartoon2d"}), "")
@@ -141,7 +144,7 @@ class TestPresentatore(unittest.TestCase):
             x = (np.sin(np.linspace(0, 400, 44100)) * 12000 * (np.arange(44100) < 22050)).astype(np.int16)
             with wave.open(str(wav), "wb") as w:
                 w.setnchannels(1); w.setsampwidth(2); w.setframerate(44100); w.writeframes(x.tobytes())
-            p = json.loads(richieste._presentatore({"scena": "blocchi3d"}, wav, 1.0))
+            p = json.loads(richieste._presentatore({"scena": "blocchi3d", "presentatore": True}, wav, 1.0))
         self.assertEqual(p["modello"], "felpa")
         self.assertEqual(len(p["e"]), 30)
         self.assertGreater(int(p["e"][5], 36), 20)     # parla: bocca aperta

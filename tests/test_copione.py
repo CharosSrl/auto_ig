@@ -253,12 +253,22 @@ class RitmoTest(unittest.TestCase):
     def test_avvisi_ritmo(self):
         larghi = [{"tipo": "figura", "chi": "tu"}, {"tipo": "campoLargo"}]
         av = " | ".join(copione.controlla(self.copione3d(larghi))[1])
-        self.assertIn("nessuna grafica a schermo", av)
         self.assertIn("piani stretti", av)
         stretti = [{"tipo": "mezzoBusto", "chi": "tu"}, {"tipo": "primoPiano", "chi": "tu"}]
-        av = " | ".join(copione.controlla(self.copione3d(stretti, [{"tipo": "numero", "parola": "x", "a": 3}]))[1])
-        self.assertNotIn("nessuna grafica", av)
+        av = " | ".join(copione.controlla(self.copione3d(stretti))[1])
         self.assertNotIn("piani stretti", av)
+        # Antonio, 2026-12-15: niente scritte che escono sopra la scena, per sempre
+        errs = " | ".join(copione.controlla(self.copione3d(stretti, [{"tipo": "numero", "parola": "x", "a": 3}]))[0])
+        self.assertIn("grafiche a schermo", errs)
+
+    def test_serie_chiude_sul_bivio(self):
+        c = buono()
+        c["battute"][-1]["voce"] = c["battute"][-1]["voce"].rstrip(".!") + ". Tu cosa scegli, A o B?"
+        self.assertTrue(any("chiude chiedendo" in a for a in " ".join(sum(copione.controlla(c), [])).split("|")))
+        c["serie"] = {"titolo": "La cena", "parte": 1, "scelte": {"A": "giacca", "B": "jeans"}}
+        self.assertFalse(any("chiude chiedendo" in a for a in sum(copione.controlla(c), [])))
+        c["serie"] = {"titolo": "La cena", "parte": 2, "scelte": {"A": "x", "B": "y"}}
+        self.assertTrue(any("votato" in e for e in copione.controlla(c)[0]))
 
     def test_grafica_sconosciuta_e_stacchi_uguali(self):
         c = self.copione3d([{"tipo": "primoPiano", "chi": "tu"}, {"tipo": "primoPiano", "chi": "tu"}], [{"tipo": "torta"}])

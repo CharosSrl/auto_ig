@@ -12,6 +12,7 @@
 formati:            # formato del reel → tipo di video
   quiz: sfida
   curiosita: informativo
+  serie: informativo   # 2026-12-15, serie a puntate col voto A/B
   storia: profondo
 
 tipi:

@@ -247,6 +247,21 @@ export const RICETTE = {
   tuMatrimonio: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
     sopra: { tipo: 'giacca', colore: '#2c3e6b', colore2: '#ffffff', stampa: null, bottoni: 'tutti' }, sotto: { tipo: 'pantaloni', colore: '#2c3e6b' },
     scarpe: { tipo: 'stivali', colore: '#1d1410' } },
+  // 2026-12-15, serie a puntate "La cena dai genitori di lei" (voto A/B): le due scelte addosso a te, con la stessa
+  // faccia del "tu" di casa (felpa grigia). A = giacca blu, cravatta bordeaux, pantaloni del completo e scarpe di pelle;
+  // B = camicia bianca, jeans scuri e sneaker bianche pulite. Giulia, e suo padre il sarto (gilet, metro, occhiali).
+  tuCravatta: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'giacca', colore: '#22314f', colore2: '#ffffff', stampa: null, bottoni: 'sopra', cravatta: '#8a1f2b' }, sotto: { tipo: 'pantaloni', colore: '#22314f' },
+    scarpe: { tipo: 'stivali', colore: '#3a2216' } },
+  tuCamicia: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'camicia', colore: '#f7f6f2', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'jeans', colore: '#24324f' },
+    scarpe: { tipo: 'sneaker', colore: '#f7f7f7', colore2: '#f7f7f7' } },
+  giulia: { pelle: 1, capelli: 'lunghi', colCapelli: '#3a2618', occhi: 'ciglia', sopracciglia: 'sottili',
+    sopra: { tipo: 'maglione', colore: '#e9a3b4', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'jeans', colore: '#3e5f95' },
+    scarpe: { tipo: 'sneaker', colore: '#f7f7f7', colore2: '#e9a3b4' }, accessori: ['orecchini'] },
+  padreGiulia: { pelle: 1, capelli: 'corti', colCapelli: '#b9b9b9', occhi: 'sottili', sopracciglia: 'folte',
+    sopra: { tipo: 'camicia', colore: '#e8eef6', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'pantaloni', colore: '#3b3f4a' },
+    scarpe: { tipo: 'stivali', colore: '#2a1b14' }, accessori: ['occhiali'] },
   zioSarto: { pelle: 0, capelli: 'corti', colCapelli: '#9a9a9a', occhi: 'sottili', sopracciglia: 'folte',
     sopra: { tipo: 'giacca', colore: '#6b4a32', colore2: '#f4f1ea', stampa: null, bottoni: 'sopra' }, sotto: { tipo: 'pantaloni', colore: '#3b2c22' },
     scarpe: { tipo: 'stivali', colore: '#2a1b14' }, accessori: ['occhiali'] },

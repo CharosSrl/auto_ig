@@ -48,7 +48,7 @@ resa: {resa}              # 3d (modella Cintre e preset) | 2d (grafica a schede)
 cta: ""                   # vuoto = niente CTA (Antonio, 2026-12-08); se scritta, viene aggiunta come ultima frase
 mascotte: false           # modella Cintre (3D/2D): true SOLO se Antonio la chiede
 narratore: false          # la gruccia narratrice: true SOLO se Antonio la chiede (2026-11-29) | {{lato: sinistra}}
-presentatore: true        # 3D: la mascotte Felpa che racconta in basso a sinistra (2026-12-08) | false | {{modello: rocchetto}}
+presentatore: false       # la mascotte Felpa: tolta per sempre (2026-12-15), true SOLO se Antonio la chiede
 
 # Video sotto la voce: scena three.js (testo | oggetto | particelle | schede2d | ...) e colori
 scena: {scena}

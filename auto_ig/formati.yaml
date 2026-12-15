@@ -153,6 +153,28 @@ formati:
           - "La risposta arriva solo dopo il conto (3-5 s di suspense dalla fine della domanda): è ciò che tiene fino alla fine. Durata totale sotto i 30 s."
           - "Domanda e opzioni leggibili a schermo anche senza audio; niente testo sotto il 58% dell'altezza (lì vanno i sottotitoli)."
 
+  # Antonio, 2026-12-15: "per me va bene la serie a puntate… questo deve essere praticamente un format a parte".
+  # Dallo short di @paralisisaldormir ("El taxímetro", 8 parti): ogni parte si ferma sul momento più alto con due
+  # scelte A/B sull'abbinamento, chi guarda vota nei commenti, la parte dopo segue la scelta che vince. Solo 3D.
+  serie:
+    nome: Serie a puntate
+    scopo: "Una storia di vestiti a puntate: ogni parte chiude su un bivio A/B da votare nei commenti."
+    durata: [15, 25]
+    struttura:
+      - {ruolo: gancio,   guida: "Ti mette dentro la scena nel momento peggiore, con l'ansia (tempo, persona da conoscere), senza mostrare cosa ti metterai."}
+      - {ruolo: attesa,   guida: "La posta in gioco cresce (un messaggio, una persona che giudica)."}
+      - {ruolo: rehook,   guida: "La svolta che complica: \"Solo che suo padre fa il sarto…\""}
+      - {ruolo: attesa,   guida: "Il tempo stringe, le due scelte sono pronte."}
+      - {ruolo: risposta, guida: "IL BIVIO: \"A, …. B, …. Tu che scegli?\" Le scelte si vedono dentro la scena (due avatar vestiti A e B, lavagnette con la lettera). Dalla parte 2: com'è andata con la scelta votata, la regola, e il nuovo bivio."}
+    cta: ""
+    cta_azione: segui_like
+    hashtag: "#cintre #outfit #stile #serie"
+    rese:
+      3d:
+        scene: [blocchi3d]
+        ricetta:
+          - "Copione: formato serie, filone serie, serie: {titolo, parte, scelte: {A, B}}, dalla parte 2 votato. Il bivio è l'unica chiusura con domanda ammessa."
+          - "Niente scritte sopra il video (2026-12-15): messaggi sul telefono 3D, post-it e lavagnette dentro la scena."
   curiosita:
     nome: Curiosità
     scopo: "\"Lo sapevi?\" di moda: fatti storici o pratici veri e sorprendenti, in serie numerata."

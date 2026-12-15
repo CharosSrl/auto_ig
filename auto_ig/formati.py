@@ -122,9 +122,9 @@ MODELLI_PRESENTATORE = ("felpa", "rocchetto", "cartellino")
 
 def presentatore(data: dict) -> str:
     """Il presentatore 3D: la mascotte che racconta dall'angolo in basso a sinistra (Antonio, 2026-12-08, dopo lo studio
-    di Paglietta: "la felpa… collegala ai reel veri"). C'è di base nei reel 3D a blocchi; `presentatore: false` nella
-    richiesta lo toglie, `presentatore: {modello: rocchetto}` cambia mascotte. -> nome del modello, "" se non c'è."""
-    pr = data.get("presentatore", True)
+    di Paglietta). Dal 2026-12-15 è spenta di base, per sempre (Antonio: "rimuoviamo anche il robot, che fa da mascotte.
+    Per sempre"): torna solo con `presentatore: true` nella richiesta, se Antonio la chiede. -> modello, "" se non c'è."""
+    pr = data.get("presentatore", False)
     if scena(data) != "blocchi3d" or pr is False or pr is None:
         return ""
     return str(pr.get("modello") or "felpa") if isinstance(pr, dict) else "felpa"
