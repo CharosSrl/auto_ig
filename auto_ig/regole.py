@@ -10,7 +10,7 @@ esplicitamente; per cambiarla si cambia il codice e glielo si dice.
 - suoni: effetti e base sempre accesi;
 - voce: maschile a 1.0, con ElevenLabs v3 (Corrado Noventa dal 2026-12-04) e un tono per battuta (dal 2026-12-01; riserve gemini-charon e chirp3-charon) (Antonio, 2026-11-25: "una voce maschile, anche più calma, che deve scandire
   bene ogni parola"; poi "metti la voce a 1x… troppo meccanico"; prima Aoede a 1.2). La dice la gruccia narratrice;
-- durata: sotto i 25 s (controllata dopo la voce, prima del render);
+- durata: sotto i 25 s, la serie sotto i 75 s (controllata dopo la voce, prima del render);
 - attacco: la voce parla già al fotogramma 0 (≤ 0,15 s) e all'inizio non c'è nessun boom/impatto (Antonio, 2026-11-23:
   "appena comincia il video, la voce deve star quasi già parlando. Evita di fare quel boom iniziale").
 La varietà dei formati è un avviso: se gli ultimi reel hanno tutti lo stesso formato, va proposto altro.
@@ -94,9 +94,13 @@ def errori(data: dict) -> list[str]:
     return errs
 
 
+MAX_SECONDI_FORMATO = {"serie": 75.0}   # Antonio, 2026-12-16: la serie "la puoi fare più lunga… più tranquillo"
+
+
 def errore_durata(data: dict, secondi: float) -> str | None:
-    if si_applica(data) and secondi > MAX_SECONDI:
-        return (f"il reel dura {secondi:.1f} s, oltre {MAX_SECONDI:.0f} s: accorcia le frasi o togli l'ultima "
+    mx = MAX_SECONDI_FORMATO.get(data.get("formato"), MAX_SECONDI)
+    if si_applica(data) and secondi > mx:
+        return (f"il reel dura {secondi:.1f} s, oltre {mx:.0f} s: accorcia le frasi o togli l'ultima "
                 "(la voce resta a 1.0: non velocizzarla)")
     return None
 

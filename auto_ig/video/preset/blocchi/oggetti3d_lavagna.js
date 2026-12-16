@@ -1,6 +1,6 @@
 // PRESET blocchi — superfici su cui la scritta SI SCRIVE mentre la voce la dice (2026-12-08, short di Einstein:
 // Antonio "scritte sulla lavagna… ogni scena quanto debba essere curata"; regola 18-scene-curate).
-//   {tipo:'lavagna', stile:'lavagna'|'bianca'|'postit'|'foglio', righe:['9 × 1 = 9', …], gia: 0, w, h, piedi: true,
+//   {tipo:'lavagna', stile:'lavagna'|'bianca'|'postit'|'foglio'|'invito', righe:['9 × 1 = 9', …], gia: 0, w, h, piedi: true,
 //    colore (inchiostro), azioni:[{parola, fai:'scrivi', riga, durata} | {parola, fai:'cerchia', riga, colore}]}
 //   - lavagna: verde col gesso e la cornice di legno; bianca: lavagnetta col pennarello; postit: foglietto giallo;
 //     foglio: pagina di quaderno a righe. `piedi` (lavagna e bianca) la mette su un cavalletto, se no sta appesa.
@@ -19,6 +19,7 @@ const STILI = {
   lavagna: { fondo: '#2f5a45', inchiostro: '#f3f1e4', cornice: '#8a5a3a', gesso: true, w: 6, h: 3.6, cerchio: '#ffe27a' },
   bianca:  { fondo: '#f7f8f6', inchiostro: '#1f3f9a', cornice: '#b9bec4', gesso: false, w: 5, h: 3.2, cerchio: '#e5322d' },
   postit:  { fondo: '#ffe26b', inchiostro: '#26212a', cornice: null, gesso: false, w: 1.5, h: 1.5, cerchio: '#e5322d' },
+  invito:  { fondo: '#fbf5e6', inchiostro: '#7a5a1e', cornice: '#c9a54a', gesso: false, w: 2.4, h: 1.7, cerchio: '#e5322d', biglietto: true },   // partecipazione di nozze (serie, parte 2)
   foglio:  { fondo: '#fbfaf5', inchiostro: '#253a8c', cornice: null, gesso: false, w: 2.1, h: 2.8, cerchio: '#e5322d', righe: true },
 };
 
@@ -78,7 +79,7 @@ export function lavagna(THREE, d) {
   const retro = new THREE.Mesh(new THREE.BoxGeometry(W0 + (st.cornice ? 0.3 : 0), H0 + (st.cornice ? 0.3 : 0), sp),
     plastica(THREE, st.cornice || tono(st.fondo, -0.08)));
   retro.castShadow = true; g.add(retro); sup.position.z = sp / 2 + 0.012;
-  if (st.cornice) {
+  if (st.cornice && !st.biglietto) {
     const vas = new THREE.Mesh(new THREE.BoxGeometry(W0 * 0.9, 0.12, 0.3), plastica(THREE, st.cornice));   // vaschetta dei gessetti
     vas.position.set(0, -H0 / 2 - 0.12, 0.18); g.add(vas);
     const ge = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.4, 10), plastica(THREE, st.gesso ? '#fbfbf2' : '#1f3f9a'));
@@ -103,7 +104,7 @@ export function lavagna(THREE, d) {
     punto: new THREE.Vector3(0, su, 0),
     aggiorna(lt, t) {
       const [x, y, z] = d.dove || [0, 0, 0];
-      g.position.set(x, (y ?? 0) + su, z); g.rotation.y = d.ry ?? 0; g.scale.setScalar(d.scala ?? 1);
+      g.position.set(x, (y ?? 0) + su, z); g.rotation.y = d.ry ?? 0; g.rotation.x = d.rx ?? 0; g.scale.setScalar(d.scala ?? 1);
       const vis = righe.map((s, i) => (i < (d.gia ?? 0) ? s.length : 0));
       let cerchio = null;
       for (const a of d.azioni || []) {

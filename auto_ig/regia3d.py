@@ -93,7 +93,8 @@ SUONO_TIPO_ENTRA = {("rivista", "cade"): "carta", ("cartellino", "pop"): "cassa"
 SUONO_POSA = {"salta": "boing", "strappa": "strappo"}
 # numero e barra che si riempiono: `pozione` (Antonio 2026-12-07: la salita "dà fastidio", vuole il sorso dello
 # shieldino di Fortnite; quello è protetto, `pozione` è nostro, sintetizzato in auto_ig/sfx/pozione.py)
-SUONO_GRAFICA = {"numero": "pozione", "parola": "timbro", "barra": "pozione"}   # grafiche3d.js (2026-12-06)
+SUONO_GRAFICA = {"numero": "pozione", "parola": "timbro", "barra": "pozione", "scelta": "swish"}   # scelta: card A/B della serie (2026-12-16)
+   # grafiche3d.js (2026-12-06)
 ARRIVO_NUMERO = "ding"                                     # il numero arriva: un colpo secco
 LIV_GRAFICA = 2.2                                          # la salita sotto la voce a 0,8 e 1,5 non si sentiva (-17, -15 dB)
 LIV_DEFAULT = 0.8                                          # i suoni scritti nel copione restano un filo davanti
@@ -144,6 +145,8 @@ def suoni(righe: list, sentences: list) -> list[tuple[float, str, dict]]:
             else:
                 ev.append((round(t, 3), n["suono"], o))
         for g in sc.get("grafiche") or []:
+            if g.get("tipo") == "scelta" and g.get("vinta") is not None and g.get("suono") is not False:
+                ev.append((round(inizi[i] + float(g.get("al", 0)) + float(g["vinta"]), 3), "conferma", {"liv": LIV_DEFAULT}))
             if g.get("tipo") == "numero" and "al" in g and g.get("suono") is not False:
                 t = round(inizi[i] + float(g["al"]) + float(g.get("durata", 1.4)), 3)
                 if all(abs(t - x[0]) >= 0.15 for x in ev):          # se c'è già un colpo lì, l'arrivo tace

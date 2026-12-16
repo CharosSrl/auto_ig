@@ -97,8 +97,10 @@ def valida(data: dict) -> list[str]:
         errs.append(f"presentatore: true | false | {{modello: {'|'.join(MODELLI_PRESENTATORE)}}} (la mascotte 3D che racconta)")
     gancio = (data.get("copione") or [None])[0]
     testo = gancio.get("testo", "") if isinstance(gancio, dict) else str(gancio or "")
-    if len(testo.split()) > MAX_PAROLE_HOOK and not testo.startswith("["):     # "[gancio] ..." = segnaposto
-        errs.append(f"hook troppo lungo ({len(testo.split())} parole, max {MAX_PAROLE_HOOK}): l'hook va detto in 3 s")
+    # nella serie il gancio porta anche il voto ("Ha vinto la B: … e …"): 20 parole (2026-12-16, scrittura/regole.json)
+    mx = 20 if data.get("formato") == "serie" else MAX_PAROLE_HOOK
+    if len(testo.split()) > mx and not testo.startswith("["):     # "[gancio] ..." = segnaposto
+        errs.append(f"hook troppo lungo ({len(testo.split())} parole, max {mx}): l'hook va detto in 3 s")
     try:
         azione_cta(data)
     except ValueError as e:

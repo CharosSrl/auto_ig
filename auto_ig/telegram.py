@@ -99,21 +99,37 @@ def testo_caption(caption: str) -> str:
     return f"{istruzioni}\n\n<pre>{html.escape(caption)}</pre>"
 
 
+def _compatta(video: Path, mb: float = MAX_MB * 0.9) -> Path:
+    """Copia ricompressa sotto il limite dei bot (video.telegram.mp4 accanto all'originale), bitrate dalla durata."""
+    import subprocess
+    out = video.with_name(video.stem + ".telegram.mp4")
+    dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(video)],
+                               capture_output=True, text=True, check=True).stdout.strip())
+    kbps = int(mb * 8000 / dur) - 160                     # 160 kbps lasciati all'audio
+    subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", str(video), "-c:v", "libx264", "-preset", "slow",
+                    "-b:v", f"{kbps}k", "-maxrate", f"{int(kbps * 1.3)}k", "-bufsize", f"{kbps * 2}k",
+                    "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out)], check=True)
+    if out.stat().st_size / 1e6 > MAX_MB:
+        raise TelegramError(f"{video.parent.parent.name}: anche compresso il video supera {MAX_MB} MB")
+    return out
+
+
 def manda(cartella: Path, post=requests.post) -> dict:
     """Manda video e caption. -> {"video": message_id, "caption": message_id}."""
     data = richieste.load(cartella)
     o = richieste.outputs(cartella)
     if not o["mp4"].exists():
         raise TelegramError(f"{cartella.name}: video non ancora generato")
-    mb = o["mp4"].stat().st_size / 1e6
+    video = o["mp4"]
+    mb = video.stat().st_size / 1e6
     if mb > MAX_MB:
-        raise TelegramError(f"{cartella.name}: il video pesa {mb:.0f} MB, i bot ne mandano al massimo {MAX_MB}")
+        video = _compatta(video)     # 2026-12-16: la serie da 60 s pesava 61 MB; l'originale per Instagram resta intatto
     caption = richieste.caption_pubblica(data)
     if len(caption) > 4000:          # sendMessage: 4096 caratteri, con margine per le istruzioni
         raise TelegramError(f"{cartella.name}: caption di {len(caption)} caratteri, troppo lunga per un messaggio")
     token, chat = _token(), _chat()
     titolo = data.get("titolo") or cartella.name
-    with open(o["mp4"], "rb") as v:      # niente thumbnail: Telegram la vuole ≤320 px e <200 kB, la fa da solo
+    with open(video, "rb") as v:      # niente thumbnail: Telegram la vuole ≤320 px e <200 kB, la fa da solo
         msg = _call("sendVideo", {"chat_id": chat, "caption": f"🎬 {titolo}"[:1024], "supports_streaming": "true",
                                   "width": 1080, "height": 1920},
                     {"video": ("video.mp4", v, "video/mp4")}, token=token, post=post)

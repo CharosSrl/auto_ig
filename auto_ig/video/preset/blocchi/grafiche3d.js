@@ -10,11 +10,15 @@
 //    600 + " milioni", non 600000000 (le cifre lunghe che girano non si leggono); "testo" = come appare all'arrivo
 //   {"tipo": "parola", "parola": "soldo", "testo": "0 €", "colore": "#ff3b3b"}   timbro che sbatte e trema
 //   {"tipo": "barra", "parola": "...", "voci": [{"testo": "Lui", "valore": 1}, {"testo": "Converse", "valore": 100}]}
+//   {"tipo": "scelta", "lettera": "B", "testo": "Jeans, camicia bianca e sneakers", "y": 0.45, "vinta": 0.6, "persa": 0.6}
+//    la card del voto nella serie (2026-12-16, Antonio: "non è qualcosa di superfluo ma funzionale"): pannello scuro con
+//    le strisce di sicurezza gialle e nere, lettera grande (A rossa, B azzurra) e la scelta. `vinta` = s dopo l'uscita in
+//    cui si accende col bordo giallo e la spunta ✓; `persa` = s dopo cui si spegne e si fa grigia.
 //   comuni: "fino" (s dopo la partenza in cui esce; di base resta fino alla fine della frase), "y" (0..1 dell'altezza)
 // Suoni: regia3d.py dà a ogni grafica il suo (salita per numero e barra, timbro per parola, ding all'arrivo del numero).
 import { W, H, FONT, clamp, easeOut, pop } from '../grafica2d.js';
 
-export const TIPI_GRAFICA = ['numero', 'parola', 'barra'];
+export const TIPI_GRAFICA = ['numero', 'parola', 'barra', 'scelta'];
 const INCHIOSTRO = '#1b0f14', CX = W * (0.12 + 0.83) / 2, LARGO = W * 0.66;
 
 const fmt = (n, dec = 0) => {
@@ -131,7 +135,47 @@ function barra(ctx, g, k, t) {
   });
 }
 
-const DISEGNA = { numero, parola, barra };
+// card del voto A/B nella serie (studio @paralisisaldormir, 2026-12-16): entra di lato con una molla
+function strisce(ctx, x, y, w, h) {
+  ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip();
+  ctx.fillStyle = '#ffcc1f'; ctx.fillRect(x, y, w, h); ctx.fillStyle = '#16161a';
+  for (let i = -h; i < w + h; i += 34) { ctx.beginPath(); ctx.moveTo(x + i, y + h); ctx.lineTo(x + i + 17, y + h); ctx.lineTo(x + i + 17 + h, y); ctx.lineTo(x + i + h, y); ctx.closePath(); ctx.fill(); }
+  ctx.restore();
+}
+function scelta(ctx, g, k, t) {
+  const w = W * 0.78, h = 250, x = W * 0.11, y = H * (g.y ?? 0.4) - h / 2;
+  const e = clamp(k / 0.35), dx = (1 - easeOut(e)) * (g.lettera === 'B' ? 1 : -1) * W * 0.9;
+  const kv = g.vinta != null ? clamp((k - g.vinta) / 0.25) : 0, kp = g.persa != null ? clamp((k - g.persa) / 0.3) : 0;
+  const s = 1 + 0.07 * kv * Math.exp(-Math.max(0, k - g.vinta - 0.25) * 6);
+  ctx.save(); ctx.globalAlpha = clamp(k / 0.12) * (1 - 0.55 * kp);
+  ctx.translate(x + w / 2 + dx, y + h / 2); ctx.scale(s, s); ctx.translate(-w / 2, -h / 2);
+  ctx.fillStyle = 'rgba(0,0,0,0.45)'; ctx.fillRect(10, 12, w, h);                         // ombra
+  ctx.fillStyle = kp > 0 ? '#3a3a40' : '#1d1f27'; ctx.fillRect(0, 0, w, h);
+  strisce(ctx, 0, 0, w, 22); strisce(ctx, 0, h - 22, w, 22);
+  if (kv > 0) { ctx.lineWidth = 12; ctx.strokeStyle = `rgba(255,214,40,${kv})`; ctx.strokeRect(-6, -6, w + 12, h + 12); }
+  const colL = kp > 0 ? '#8a8a90' : g.lettera === 'B' ? '#3fa9ff' : '#ff3b3b';
+  ctx.font = FONT(150, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.lineWidth = 16; ctx.strokeStyle = INCHIOSTRO; ctx.strokeText(g.lettera || 'A', 105, h / 2 + 6);
+  ctx.fillStyle = colL; ctx.fillText(g.lettera || 'A', 105, h / 2 + 6);
+  // la scelta su una o due righe, sempre dentro
+  const testo = String(g.testo || ''), maxW = w - 250; let px = 56, righe;
+  for (;;) {
+    ctx.font = FONT(px, 900); righe = []; let r = '';
+    for (const p of testo.split(' ')) { const pr = r ? r + ' ' + p : p; if (ctx.measureText(pr).width > maxW && r) { righe.push(r); r = p; } else r = pr; }
+    righe.push(r); if (righe.length <= 2 || px <= 34) break; px -= 4;
+  }
+  ctx.textAlign = 'left'; ctx.fillStyle = kp > 0 ? '#b8b8be' : '#ffffff';
+  righe.forEach((r, i) => ctx.fillText(r, 205, h / 2 + (i - (righe.length - 1) / 2) * px * 1.15));
+  if (kv > 0) {                                                                                   // spunta ✓
+    const cx = w - 10, cy = 10, R = 46 * pop(kv);
+    ctx.fillStyle = '#ffd628'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.fill();
+    ctx.lineWidth = 6; ctx.strokeStyle = INCHIOSTRO; ctx.stroke();
+    ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(cx - R * 0.45, cy); ctx.lineTo(cx - R * 0.1, cy + R * 0.35); ctx.lineTo(cx + R * 0.5, cy - R * 0.35); ctx.stroke();
+  }
+  ctx.restore(); ctx.globalAlpha = 1;
+}
+
+const DISEGNA = { numero, parola, barra, scelta };
 
 // lt = secondi dall'inizio della frase, dur = durata della frase, t = tempo assoluto (per i movimenti continui)
 // Dove stanno: in fondo alla scena, appena sopra i sottotitoli (71-82 % dal 2026-12-08), che prima erano al centro.

@@ -14,6 +14,8 @@
     "conto",
     "domanda"
   ],
+  "_per_formato": "Antonio, 2026-12-16, sulla serie a puntate A/B: 'la puoi fare più lunga, così non sei costretto ad avere discorsi brevi… puoi andare più tranquillo'. Le serie virali studiate (@paralisisaldormir) durano 90-110 s.",
+  "per_formato": {"serie": {"battute": {"min": 4, "max": 18}, "parole": {"totale_max": 190, "gancio_max": 20}, "secondi": {"max": 75.0, "margine": 68.0}}},
   "battute": {
     "min": 4,
     "max": 7

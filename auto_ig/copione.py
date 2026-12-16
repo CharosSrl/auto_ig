@@ -28,7 +28,7 @@ NOME = "copione.json"
 
 
 # ritmo e riempimento dei reel 3D (scrittura/regole/16-ritmo-e-riempimento.md, Antonio 2026-12-06)
-GRAFICHE_3D = ("numero", "parola", "barra")                     # = preset/blocchi/grafiche3d.js TIPI_GRAFICA
+GRAFICHE_3D = ("numero", "parola", "barra", "scelta")                     # = preset/blocchi/grafiche3d.js TIPI_GRAFICA
 PIANI_STRETTI = ("primoPiano", "mezzoBusto", "dettaglio", "quinta", "dalBasso")
 QUOTA_STRETTI = 0.5
 MAX_STACCHI = 3                                                 # inquadrature per frase: oltre, cambi troppo rapidi
@@ -157,6 +157,9 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
     """(errori, avvisi). Errori = il copione va riscritto (il build si ferma). Avvisi = da valutare e dire ad Antonio.
     cta_fissa=False: video già fatto (CTA fissa 2026-11-22, campo scalpore 2026-11-24): le regole nuove sono solo avvisi."""
     r = regole()
+    # soglie diverse per formato (2026-12-16, Antonio sulla serie: "la puoi fare più lunga… puoi andare più tranquillo")
+    for k, v in ((r.get("per_formato") or {}).get(c.get("formato")) or {}).items():
+        r[k] = {**r[k], **v} if isinstance(v, dict) and isinstance(r.get(k), dict) else v
     errs = _schema(c, r)
     if errs:
         return errs, []
@@ -318,11 +321,15 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
         for gr in grafiche:
             if gr.get("tipo") not in GRAFICHE_3D:
                 errs.append(f"grafica '{gr.get('tipo')}' sconosciuta ({' | '.join(GRAFICHE_3D)}) (12-regia)")
-        if grafiche:
-            # Antonio, 2026-12-15: "rimuoviamo tutte le cose a schermo, le scritte che escono… per sempre". Le scritte
-            # stanno solo dentro la scena (lavagna, telefono, cartelli): a schermo restano i sottotitoli.
-            errs.append("grafiche a schermo (numero | parola | barra): dal 2026-12-15 niente scritte che escono sopra "
-                        "la scena; scrivi dentro il mondo 3D (lavagna, telefono, cartello) (16-ritmo)")
+        # Antonio, 2026-12-15: "rimuoviamo tutte le cose a schermo, le scritte che escono… per sempre"; poi, 2026-12-16,
+        # sulle card A/B della serie: "non è qualcosa di superfluo ma funzionale, usiamole le vignette ma solo quando
+        # sono funzionali al video". La card `scelta` (il voto) va sempre bene; le altre solo con il campo `funzione`
+        # che dice perché senza quella grafica il video non si capisce. Il resto delle scritte sta dentro la scena.
+        superflue = [gr for gr in grafiche if gr.get("tipo") != "scelta" and len(str(gr.get("funzione") or "").split()) < 5]
+        if superflue:
+            errs.append("grafica sopra il video senza 'funzione': dal 2026-12-15 le vignette a schermo si usano solo se "
+                        "servono a capire il video (la card 'scelta' del voto A/B sì); scrivi nel campo 'funzione' perché "
+                        "serve, oppure metti la scritta dentro il mondo 3D (lavagna, telefono, cartello) (16-ritmo)")
         camere = [c for x in s3s for c in ((x.get("camere") or []) or ([x["camera"]] if isinstance(x.get("camera"), dict) else []))
                   if isinstance(c, dict)]
         stretti = [c for c in camere if c.get("tipo") in PIANI_STRETTI]
@@ -459,7 +466,7 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
         av.append(f"durata stimata {sec:.1f} s: la voce vera può durare fino a 4 s in più, sopra i "
                   f"{r['secondi']['margine']:.0f} s conviene accorciare prima del build (05-ritmo)")
     elif tot > P["totale_max"]:
-        av.append(f"{tot} parole in tutto: rischi di superare i 25 s (05-ritmo)")
+        av.append(f"{tot} parole in tutto: rischi di superare i {r['secondi']['max']:.0f} s (05-ritmo)")
     # frasi chiare (15-frasi-chiare; Antonio, 2026-12-04: "scritto male, pensato peggio… storia lineare")
     FC = r.get("frasi_chiare")
     if FC:

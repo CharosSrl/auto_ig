@@ -62,14 +62,24 @@ quando arrivano i numeri si confrontano i due.
   un ragazzo italiano di 16 anni.
 
 ## La serie a puntate col voto A/B (Antonio 2026-12-15: "per me va bene la serie a puntate")
-Dallo short di @paralisisaldormir (serie "El taxímetro", 8 parti, 22 milioni di views): la storia si spezza in parti
-da < 25 s, ognuna si ferma sul momento più alto con **due scelte sull'abbinamento** (A / B) e chi guarda vota nei
-commenti; la parte dopo segue la scelta che ha vinto e lì si impara la regola.
+Dallo short di @paralisisaldormir (serie "El taxímetro", 8 parti, 22 milioni di views): la storia si spezza in parti,
+ognuna si ferma sul momento più alto con **due scelte** (A / B) e chi guarda vota nei commenti; la parte dopo segue la
+scelta che ha vinto e lì si impara la regola. Studio di come aprono e chiudono: `scrittura/studi/2026-12-16-serie-ab-come-aprono.md`.
 - **Formato a parte** (Antonio: "deve essere praticamente un format a parte"): `reel nuovo "…" --formato serie`.
+- **Più lunga e calma** (Antonio 2026-12-16: "la puoi fare più lunga… puoi andare più tranquillo"): 30-75 s, fino a 18
+  battute, gancio fino a 20 parole. Racconto in seconda persona al presente ("suoni il campanello", "ti gira intorno"),
+  frasi corte e concrete, un fatto nuovo ogni 3-5 s.
 - Copione: `formato: serie`, `filone: serie`, `serie: {titolo, parte, scelte: {A, B}}`, dalla parte 2 `votato: "A"|"B"`. Solo nella
-  serie l'ultima battuta può chiudere con "Tu che scegli?" (il controllo della chiusura si spegne).
+  serie l'ultima battuta può chiudere con la domanda ("E adesso che fai? La A, … O la B, …").
+- **Dalla parte 2 niente riassunto**: si apre con la card del voto (la vincente si accende con la spunta) e la voce
+  "Ha vinto la B: [l'azione scelta]… e [una botta nuova]" nella stessa frase. Così chi ha votato è pagato subito e
+  parte un mistero nuovo.
+- Il bivio è fatto di **due azioni tue in un momento di tensione** legate al vestirsi (metti l'abito che hai o chiedi
+  aiuto al sarto), non due capi da catalogo.
 - La parte 1 non mostra mai il vestito scelto prima del bivio; il `segreto` è la regola che si svela nella parte dopo.
-- Le scelte si vedono **dentro la scena**: due avatar vestiti A e B con la lettera su una lavagnetta, mai scritte sopra.
+- **Card A/B sopra il video** (Antonio 2026-12-16: "non è qualcosa di superfluo ma funzionale"): grafica
+  `{"tipo": "scelta", "lettera": "A", "testo": "…", "parola": "…", "y": 0.47, "vinta": 0.7 | "persa": 0.7}`, e le
+  scelte si vedono anche dentro la scena (gli avatar vestiti A e B).
 - Caption: "Parte N di …", le due scelte in chiaro e "scegli tu nei commenti: la parte dopo segue la scelta che vince".
 
 ## Il tema: tu in prima persona (Antonio 2026-12-07, vale da qui in poi)
@@ -156,9 +166,11 @@ Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" co
   avvicinano da soli (non serve `dist`).
 - **Mai uno schermo con poco da guardare**: per ogni frase "cosa c'è di interessante adesso?". Se è un omino in una
   stanza: primo piano, dettaglio, un oggetto che entra o una scritta che si scrive nella scena.
-- **Niente grafiche sopra il video** (Antonio 2026-12-15: "rimuoviamo tutte le cose a schermo, le scritte che
-  escono… per sempre"): `grafiche` fa fermare il controllo. Il numero o la parola forte si scrivono dentro la scena
-  (lavagna, post-it, `telefono` con la chat, cartello, insegna); sopra il video restano solo i sottotitoli.
+- **Vignette sopra il video solo se funzionali** (Antonio 2026-12-15: "rimuoviamo tutte le cose a schermo, le scritte
+  che escono… per sempre"; 2026-12-16: "usiamole le vignette ma solo quando sono funzionali al video"): la card
+  `scelta` del voto A/B va sempre bene; ogni altra grafica vuole il campo `funzione` (perché senza non si capisce),
+  se no il controllo si ferma. Di base il numero o la parola si scrivono dentro la scena (lavagna, post-it,
+  `telefono` con la chat, cartello, insegna).
 - **Crea sempre qualcosa di nuovo** (set, oggetto, posa, grafica, movimento di camera) e dillo nel resoconto; si
   riusa solo quando serve davvero.
 - Avvisi del build da sistemare: "stacco rapido", "camera ferma", "scena vuota", "coperto".

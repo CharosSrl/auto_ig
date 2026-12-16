@@ -257,9 +257,14 @@ class RitmoTest(unittest.TestCase):
         stretti = [{"tipo": "mezzoBusto", "chi": "tu"}, {"tipo": "primoPiano", "chi": "tu"}]
         av = " | ".join(copione.controlla(self.copione3d(stretti))[1])
         self.assertNotIn("piani stretti", av)
-        # Antonio, 2026-12-15: niente scritte che escono sopra la scena, per sempre
+        # Antonio, 2026-12-15: niente scritte che escono sopra la scena; 2026-12-16: le vignette solo se funzionali
         errs = " | ".join(copione.controlla(self.copione3d(stretti, [{"tipo": "numero", "parola": "x", "a": 3}]))[0])
-        self.assertIn("grafiche a schermo", errs)
+        self.assertIn("senza 'funzione'", errs)
+        errs = " | ".join(copione.controlla(self.copione3d(stretti, [{"tipo": "numero", "parola": "x", "a": 3,
+                                                                       "funzione": "senza il numero non si capisce quanto costa"}]))[0])
+        self.assertNotIn("senza 'funzione'", errs)
+        errs = " | ".join(copione.controlla(self.copione3d(stretti, [{"tipo": "scelta", "lettera": "A", "testo": "giacca"}]))[0])
+        self.assertNotIn("senza 'funzione'", errs)
 
     def test_serie_chiude_sul_bivio(self):
         c = buono()

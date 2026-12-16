@@ -149,12 +149,16 @@ in 8 parti da 22 milioni di views): la storia si spezza in parti, ogni parte si 
 scelte A/B sull'abbinamento** e chi guarda vota nei commenti; la parte dopo segue la scelta che vince. È un **formato a parte** (`formato: serie` in `formati.yaml`, fuori dall'alternanza
 `errore-tu`/`famosi`; `reel nuovo "…" --formato serie`). Nel copione `formato: serie`, `filone: serie` e `serie: {titolo, parte, scelte: {A, B}}` (dalla parte 2 anche `votato`): solo qui l'ultima frase può
 chiedere "Tu che scegli?". Le scelte si vedono dentro la scena (due avatar vestiti A e B con la lettera su una
-lavagnetta), mai scritte sopra il video. Prima serie: `richieste/2026-12-16-serie-cena-dai-genitori-lei-3d`.
+lavagnetta) e con le card A/B sopra il video (grafica `scelta`, Antonio 2026-12-16: "non è qualcosa di superfluo ma
+funzionale"). **Dal 2026-12-16 la serie dura 30-75 s** ("la puoi fare più lunga… puoi andare più tranquillo"), in seconda
+persona al presente; dalla parte 2 niente riassunto: card del voto vinto e "Ha vinto la B: … e [botta nuova]"
+(studio `scrittura/studi/2026-12-16-serie-ab-come-aprono.md`). Prima serie: `richieste/2026-12-16-serie-cena-dai-genitori-lei-3d`.
 
 ## Niente scritte a schermo, niente mascotte (Antonio, 2026-12-15: "rimuoviamo tutte le cose a schermo, le scritte che escono, rimuoviamo anche il robot… per sempre")
 
-Sopra il video restano **solo i sottotitoli**. Le grafiche che uscivano sopra la scena (`grafiche`: numero che sale,
-parola che sbatte, barra) sono vietate: `copione controlla` si ferma. Le scritte stanno dentro il mondo 3D (lavagna,
+Sopra il video restano i sottotitoli e **solo le vignette funzionali** (Antonio, 2026-12-16: "usiamole le vignette ma
+solo quando sono funzionali al video"): la card `scelta` del voto A/B; ogni altra grafica (numero, parola, barra) vuole
+il campo `funzione` che dice perché serve, se no `copione controlla` si ferma. Le scritte stanno dentro il mondo 3D (lavagna,
 post-it, telefono con la chat, cartelli, insegne). La Felpa presentatore è spenta per sempre (torna solo se Antonio la
 chiede, `presentatore: true`).
 

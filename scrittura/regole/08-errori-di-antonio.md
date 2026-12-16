@@ -120,6 +120,15 @@ storia, qualcosa, sempre storytelling." Lezione: ogni reel parte da un argomento
 vestirti") e diventa una storia con protagonista, posto, svolta e figuraccia o rivincita (13-storytelling); i consigli
 stanno dentro la storia, mai in elenco.
 
+## 2026-12-16: la parte 2 "non mi convince"; vignette sì se funzionali, serie più lunga
+Sulla prima parte 2 (apriva con "Hai scelto B…", bivio abito blu o nero, 23 s): "non dico che non va bene, ma
+sicuramente non mi convince… cerca online come vengono fatti adesso questi video, come iniziano". Dallo studio delle
+serie di @paralisisaldormir: nessun riassunto, si apre col voto vinto e una botta nuova nella stessa frase, il bivio
+sono due azioni nel momento di tensione, 90-110 s. Poi, sulle card A/B: "non è qualcosa di superfluo ma funzionale,
+usiamole le vignette ma solo quando sono funzionali al video"; e sulla durata: "la puoi fare più lunga, così non sei
+costretto ad avere discorsi brevi… puoi andare più tranquillo". Lezione: card `scelta` sopra il video ammessa (altre
+grafiche solo col campo `funzione`); la serie dura 30-75 s ed è raccontata in seconda persona al presente.
+
 ## 2026-12-15: serie a puntate col voto, niente scritte sopra il video, niente mascotte
 Dopo lo studio di sei reel che aveva mandato (il più forte: @paralisisaldormir, 3D fatto da Claude, serie a puntate con
 due opzioni da votare): "Sì, per me va bene la serie a puntate… tenendo conto di tutto quello che hai visto. Quindi scene

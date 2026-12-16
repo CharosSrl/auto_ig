@@ -5,7 +5,7 @@
 import { boxTondo, plastica, tono, tela, rnd } from './geometria.js';
 import { Scritta } from './scritte.js';
 
-export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto', 'maui', 'sanfrancisco', 'spogliatoio', 'pagoda', 'colloquio', 'matrimonio', 'metgala'];
+export const AMBIENTI = ['citta', 'aula', 'cameretta', 'negozio', 'parco', 'tg', 'montagna', 'laboratorio', 'macro', 'quiz', 'nave', 'fabbrica', 'pista', 'bosco', 'base', 'parigi', 'ufficio', 'londra', 'kingston', 'newyork', 'deposito', 'palazzetto', 'maui', 'sanfrancisco', 'spogliatoio', 'pagoda', 'colloquio', 'matrimonio', 'metgala', 'casaLei'];
 
 function luci(THREE, scene, renderer, { cielo = '#9fd3ff', terra = '#7cbf5a', sole = 2.6, caldo = false } = {}) {
   renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
@@ -899,6 +899,126 @@ const COSTRUTTORI = {
     pianta(THREE, g, 15.8, -2.5, 1.2, 8); pianta(THREE, g, -16, 3, 1.0, 2); pianta(THREE, g, 2.2, -10.6, 0.9, 5);
     return { cielo: '#e6eef6' };
   },
+  // casa dei genitori di lei, di sera (2026-12-16, serie "La cena dai genitori di lei", parte 2): una stanza sola,
+  // a sinistra l'INGRESSO (porta d'entrata aperta sulla notte col lampione, attaccapanni coi cappotti, specchio tondo,
+  // mobiletto con la ciotola delle chiavi e l'abat-jour, scarpiera, passatoia rossa), a destra la SALA DA PRANZO
+  // (tavola apparecchiata con tovaglia, piatti, bicchieri, bottiglia, candele accese e pane, lampadario caldo,
+  // credenza con le foto di famiglia, finestra con le tende, quadri, piante). Sedie alte 1,5 come le panche dello
+  // spogliatoio, ma il seduto ha le gambe dritte in avanti a y 1,5-2,5 per 2 unità e le braccia arrivano a 1 davanti:
+  // chi è `seduto` sta a z -7,3 dietro il tavolo (x 7 e 13, un avatar è largo 4) o in testa, a x 2,4 (ry π/2) e 17,6 (ry -π/2).
+  // Il pavimento è lungo verso la camera (30x60) come la cameretta, così i campi larghi non vedono il vuoto.
+  casaLei(THREE, g, o) {
+    pavimento(THREE, g, 40, 60, '#ffffff', 0, texParquet(THREE, '#9c6b45'));
+    const parete = o.parete || '#efe0c4';
+    const carta = tela(THREE, 256, 256, (c, w, h) => {                  // carta da parati a righe sottili
+      c.fillStyle = parete; c.fillRect(0, 0, w, h);
+      for (let x = 0; x < w; x += 32) { c.fillStyle = tono(parete, -0.05); c.fillRect(x, 0, 12, h); c.fillStyle = tono(parete, 0.04); c.fillRect(x + 14, 0, 3, h); }
+    });
+    carta.wrapS = carta.wrapT = THREE.RepeatWrapping; carta.repeat.set(8, 3);
+    cubo(THREE, g, 40, 16, 0.5, P(THREE, '#fff', { map: carta }), 0, 8, -12, { r: 0 });
+    for (const s of [-1, 1]) cubo(THREE, g, 0.5, 16, 40, tono(parete, -0.08), s * 20, 8, 8, { r: 0 });
+    cubo(THREE, g, 40, 3.2, 0.2, '#7a4e32', 0, 1.6, -11.7, { r: 0 });                                  // boiserie bassa di legno
+    cubo(THREE, g, 40, 0.18, 0.3, '#5e3a24', 0, 3.25, -11.6, { r: 0 });
+    // --- INGRESSO (x -18..-1) ---
+    const px = -7;                                                                            // la porta d'entrata
+    const notte = tela(THREE, 256, 512, (c, w, h) => {
+      const gr = c.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#0d1430'); gr.addColorStop(1, '#2a3560'); c.fillStyle = gr; c.fillRect(0, 0, w, h);
+      const r = rnd(4); for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.6})`; c.fillRect(r() * w, r() * h * 0.5, 2, 2); }
+      const l = c.createRadialGradient(w * 0.72, h * 0.32, 4, w * 0.72, h * 0.32, 90); l.addColorStop(0, 'rgba(255,214,140,1)'); l.addColorStop(1, 'rgba(255,214,140,0)'); c.fillStyle = l; c.fillRect(0, 0, w, h);
+      c.fillStyle = '#141414'; c.fillRect(w * 0.715, h * 0.34, 6, h * 0.66);                    // il palo del lampione
+      c.fillStyle = '#1c2236'; c.fillRect(0, h * 0.86, w, h * 0.14);                            // il marciapiede
+    });
+    const buio = new THREE.Mesh(new THREE.PlaneGeometry(3.6, 7.4), new THREE.MeshStandardMaterial({ map: notte, emissive: '#ffffff', emissiveMap: notte, emissiveIntensity: 0.7 }));
+    buio.position.set(px, 3.7, -11.72); g.add(buio);
+    for (const s of [-1, 1]) cubo(THREE, g, 0.4, 7.8, 0.6, '#f4efe6', px + s * 2.0, 3.9, -11.6, { r: 0.04 });   // stipiti
+    cubo(THREE, g, 4.4, 0.4, 0.6, '#f4efe6', px, 7.8, -11.6, { r: 0.04 });
+    const cern = new THREE.Group(); cern.position.set(px - 1.8, 0, -11.5); cern.rotation.y = -1.15; g.add(cern);   // anta aperta verso dentro
+    cubo(THREE, cern, 3.6, 7.4, 0.25, '#7a3a2a', 1.8, 3.7, 0, { r: 0.05 });
+    for (const [yy, hh] of [[5.4, 2.6], [2.0, 2.8]]) cubo(THREE, cern, 2.6, hh, 0.32, '#6a3022', 1.8, yy, 0, { r: 0.08 });   // pannelli
+    const pom = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), P(THREE, '#d9b25a', { metalness: 0.8, roughness: 0.3 })); pom.position.set(3.2, 3.6, 0.25); cern.add(pom);
+    const zerbino = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 1.6), P(THREE, '#8a6a42', { roughness: 1 })); zerbino.rotation.x = -PI / 2; zerbino.position.set(px, 0.03, -10.2); g.add(zerbino);
+    const pass = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 12), P(THREE, '#9c2a2a', { roughness: 1 })); pass.rotation.x = -PI / 2; pass.position.set(px + 0.6, 0.025, -3.2); pass.receiveShadow = true; g.add(pass);
+    const bordoP = new THREE.Mesh(new THREE.PlaneGeometry(3.0, 11.6), P(THREE, '#c9a54a', { roughness: 1 })); bordoP.rotation.x = -PI / 2; bordoP.position.set(px + 0.6, 0.028, -3.2); g.add(bordoP);
+    const centroP = new THREE.Mesh(new THREE.PlaneGeometry(2.7, 11.3), P(THREE, '#9c2a2a', { roughness: 1 })); centroP.rotation.x = -PI / 2; centroP.position.set(px + 0.6, 0.031, -3.2); g.add(centroP);
+    // attaccapanni a muro coi cappotti e la sciarpa
+    cubo(THREE, g, 5, 0.4, 0.4, '#6b4a2e', -14, 8.4, -11.6, { r: 0.05 });
+    [['#3b3f4a', -15.6], ['#a8643a', -14.2], ['#2f4a6b', -12.8]].forEach(([c, x], i) => {
+      cubo(THREE, g, 1.3, 3.6, 0.7, c, x, 6.3, -11.2, { r: 0.35 }); cubo(THREE, g, 0.12, 0.5, 0.3, '#d9b25a', x, 8.2, -11.4, { r: 0.03 });
+      if (i === 1) cubo(THREE, g, 0.4, 3.2, 0.74, '#d84a3a', x + 0.35, 6.0, -10.9, { r: 0.15 });
+    });
+    // scarpiera con le scarpe di famiglia sopra e sotto
+    cubo(THREE, g, 5.0, 2.2, 1.6, '#e8dcc6', -14, 1.1, -10.6, { r: 0.06 });
+    for (const s of [-1, 1]) cubo(THREE, g, 2.3, 1.8, 0.1, '#f4ecdc', -14 + s * 1.2, 1.1, -9.78, { r: 0.03 });
+    [['#2a1b14', -15.6], ['#c8232c', -14.6], ['#f2f2f2', -13.2], ['#5b3720', -12.4]].forEach(([c, x]) => { cubo(THREE, g, 0.45, 0.4, 1.1, c, x, 2.4, -10.6, { r: 0.18 }); cubo(THREE, g, 0.45, 0.4, 1.1, c, x + 0.5, 2.4, -10.5, { r: 0.18 }); });
+    // mobiletto con lo specchio tondo, la ciotola delle chiavi e l'abat-jour
+    cubo(THREE, g, 4.2, 0.25, 1.4, '#7a4e32', -1.8, 3.0, -11.0, { r: 0.04 });
+    for (const s of [-1, 1]) cubo(THREE, g, 0.22, 2.9, 1.2, '#7a4e32', -1.8 + s * 1.9, 1.45, -11.0, { r: 0.03 });
+    const sp = new THREE.Group(); sp.position.set(-1.8, 6.6, -11.65); g.add(sp);
+    sp.add(new THREE.Mesh(new THREE.TorusGeometry(1.45, 0.16, 10, 40), P(THREE, '#c9a54a', { metalness: 0.7, roughness: 0.35 })));
+    const vetroS = new THREE.Mesh(new THREE.CircleGeometry(1.4, 40), new THREE.MeshStandardMaterial({ color: '#c9d6e3', metalness: 0.9, roughness: 0.08 })); vetroS.position.z = -0.02; sp.add(vetroS);
+    const ciot = new THREE.Mesh(new THREE.SphereGeometry(0.5, 16, 8, 0, PI * 2, PI / 2, PI / 2), P(THREE, '#3f6f8f', { side: THREE.DoubleSide })); ciot.rotation.x = PI; ciot.position.set(-2.6, 3.62, -10.9); g.add(ciot);
+    lampadaAccesa(THREE, g, -0.6, 3.12, -11.0, '#ffc77a');
+    pianta(THREE, g, -17.6, -7.5, 1.1, 6);
+    quadro(THREE, g, -19.7, 8.5, -4, { w: 3.2, h: 2.4, ry: PI / 2, seed: 12 });
+    // --- SALA DA PRANZO (x 2..18) ---
+    const tx = 10, tz = -3.5;
+    const tav = new THREE.Group(); tav.position.y = 0.4; g.add(tav);   // tutto il tavolo 0,4 più su: sotto passano le gambe dritte di chi è seduto
+    cubo(THREE, tav, 12, 0.3, 4.2, '#6b4228', tx, 2.75, tz, { r: 0.05 });
+    for (const [a, b] of [[-5.2, -1.85], [5.2, -1.85], [-5.2, 1.85], [5.2, 1.85]]) cubo(THREE, tav, 0.3, 3.0, 0.3, '#5a3620', tx + a, 1.1, tz + b, { r: 0.05 });
+    cubo(THREE, tav, 12.4, 0.06, 4.6, '#fbf8f1', tx, 2.93, tz, { r: 0.02, ombra: false });                 // tovaglia
+    cubo(THREE, tav, 12.4, 0.7, 0.05, '#fbf8f1', tx, 2.6, tz + 2.3, { r: 0.02, ombra: false });   // la tovaglia che scende (solo davanti: dietro ci sono le gambe di chi è seduto)
+    cubo(THREE, tav, 11.0, 0.02, 0.9, '#c8232c', tx, 2.97, tz, { r: 0, ombra: false });                    // runner rosso al centro
+    const posti = [[-3.0, -1.3], [3.0, -1.3], [-5.1, 0], [5.1, 0], [-3.0, 1.4], [3.0, 1.4]];
+    for (const [a, b] of posti) {
+      const pi = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.5, 0.08, 24), P(THREE, '#ffffff', { roughness: 0.3 })); pi.position.set(tx + a, 3.0, tz + b); pi.castShadow = true; tav.add(pi);
+      const pi2 = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.36, 0.06, 24), P(THREE, '#f1ead8', { roughness: 0.3 })); pi2.position.set(tx + a, 3.07, tz + b); tav.add(pi2);
+      const bic = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.1, 0.5, 14), new THREE.MeshPhysicalMaterial({ color: '#dfeef5', transparent: true, opacity: 0.55, roughness: 0.05 }));
+      bic.position.set(tx + a + 0.6, 3.22, tz + b - Math.sign(b || 1) * 0.45); tav.add(bic);
+      for (const s of [-1, 1]) cubo(THREE, tav, 0.06, 0.02, 0.8, '#c9ccd2', tx + a + s * 0.82, 2.98, tz + b, { r: 0, ombra: false });   // posate
+    }
+    const bott = new THREE.Group(); bott.position.set(tx + 0.6, 2.96, tz - 0.1); tav.add(bott);
+    const vetroB = P(THREE, '#2d4a2a', { roughness: 0.15, metalness: 0.1 });
+    const bc = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.0, 16), vetroB); bc.position.y = 0.5; bc.castShadow = true; bott.add(bc);
+    const bn = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.2, 0.5, 14), vetroB); bn.position.y = 1.25; bott.add(bn);
+    cubo(THREE, bott, 0.5, 0.36, 0.5, '#f1e4c0', 0, 0.5, 0, { r: 0.2, ombra: false });
+    for (const dx of [-1.6, -1.0]) {                                                          // candele accese
+      const ca = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.9, 12), P(THREE, '#fbf3e0')); ca.position.set(tx + dx, 3.42, tz); tav.add(ca);
+      const fi = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), P(THREE, '#ffd27a', { emissive: '#ffb347', emissiveIntensity: 3 })); fi.scale.y = 1.8; fi.position.set(tx + dx, 3.98, tz); tav.add(fi);
+    }
+    const luceC = new THREE.PointLight('#ffb866', 10, 9, 2); luceC.position.set(tx - 1.3, 4.4, tz); tav.add(luceC);
+    const pane = new THREE.Mesh(new THREE.CapsuleGeometry(0.28, 0.9, 6, 12), P(THREE, '#c98a4a', { roughness: 0.9 })); pane.rotation.z = PI / 2; pane.position.set(tx + 1.8, 3.2, tz + 0.1); pane.castShadow = true; tav.add(pane);
+    const ins = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.5, 0.4, 24), P(THREE, '#e9dcc4')); ins.position.set(tx + 2.8, 3.16, tz - 0.05); tav.add(ins);   // la ciotola dell'insalata
+    for (let i = 0; i < 9; i++) { const f = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 6), P(THREE, i % 3 ? '#5f9b3a' : '#d8423a')); f.position.set(tx + 2.8 + Math.cos(i) * 0.4, 3.42, tz - 0.05 + Math.sin(i * 1.7) * 0.4); tav.add(f); }
+    // sedie: due dietro il tavolo (x 8 e 12, z -6), una in testa a sinistra (x 4.4), seduta a 1,5
+    // la seduta è un filo più bassa delle cosce (gonne comprese) e lo schienale sta 1,5 dietro: i capelli lunghi non ci entrano
+    const sedia = (x, z, ry, h = 1.3) => { const se = new THREE.Group(); se.position.set(x, 0, z); se.rotation.y = ry; g.add(se);
+      cubo(THREE, se, 1.9, 0.3, 2.6, '#7a4a2c', 0, h - 0.2, -0.4, { r: 0.08 }); cubo(THREE, se, 1.7, 0.1, 2.4, '#c8a87a', 0, h, -0.4, { r: 0.04 });
+      cubo(THREE, se, 1.9, 2.8, 0.25, '#7a4a2c', 0, h + 1.4, -1.6, { r: 0.08 });
+      for (const [a, b] of [[-0.8, -1.5], [0.8, -1.5], [-0.8, 0.7], [0.8, 0.7]]) cubo(THREE, se, 0.18, h - 0.3, 0.18, '#5a3620', a, (h - 0.3) / 2, b, { r: 0.04 }); };
+    sedia(tx - 3, tz - 3.8, 0); sedia(tx + 3, tz - 3.8, 0); sedia(tx - 7.6, tz, PI / 2); sedia(tx + 7.6, tz, -PI / 2, 1.0);
+    // lampadario sopra il tavolo
+    cubo(THREE, g, 0.08, 4.5, 0.08, '#2a2420', tx, 13.8, tz, { r: 0 });
+    const par = new THREE.Mesh(new THREE.ConeGeometry(1.4, 1.2, 24, 1, true), P(THREE, '#e8c890', { emissive: '#ffb866', emissiveIntensity: 1.2, side: THREE.DoubleSide }));
+    par.position.set(tx, 11.0, tz); g.add(par);
+    const luceL = new THREE.PointLight('#ffcf8a', 30, 18, 2); luceL.position.set(tx, 10.3, tz); g.add(luceL);
+    // credenza con le foto di famiglia, finestra con le tende, quadri e piante
+    cubo(THREE, g, 7, 3.4, 1.6, '#6b4228', 12.5, 1.7, -10.9, { r: 0.06 });
+    for (let i = 0; i < 3; i++) cubo(THREE, g, 2.1, 2.6, 0.1, '#7a4e32', 10.3 + i * 2.2, 1.7, -10.06, { r: 0.04 });
+    [[10.2, '#d9b25a', 1.0], [11.6, '#c9ccd2', 1.3], [13.4, '#6b4a2e', 0.9], [14.8, '#d9b25a', 1.1]].forEach(([x, c, h], i) => {
+      const f = new THREE.Group(); f.position.set(x, 3.4 + h / 2, -11.0); f.rotation.x = -0.12; g.add(f);
+      cubo(THREE, f, h * 0.8, h, 0.1, c, 0, 0, 0, { r: 0.03 });
+      const foto = tela(THREE, 64, 80, (cc, w, hh) => { cc.fillStyle = ['#bcd6ea', '#f2d9b8', '#cfe3c4', '#e8c4c4'][i]; cc.fillRect(0, 0, w, hh); cc.fillStyle = '#5a4030'; cc.beginPath(); cc.arc(w * 0.4, hh * 0.45, 9, 0, 7); cc.arc(w * 0.65, hh * 0.5, 8, 0, 7); cc.fill(); cc.fillRect(w * 0.25, hh * 0.6, w * 0.55, hh * 0.4); });
+      const im = new THREE.Mesh(new THREE.PlaneGeometry(h * 0.62, h * 0.8), P(THREE, '#fff', { map: foto })); im.position.z = 0.06; f.add(im);
+    });
+    const vaso = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.25, 1.0, 16), P(THREE, '#2f6f8f')); vaso.position.set(16, 3.9, -10.9); g.add(vaso);
+    for (let i = 0; i < 7; i++) { const fl = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), P(THREE, ['#f6c3cf', '#ffffff', '#f2b632'][i % 3])); fl.position.set(16 + Math.cos(i * 0.9) * 0.4, 4.8 + (i % 3) * 0.25, -10.9 + Math.sin(i * 0.9) * 0.3); g.add(fl); }
+    finestra(THREE, g, 6.5, 8.6, -11.7, 4, 4.6);
+    tende(THREE, g, 6.5, 8.6, -11.7, 4, 4.6, '#b8453a');
+    quadro(THREE, g, 15.5, 9.2, -11.7, { w: 3.4, h: 2.6, seed: 4 });
+    quadro(THREE, g, 19.7, 8.5, -2, { w: 3, h: 3.6, ry: -PI / 2, seed: 9 });
+    pianta(THREE, g, 18, -8.5, 1.3, 3); pianta(THREE, g, 2.4, -10.4, 0.9, 8);
+    return { cielo: '#e9dcc8' };
+  },
   // matrimonio in giardino al tramonto (2026-12-10, reel dell'ultimo bottone): prato, arco di fiori in fondo, file di
   // sedie bianche coi fiocchi ai lati, tavoli tondi con la tovaglia, i centrotavola e i bicchieri, la torta a tre piani,
   // pali con le lucine tra un palo e l'altro. Il centro (x -6..6, z -4..8) resta libero per il cast.
@@ -1443,6 +1563,7 @@ export const UMORI = {
   spogliatoio: { ...INTERNO, post: { caldo: 0.55, freddo: 0.45, bloom: 0.45, vignetta: 0.3 } },
   // pagoda: sera nel teatro di posa, lanterne calde, carta di riso illuminata, un faro bianco caldo di lato
   pagoda: { ...INTERNO, sole: ['#ffd2a0', 3.4, [20, 16, 22]], hemi: ['#ffd8b0', '#5a2a18', 0.75], post: { caldo: 0.85, freddo: 0.35, bloom: 0.55, vignetta: 0.35 } },
+  casaLei: { ...INTERNO, sole: ['#ffc58a', 3.2, [-20, 15, 22]], hemi: ['#ffdcb4', '#7a4e32', 0.8], post: { caldo: 0.9, freddo: 0.3, bloom: 0.6, vignetta: 0.3 } },
   matrimonio: { ...TRAMONTO, post: { caldo: 0.9, freddo: 0.35, bloom: 0.65 } },
   metgala: { sole: ['#c9d6ff', 1.6, [18, 22, 18]], cielo: ['#070b1f', '#1d2350'], hemi: ['#6f7fc0', '#3a2a22', 0.55], fill: ['#ffd9a0', 0.55], contro: ['#9fb4ff', 2.0],
     post: { caldo: 0.55, freddo: 0.6, bloom: 0.9, vignetta: 0.4 } },

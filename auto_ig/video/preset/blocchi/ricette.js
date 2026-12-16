@@ -256,11 +256,23 @@ export const RICETTE = {
   tuCamicia: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
     sopra: { tipo: 'camicia', colore: '#f7f6f2', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'jeans', colore: '#24324f' },
     scarpe: { tipo: 'sneaker', colore: '#f7f7f7', colore2: '#f7f7f7' } },
+  // parte 2 (2026-12-16): il nuovo bivio per il matrimonio della sorella di lei. A = abito blu (più chiaro del navy di
+  // tuCravatta, che di sera sembrava nero), B = abito nero; stessa camicia bianca e cravatta bordeaux.
+  tuAbitoBlu: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'giacca', colore: '#2f55a4', colore2: '#ffffff', stampa: null, bottoni: 'sopra', cravatta: '#8a1f2b' }, sotto: { tipo: 'pantaloni', colore: '#2f55a4' },
+    scarpe: { tipo: 'stivali', colore: '#3a2216' } },
+  tuAbitoNero: { pelle: 1, capelli: 'ciuffo', colCapelli: '#4a2c1a', occhi: 'tondi',
+    sopra: { tipo: 'giacca', colore: '#141418', colore2: '#ffffff', stampa: null, bottoni: 'sopra', cravatta: '#8a1f2b' }, sotto: { tipo: 'pantaloni', colore: '#141418' },
+    scarpe: { tipo: 'stivali', colore: '#0f0f10' } },
   giulia: { pelle: 1, capelli: 'lunghi', colCapelli: '#3a2618', occhi: 'ciglia', sopracciglia: 'sottili',
     sopra: { tipo: 'maglione', colore: '#e9a3b4', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'jeans', colore: '#3e5f95' },
     scarpe: { tipo: 'sneaker', colore: '#f7f7f7', colore2: '#e9a3b4' }, accessori: ['orecchini'] },
   padreGiulia: { pelle: 1, capelli: 'corti', colCapelli: '#b9b9b9', occhi: 'sottili', sopracciglia: 'folte',
     sopra: { tipo: 'camicia', colore: '#e8eef6', colore2: '#ffffff', stampa: null }, sotto: { tipo: 'pantaloni', colore: '#3b3f4a' },
+    scarpe: { tipo: 'stivali', colore: '#2a1b14' }, accessori: ['occhiali'] },
+  // parte 2 rifatta (2026-12-16): il padre sarto apre la porta in giacca grigia e cravatta (lui è il padrone di casa)
+  padreGiacca: { pelle: 1, capelli: 'corti', colCapelli: '#b9b9b9', occhi: 'sottili', sopracciglia: 'folte',
+    sopra: { tipo: 'giacca', colore: '#5b5f6a', colore2: '#ffffff', stampa: null, bottoni: 'sopra', cravatta: '#1f3a6b' }, sotto: { tipo: 'pantaloni', colore: '#3b3f4a' },
     scarpe: { tipo: 'stivali', colore: '#2a1b14' }, accessori: ['occhiali'] },
   zioSarto: { pelle: 0, capelli: 'corti', colCapelli: '#9a9a9a', occhi: 'sottili', sopracciglia: 'folte',
     sopra: { tipo: 'giacca', colore: '#6b4a32', colore2: '#f4f1ea', stampa: null, bottoni: 'sopra' }, sotto: { tipo: 'pantaloni', colore: '#3b2c22' },
