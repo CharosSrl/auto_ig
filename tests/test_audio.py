@@ -73,7 +73,9 @@ class FormatiCartoonTest(unittest.TestCase):
             {"testo": "b", "scheda": {"tipo": "rehook", "titolo": "Aspetta"}},
             {"testo": "c", "scheda": {"tipo": "fatto", "icona": "trench"}}]}
         self.assertEqual(formati.valida(data), [])
-        self.assertEqual(formati.scena(data), "cartoon2d")
+        # dal 2026-12-18 la curiosità 2D di base è la storia illustrata (storia2d); cartoon2d resta se scritta
+        self.assertEqual(formati.scena(data), "storia2d")
+        self.assertEqual(formati.scena({**data, "scena": "cartoon2d"}), "cartoon2d")
 
 
 

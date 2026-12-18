@@ -1,0 +1,201 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>storia2d</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}</style></head><body>
+<script type="module">
+// SCENA storia2d — reel 2D illustrato a racconto (Antonio, 2026-12-18: il Roblox "non mi piace quasi più", scelta: 2D
+// illustrato). Personaggi e fondali disegnati a codice (preset/storia2d), una camera virtuale che stacca sulle parole
+// come nel 3D, niente titoli né card: sopra ci sono solo i sottotitoli. Le scritte stanno dentro il disegno
+// (lavagna, monitor, cartelli, palette dei giudici).
+// Regia per frase in scheda.scena2d (le `parola` diventano `al` con auto_ig/regia3d.py, come nel 3D):
+//   { fondale: 'giuria'|'laboratorio', scrivania: {x, y, w},
+//     persone: [{chi, def?, vesti?, x, y?, s?, verso?, posa, espr, sguardo:[dx,dy], voto, davanti?, da?:x, a?:x, durata?,
+//                azioni: [{al, posa, espr, vesti, voto, sguardo}]}],
+//     oggetti: [{tipo: monitor|cartello|busta, id, x, y, s, vesti, voto, due, testo, lampo?, entra?: {al},
+//                azioni: [{al, vesti, voto, due, lampo: true, testo}]}],
+//     camere: [{al, tipo: largo|figura|mezzoBusto|primoPiano|gruppo|dettaglio|punto, chi, punto:[x,y], alto}] }
+import { start } from './common.js';
+import { tempiAtti } from '../preset/regia.js';
+import * as G from '../preset/grafica2d.js';
+import * as C from '../preset/cartoon2d.js';
+import { persona } from '../preset/storia2d/persona.js';
+import { RICETTE } from '../preset/storia2d/ricette.js';
+import { MONDO, PAVIMENTO, fondale, davanti, oggetto, scatolaOggetto } from '../preset/storia2d/fondali.js';
+
+const W = 1080, H = 1920, Y_SOGGETTO = 0.38;     // il soggetto sta nel 38 % alto: sotto (71-82 %) ci sono i sottotitoli
+const ESEMPIO = [
+  { tipo: 'gancio', scena2d: { fondale: 'giuria', persone: [
+    { chi: 'giudice1', x: 330, posa: 'giudica', voto: 4, espr: 'seria' }, { chi: 'giudice2', x: 700, posa: 'giudica', voto: 4, espr: 'dubbio' },
+    { chi: 'giudice3', x: 1070, posa: 'giudica', voto: 5, espr: 'schifata' }, { chi: 'tu', x: 700, y: PAVIMENTO + 420, davanti: true, espr: 'imbarazzo' }],
+    camere: [{ tipo: 'largo' }, { al: 1.6, tipo: 'primoPiano', chi: 'tu' }] } },
+  { tipo: 'fatto', scena2d: { fondale: 'laboratorio', scrivania: { x: 520 }, persone: [{ chi: 'partecipante', x: 360, espr: 'seria', sguardo: [1, 0] }],
+    oggetti: [{ tipo: 'monitor', id: 'monitor', x: 640, y: PAVIMENTO - 620, s: 0.9, vesti: { chi: 'faccia', economica: true }, voto: 4, azioni: [{ al: 1.2, vesti: { sopra: 'camicia', colSopra: '#f3f4f7', economica: false }, voto: 6 }] }],
+    camere: [{ tipo: 'largo' }, { al: 1, tipo: 'dettaglio', chi: 'monitor' }] } },
+];
+const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+
+start({ schede: '', accento: '#ffd23f', formato: 'storia', durata: '8' }, (THREE, p, renderer) => {
+  const S = p.schede ? JSON.parse(p.schede) : ESEMPIO;
+  const atti = tempiAtti(p, S.length);
+  const inizi = String(p.atti || atti.inizi.join(',')).split(',').map(Number);
+  inizi[0] = 0;
+  const fineTot = atti.fine, fineDi = (i) => (i + 1 < S.length ? inizi[i + 1] : fineTot);
+  const BT = (p.battute ? String(p.battute).split(',').map((x) => { const [t, k] = x.split(':'); return { t: +t, k }; }) : []).sort((a, b) => a.t - b.t);
+  const tela = G.tela2d(THREE, renderer), ctx = tela.ctx;
+
+  // --- regia: il fondale si eredita, i vestiti di ogni personaggio restano quelli dell'ultima volta ---------
+  let ultimoFondale = 'laboratorio';
+  const VESTI = {};                                     // chi -> def corrente (i cambi d'abito restano)
+  const defDi = (c) => {
+    const base = VESTI[c.chi] || { ...(RICETTE[c.chi] || RICETTE[c.def?.chi] || {}), ...(c.def || {}) };
+    VESTI[c.chi] = { ...base, ...(c.vesti || {}) };
+    return VESTI[c.chi];
+  };
+  const REGIA = S.map((s, i) => {
+    const d = JSON.parse(JSON.stringify(s.scena2d || {}));
+    d.fondale = d.fondale || ultimoFondale; ultimoFondale = d.fondale;
+    d.persone = (d.persone || []).map((c) => {
+      const def0 = defDi(c);
+      // i cambi d'abito dentro la frase si portano alle frasi dopo
+      (c.azioni || []).forEach((a) => { if (a.vesti) VESTI[c.chi] = { ...VESTI[c.chi], ...a.vesti }; });
+      return { ...c, def0, y: c.y ?? PAVIMENTO, s: c.s ?? 1 };
+    });
+    d.oggetti = (d.oggetti || []).map((o) => ({ ...o, id: o.id || o.tipo }));
+    if (!d.camere || !d.camere.length) d.camere = [d.camera || (d.persone[0] ? { tipo: 'figura', chi: d.persone[0].chi } : { tipo: 'largo' })];
+    d.camere.forEach((c) => { c.al = c.al ?? 0; });
+    return d;
+  });
+
+  // --- ritmo (come blocchi3d: Antonio 2026-12-06, uno stacco ogni 1,5-3 s) -----------------------------
+  const FERMA_MAX = 3.0, STACCO_MIN = 1.4;
+  window.fermi = []; window.rapidi = [];
+  REGIA.forEach((d, i) => {
+    if (S[i].tipo === 'cta') return;
+    const t0 = inizi[i], t1 = fineDi(i), cs = d.camere;
+    cs.forEach((c, j) => {
+      const a = t0 + c.al, b = j + 1 < cs.length ? t0 + cs[j + 1].al : t1;
+      if (b - a > FERMA_MAX) window.fermi.push({ frase: i + 1, tipo: c.tipo, chi: c.chi || '', da: +a.toFixed(1), a: +b.toFixed(1) });
+      if (b - a < STACCO_MIN) window.rapidi.push({ frase: i + 1, tipo: c.tipo, chi: c.chi || '', da: +a.toFixed(1), a: +b.toFixed(1) });
+    });
+  });
+
+  // --- stato al tempo lt (secondi dall'inizio della frase) ------------------------------------------------
+  function statoPersona(c, lt, t) {
+    let posa = c.posa || 'fermo', espr = c.espr || 'neutra', sguardo = c.sguardo || [0, 0], voto = c.voto, def = { ...c.def0 };
+    let posa0 = posa, cambio = -9;
+    for (const a of c.azioni || []) {
+      if ((a.al ?? 0) > lt) break;
+      if (a.posa && a.posa !== posa) { posa0 = posa; posa = a.posa; cambio = a.al ?? 0; }
+      if (a.espr) espr = a.espr;
+      if (a.sguardo) sguardo = a.sguardo;
+      if (a.voto != null) voto = a.voto;
+      if (a.vesti) def = { ...def, ...a.vesti };
+    }
+    let x = c.x, camm = false;
+    if (c.da != null && c.a != null) {
+      const p0 = (c.parte && c.parte.al) || 0, dur = c.durata || Math.abs(c.a - c.da) / 420;
+      const k = Math.min(1, Math.max(0, (lt - p0) / dur));
+      x = c.da + (c.a - c.da) * ease(k); camm = k > 0 && k < 1;
+    }
+    const k = Math.min(1, (lt - cambio) / 0.25);
+    return { x, def, st: { t, posa: camm ? 'cammina' : posa, posa2: null, espr, sguardo, voto, verso: c.verso || 1, ...(k < 1 && !camm ? { posa: posa0, posa2: posa, k: ease(k) } : {}) } };
+  }
+  function statoOggetto(o, lt) {
+    const q = { ...o };
+    let votoDa = o.voto, quando = -9;
+    for (const a of o.azioni || []) {
+      if ((a.al ?? 0) > lt) break;
+      if (a.vesti) q.vesti = { ...(q.vesti || {}), ...a.vesti };
+      if (a.due) q.due = a.due;
+      if (a.testo) q.testo = a.testo;
+      if (a.lampo) q.lampoAl = a.al ?? 0;
+      if (a.voto != null) { votoDa = q.voto; q.voto = a.voto; quando = a.al ?? 0; }
+    }
+    if (q.voto != null && votoDa != null && lt - quando < 0.7) q.voto = votoDa + (q.voto - votoDa) * ease((lt - quando) / 0.7);
+    if (o.lampo === true) q.lampoAl = 0;
+    return q;
+  }
+  const defMonitor = (v) => (v ? { ...(RICETTE[v.chi || 'faccia'] || RICETTE.faccia), ...v } : null);
+
+  // --- camera: rettangolo del mondo da inquadrare -------------------------------------------------------
+  function scatolaPersona(c, x) {
+    const u = 1000 * c.s;
+    return { x, alto: c.y - 1020 * c.s, basso: c.y + 12 * c.s, u, y: c.y };
+  }
+  function vista(cam, d, lt, stati) {
+    const trova = (chi) => { const k = d.persone.findIndex((c) => c.chi === chi); return k >= 0 ? scatolaPersona(d.persone[k], stati[k].x) : null; };
+    let cx = MONDO.w / 2, cy = MONDO.h / 2, hv = MONDO.h;
+    const fit = (x0, y0, x1, y1, quota) => {
+      hv = Math.max((y1 - y0) / quota, ((x1 - x0) / 0.86) * H / W);
+      cx = (x0 + x1) / 2; cy = (y0 + y1) / 2 + (0.5 - Y_SOGGETTO) * hv;
+    };
+    const P = cam.chi && trova(cam.chi);
+    if (cam.tipo === 'figura' && P) fit(P.x - 220 * P.u / 1000, P.alto, P.x + 220 * P.u / 1000, P.basso, 0.52);
+    else if (cam.tipo === 'mezzoBusto' && P) fit(P.x - 200 * P.u / 1000, P.alto, P.x + 200 * P.u / 1000, P.y - 420 * P.u / 1000, 0.42);
+    else if (cam.tipo === 'primoPiano' && P) fit(P.x - 150 * P.u / 1000, P.alto, P.x + 150 * P.u / 1000, P.y - 690 * P.u / 1000, 0.3);
+    else if (cam.tipo === 'gruppo') {
+      const chi = cam.chi ? [].concat(cam.chi, cam.verso || [], cam.con || []) : d.persone.map((c) => c.chi);
+      const bs = chi.map(trova).filter(Boolean);
+      if (bs.length) fit(Math.min(...bs.map((b) => b.x - 260 * b.u / 1000)), Math.min(...bs.map((b) => b.alto - 200 * b.u / 1000)),
+        Math.max(...bs.map((b) => b.x + 260 * b.u / 1000)), cam.busto ? Math.max(...bs.map((b) => b.y - 420 * b.u / 1000)) : Math.max(...bs.map((b) => b.basso)), 0.55);
+    } else if (cam.tipo === 'dettaglio') {
+      const o = d.oggetti.find((x) => x.id === cam.chi);
+      if (o) { const b = scatolaOggetto(o); fit(b.x - b.w / 2, b.y - b.h / 2, b.x + b.w / 2, b.y + b.h / 2, cam.quota || 0.42); }
+    } else if (cam.tipo === 'punto' && cam.punto) { cx = cam.punto[0]; cy = cam.punto[1]; hv = cam.alto || 900; }
+    if (cam.alza) cy -= cam.alza * hv;
+    // push-in lento e mano leggera: la camera non è mai ferma (regola 16)
+    const u = Math.min(1, lt / 4);
+    hv *= 1 - 0.07 * ease(u) * (cam.spinta ?? 1);
+    cx += Math.sin(lt * 0.9 + cx) * hv * 0.006; cy += Math.cos(lt * 0.7) * hv * 0.004;
+    hv = Math.min(hv, MONDO.h, MONDO.w * H / W);
+    const wv = hv * W / H;
+    cx = Math.min(MONDO.w - wv / 2, Math.max(wv / 2, cx)); cy = Math.min(MONDO.h - hv / 2, Math.max(hv / 2, cy));
+    return { cx, cy, z: H / hv };
+  }
+
+  function ombraSchermo() {  // vignetta leggera: porta l'occhio al centro
+    const g = ctx.createRadialGradient(W / 2, H * 0.42, H * 0.3, W / 2, H * 0.5, H * 0.75);
+    g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,4,20,0.38)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  }
+
+  return {
+    scene: tela.scene, camera: tela.camera,
+    update(t) {
+      let i = 0; for (let k = 0; k < S.length; k++) if (t >= inizi[k] - 1e-6) i = k;
+      const d = REGIA[i], lt = t - inizi[i];
+      let cam = d.camere[0], cAl = 0;
+      for (const c of d.camere) if (c.al <= lt + 1e-6) { cam = c; cAl = c.al; }
+      // ultimi 0,5 s del video: si torna all'inquadratura del fotogramma 0 (loop, regola 12)
+      const fine = t > fineTot - 0.5 && S.length > 1;
+      const D = fine ? REGIA[0] : d, LT = fine ? 0.01 : lt, CAM = fine ? REGIA[0].camere[0] : cam;
+      const stati = D.persone.map((c) => statoPersona(c, LT, t));
+      const v = vista(CAM, D, fine ? 0 : lt - cAl, stati);
+      tela.inizia();
+      ctx.save();
+      ctx.translate(W / 2, H / 2); ctx.scale(v.z, v.z); ctx.translate(-v.cx, -v.cy);
+      fondale(ctx, D.fondale, t);
+      const disegna = (k) => { const c = D.persone[k], s = stati[k]; persona(ctx, s.x, c.y, c.s, s.def, s.st); };
+      const ord = D.persone.map((_, k) => k).sort((a, b) => D.persone[a].y - D.persone[b].y);
+      ord.filter((k) => !D.persone[k].davanti).forEach(disegna);
+      davanti(ctx, D.fondale, t, D);
+      const P = (_c, cx2, cy2, ss, vesti, st) => persona(ctx, cx2, cy2, ss, defMonitor(vesti), st);
+      for (const o of D.oggetti) {
+        if (o.entra && LT < (o.entra.al ?? 0)) continue;
+        const q = statoOggetto(o, LT);
+        const pop = o.entra ? Math.min(1, (LT - (o.entra.al ?? 0)) / 0.3) : 1;
+        ctx.save(); ctx.translate(q.x, q.y); const sc = G.pop(pop) || 0.001; ctx.scale(sc, sc); ctx.translate(-q.x, -q.y);
+        oggetto(ctx, { ...q, lampo: q.lampoAl != null ? q.lampoAl : null, due: q.due && q.due.map((c) => ({ ...c })) }, LT, P);
+        ctx.restore();
+      }
+      ord.filter((k) => D.persone[k].davanti).forEach(disegna);
+      ctx.restore();
+      ombraSchermo();
+      // piccolo lampo sugli stacchi di camera dentro la frase e sui colpi forti
+      if (cAl > 0 && lt - cAl < 0.12) C.flash(ctx, 0.08 * (1 - (lt - cAl) / 0.12));
+      const bt = BT.filter((b) => b.t <= t).pop();
+      if (bt && bt.t > 0.3) C.flash(ctx, ({ boom: 0.35, rivela: 0.25 }[bt.k] ?? 0) * Math.exp(-(t - bt.t) * 12));
+      tela.fine();
+    },
+  };
+});
+</script>
+</body></html>

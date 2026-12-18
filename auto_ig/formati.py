@@ -109,6 +109,8 @@ def valida(data: dict) -> list[str]:
 
 
 SCENE_NARRATORE = ("cartoon2d", "schede2d", "blocchi3d")
+# scene con la regia frase per frase sulle parole vere (auto_ig/regia3d.py) e i sottotitoli al centro-basso
+SCENE_REGIA = ("blocchi3d", "storia2d")
 
 
 def narratore(data: dict) -> bool:

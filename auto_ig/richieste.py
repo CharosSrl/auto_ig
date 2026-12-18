@@ -159,6 +159,8 @@ def _regole_foto(data: dict) -> list[str]:
     scheda = ((prima.get("scheda") if isinstance(prima, dict) else None) or {})
     # Gancio vivo (Antonio, 2026-11-19): al posto della foto va bene una grafica in movimento dal fotogramma 0.
     viva = isinstance(scheda.get("grafica"), dict) and scheda["grafica"].get("tipo") in GRAFICHE_VIVE
+    # storia2d (2026-12-18): il fotogramma 0 è già una scena illustrata viva (persone, camera che si muove)
+    viva = viva or isinstance(scheda.get("scena2d"), dict)
     if not scheda.get("foto") and not viva:
         return ["la prima frase deve avere una foto (scheda.foto) o una grafica viva (scheda.grafica: contatore, "
                 "radar, scena2d): nei quiz e nelle curiosità 2D al fotogramma 0 c'è già qualcosa — la foto si cerca "
@@ -219,7 +221,7 @@ def build(folder: Path, render_fn=None, speak_fn=voce.speak,
     # il cartello CTA ha già la sua scritta: niente sottotitoli doppi sotto
     sub = [x for x, r in zip(sentences, righe) if not (isinstance(r, dict) and (r.get("scheda") or {}).get("tipo") == "cta")]
     # 3D: sottotitoli al centro, sotto le facce, come nel reel sulla zona sicura (Antonio, 2026-11-30)
-    centro = {"margin_centro": True} if formati.scena(data) == "blocchi3d" else {}
+    centro = {"margin_centro": True} if formati.scena(data) in formati.SCENE_REGIA else {}
     o["ass"].write_text(voce.build_ass(sub, highlight=colors["accento"], corti=data.get("sottotitoli") == "corti",
                                        blocco=data.get("sottotitoli", "blocco") == "blocco", censura=cz, **centro))
     o["tempi"].write_text(json.dumps(voce.timings_dict(sentences), indent=2, ensure_ascii=False))
@@ -273,7 +275,7 @@ def _eventi(data: dict, righe: list, sentences: list, log: Callable[[str], None]
     sk = [(r.get("scheda") if isinstance(r, dict) else None) or {} for r in righe]
     bt = audio.battute(sentences, sk)              # cambi visivi: stessi istanti per scena ed effetti sonori
     ev = audio.suoni(sentences, sk, bt)            # un suono per ogni evento a schermo (skill regia-reel)
-    if formati.scena(data) == "blocchi3d":         # regia frase per frase: animazioni sulle parole vere (2026-11-28)
+    if formati.scena(data) in formati.SCENE_REGIA:  # regia frase per frase: animazioni sulle parole vere (2026-11-28)
         for x in regia3d.risolvi(righe, sentences):
             log(f"avviso regia: {x}")
         reg = regia3d.suoni(righe, sentences)

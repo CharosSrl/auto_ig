@@ -40,7 +40,10 @@ def _inizi(sentences) -> list[float]:
 
 def _scena(riga) -> dict | None:
     sc = (riga.get("scheda") if isinstance(riga, dict) else None) or {}
-    return sc.get("scena3d") if isinstance(sc.get("scena3d"), dict) else None
+    for k in ("scena3d", "scena2d"):              # scena2d: la scena 2D illustrata storia2d (2026-12-18), stesse regole
+        if isinstance(sc.get(k), dict):
+            return sc[k]
+    return None
 
 
 def risolvi(righe: list, sentences: list) -> list[str]:

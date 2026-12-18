@@ -1,0 +1,13 @@
+// PRESET storia2d — personaggi pronti (def di persona.js). Nel copione: {chi: 'tu'} oppure {chi: 'x', def: {...}}.
+// `vesti` nella scena cambia solo i capi: {chi: 'tu', vesti: {sopra: 'camicia', economica: false}}.
+export const RICETTE = {
+  tu:           { capelli: 'ciuffo', colCapelli: '#2b1a10', pelle: 1, sopra: 'felpa', colSopra: '#7c8593', economica: true, sotto: 'tuta', scarpe: 'sneaker', seme: 1 },
+  amica:        { capelli: 'lunghi', colCapelli: '#6b3f1f', pelle: 0, sopra: 'tshirt', colSopra: '#f2a93b', sotto: 'jeans', seme: 2 },
+  giudice1:     { capelli: 'calvo', pelle: 1, sopra: 'giacca', colSopra: '#5b5f6a', cravatta: '#8a1f2b', occhiali: true, barba: '#9a9a9a', sotto: 'chino', scarpe: 'derby', seme: 3 },
+  giudice2:     { capelli: 'coda', colCapelli: '#16100c', pelle: 3, sopra: 'giacca', colSopra: '#7a2440', sotto: 'chino', scarpe: 'derby', seme: 4 },
+  giudice3:     { capelli: 'corto', colCapelli: '#c8a15a', pelle: 0, sopra: 'giacca', colSopra: '#1f3a6b', cravatta: '#e9b949', sotto: 'chino', scarpe: 'derby', seme: 5 },
+  ricercatrice: { capelli: 'coda', colCapelli: '#3a2416', pelle: 2, sopra: 'camicia', colSopra: '#ffffff', occhiali: '#2b62c9', sotto: 'chino', colSotto: '#3a3f4a', scarpe: 'derby', seme: 6 },
+  partecipante: { capelli: 'corto', colCapelli: '#1c120c', pelle: 3, sopra: 'tshirt', colSopra: '#3f9a5c', sotto: 'jeans', seme: 7 },
+  // le facce del monitor (sempre la stessa faccia, cambia solo la maglia)
+  faccia:       { capelli: 'corto', colCapelli: '#5a3a22', pelle: 1, sopra: 'tshirt', colSopra: '#4a6fa5', sotto: 'jeans', seme: 8 },
+};

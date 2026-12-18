@@ -26,6 +26,18 @@ class CopioneTest(unittest.TestCase):
         self.assertEqual(errs, [])
         self.assertLess(copione.stima_secondi(buono()), 25)
 
+    def test_gancio_per_estranei(self):
+        # Antonio, 2026-12-18: la parte 2 aperta con "Ha vinto la B:" non l'ha vista nessuno
+        c = buono()
+        g = c["battute"][0]["voce"] = "Ha vinto la B: suo padre ti apre in giacca e cravatta."
+        for x in c["ganci_valutati"]:
+            if x.get("scelto"):
+                x["testo"] = g
+        av = " | ".join(copione.controlla(c)[1])
+        self.assertIn("estraneo non capisce", av)
+        self.assertIn("ganci valutati", av)
+        self.assertNotIn("estraneo non capisce", " | ".join(copione.controlla(buono())[1]))
+
     def errori(self, c):
         return " | ".join(copione.controlla(c)[0])
 

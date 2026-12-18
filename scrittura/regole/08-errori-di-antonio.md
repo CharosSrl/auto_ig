@@ -143,3 +143,12 @@ Per fare pure A/B testing di ciò che va meglio." Lezione: due filoni a turno, `
 castagna su un errore che fa adesso, gancio a domanda d'accusa ammesso) e `famosi` (outfit vero, solo l'outfit, avatar
 senza faccia); il campo `filone` nel copione serve a confrontare i risultati. Il colloquio con le scarpe sporche
 (2026-12-10) era una scena inventata in terza persona: va bene, ma il prossimo deve accusare chi guarda.
+
+## 2026-12-18: la parte 2 della cena è un flop, via il Roblox, il gancio deve far dire "riguarda me"
+"Il video di ieri è andato malissimo, un hook pessimo, nessuno l'ha visto… non mi piace proprio quasi più lo stile
+Roblox. Se puoi magari provare altro… All'inizio deve esserci qualcosa che ti cattura, ti coinvolge, devi dire oddio,
+questo riguarda me… cercare pure articoli scientifici, paper." Lezione: il gancio "Ha vinto la B:" parlava solo a chi
+aveva visto la parte 1. Checklist del gancio (riguarda te, lo capisce un estraneo, buco piccolo e preciso, fotogramma
+0 muto che pone la domanda) e 10 ganci valutati per reel (`studi/2026-12-18-perche-ci-si-ferma.md`). Nuovo stile di
+base: 2D illustrato (`scena: storia2d`, `reel nuovo … --resa 2d`), il 3D a blocchi resta solo se Antonio lo chiede.
+

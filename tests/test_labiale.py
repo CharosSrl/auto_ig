@@ -70,7 +70,7 @@ class TracciaTest(unittest.TestCase):
 
 class CampoNarratoreTest(unittest.TestCase):
     def test_solo_se_chiesta(self):
-        base = {"formato": "curiosita", "resa": "2d", "copione": []}
+        base = {"formato": "curiosita", "resa": "2d", "scena": "cartoon2d", "copione": []}
         self.assertFalse(formati.narratore(base))                       # 2026-11-29: spenta se Antonio non la chiede
         self.assertFalse(formati.narratore({**base, "narratore": False}))
         self.assertTrue(formati.narratore({**base, "narratore": True}))

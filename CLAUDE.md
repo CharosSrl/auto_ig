@@ -47,6 +47,24 @@ quando un errore del controllo non si capisce dal bigino, o quando Antonio lo ch
    Nel resoconto ad Antonio riporta la riga "regole: …" che stampa.
 7. Usa solo fatti verificati, con la fonte annotata nella richiesta. Le foto vengono da Wikimedia e devono essere PD o CC0.
 
+## Il gancio: chi scorre si deve fermare (Antonio, 2026-12-18: "devi dire oddio, questo riguarda me")
+
+Dopo il flop della parte 2 della cena (aperta con "Ha vinto la B:", che un estraneo non capisce). Studio con i paper
+(autoriferimento, buco di curiosità di Loewenstein, Kang 2009): `scrittura/studi/2026-12-18-perche-ci-si-ferma.md`.
+Dieci ganci per reel in `ganci_valutati`, si tiene quello che passa la checklist: le prime 3 parole parlano di te o
+di una cosa tua; lo capisce chi non ha mai visto la pagina; un effetto preciso e un solo perché taciuto; il
+fotogramma 0 muto pone già la domanda. `copione controlla` avvisa sui ganci per soli follower e sotto i 10 ganci.
+
+## Stile di base: 2D illustrato (Antonio, 2026-12-18: "non mi piace proprio quasi più lo stile Roblox… prova altro")
+
+Scelta di Antonio: 2D illustrato, reel singolo. Scena `storia2d` (`auto_ig/video/scenes/storia2d.html`, preset
+`preset/storia2d/`: `persona.js` con vestiti a strati, pose ed espressioni; `fondali.js` con giuria e laboratorio e gli
+oggetti monitor, cartello, busta; `ricette.js`). Stesse regole del 3D: regia sulle parole (`scheda.scena2d` con
+`parola`, risolta da `regia3d.py`), uno stacco ogni 2-3 s, sottotitoli al centro-basso, scritte dentro il disegno,
+niente titoli né card. `reel nuovo "…"` crea già un reel 2D (`--resa 3d` per i blocchi). Laboratorio:
+`python -m auto_ig.video.lab storia2d "foglio=persone|pose|facce" out.png`; un fondale nuovo si disegna con la skill
+`illustrazione-2d` e si guarda prima del reel. Primo reel: `richieste/2026-12-19-giudicano-dai-vestiti-lampo-2d`.
+
 ## Scalpore, brainrot, parolacce (Antonio, 2026-11-24: "migliorare l'hook in modo clamoroso")
 
 "Voce più veloce, linguaggio per persone brainrottate, vanno bene anche tante parolacce. Devono esserci proprio temi
@@ -151,7 +169,7 @@ scelte A/B sull'abbinamento** e chi guarda vota nei commenti; la parte dopo segu
 chiedere "Tu che scegli?". Le scelte si vedono dentro la scena (due avatar vestiti A e B con la lettera su una
 lavagnetta) e con le card A/B sopra il video (grafica `scelta`, Antonio 2026-12-16: "non è qualcosa di superfluo ma
 funzionale"). **Dal 2026-12-16 la serie dura 30-75 s** ("la puoi fare più lunga… puoi andare più tranquillo"), in seconda
-persona al presente; dalla parte 2 niente riassunto: card del voto vinto e "Ha vinto la B: … e [botta nuova]"
+persona al presente; dalla parte 2 niente riassunto: card del voto vinto, ma la voce apre sulla botta nuova che capisce anche un estraneo (mai "Ha vinto la B": flop del 2026-12-17)
 (studio `scrittura/studi/2026-12-16-serie-ab-come-aprono.md`). Prima serie: `richieste/2026-12-16-serie-cena-dai-genitori-lei-3d`.
 
 ## Niente scritte a schermo, niente mascotte (Antonio, 2026-12-15: "rimuoviamo tutte le cose a schermo, le scritte che escono, rimuoviamo anche il robot… per sempre")

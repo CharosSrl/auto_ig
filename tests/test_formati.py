@@ -84,7 +84,7 @@ class TestRegole(unittest.TestCase):
     def test_schede_e_scena(self):
         s = json.loads(formati.schede(formati.copione(curiosita())))
         self.assertEqual([x["tipo"] for x in s], ["gancio", "fatto"])
-        self.assertEqual(formati.scena(curiosita()), "cartoon2d")
+        self.assertEqual(formati.scena(curiosita()), "storia2d")      # 2D illustrato di base dal 2026-12-18
 
 
 class TestRichiesta(unittest.TestCase):

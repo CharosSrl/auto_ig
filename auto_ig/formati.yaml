@@ -118,7 +118,7 @@ formati:
           - "Camera: figura intera o 3/4, testa nel terzo alto; mai inquadrature sotto il 58% dell'immagine."
           - "Nuovi oggetti o ambienti riutilizzabili vanno nei preset, la scena contiene solo la regia."
       2d:
-        scene: [schede2d]
+        scene: [storia2d, schede2d]
         ricetta:
           - "Una scheda 'scena' per atto: icona grande della situazione (armadio, telefono, cena...) + titolo di 2-4 parole."
           - "Il gancio usa 'gancio'; il momento dell'app usa l'icona telefono; la soluzione usa l'icona outfit (figurino)."
@@ -163,7 +163,7 @@ formati:
     # (scrittura/studi/2026-12-16-serie-ab-come-aprono.md): 90-110 s, seconda persona al presente, una botta ogni 3-5 s.
     durata: [30, 75]
     struttura:
-      - {ruolo: gancio,   guida: "Parte 1: ti mette dentro la scena nel momento peggiore. Dalla parte 2, NIENTE riassunto: card A/B della puntata prima con la vincitrice che si accende (✓) e la voce 'Ha vinto la B: [l'azione scelta]… e [una botta nuova]' nella stessa frase."}
+      - {ruolo: gancio,   guida: "Parte 1: ti mette dentro la scena nel momento peggiore. Dalla parte 2, NIENTE riassunto: card A/B della puntata prima con la vincitrice che si accende (✓), ma la voce apre sulla botta nuova che capisce anche un estraneo, mai su 'Ha vinto la B' (flop della parte 2 della cena, 2026-12-18)."}
       - {ruolo: attesa,   guida: "Racconto in seconda persona al presente, frasi corte e concrete, un fatto nuovo ogni 3-5 s; più battute attesa di fila vanno bene."}
       - {ruolo: rehook,   guida: "La svolta a metà che complica (\"Solo che suo padre fa il sarto…\")."}
       - {ruolo: attesa,   guida: "La tensione sale fino al momento più alto; qui si insegna la regola del voto precedente, detta dentro la storia."}
@@ -201,7 +201,7 @@ formati:
           - "Ogni scheda può avere scena3d: {set: citta|aula|cameretta|negozio|parco|tg, cast: [{chi: tu|amica|amico|prof|commesso|boss|rapper|sorella|conduttore|comparsa1.., dove: [x,z], ry, posa, espr, da: [x,z], a: [x,z], azione: posa a tempo}], camera: {tipo: primoPiano|mezzoBusto|figura|quinta|campoLargo|dalBasso|orbita|carrello|dettaglio, chi, verso, angolo, dist}, effetto: germi}."
           - "La camera cambia a ogni battuta (stacco netto) e si muove sempre un po'; gancio vivo: qualcuno già in azione al fotogramma 0. Titolo (schermo) grande in alto."
       2d:
-        scene: [cartoon2d, schede2d]
+        scene: [storia2d, cartoon2d, schede2d]
         ricetta:
           - "Scena predefinita cartoon2d (motion graphics a ritmo alto, vedi ritmo_alto; modella Cintre 2D solo con mascotte: true); schede2d per una versione calma."
           - "Schede: gancio → attesa → rehook → attesa → payoff (storia), oppure gancio → (fatto → dettaglio) × 3 con un rehook prima dell'ultimo fatto (serie). Poi cta (UNA richiesta: niente scheda commenta prima, sarebbe una seconda CTA)."

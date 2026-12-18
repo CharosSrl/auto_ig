@@ -43,11 +43,11 @@ stato: da_fare
 richiesta: "fai un video (reel nuovo)"
 formato: {formato}
 argomento: []
-resa: 3d
+resa: {resa}
 mascotte: false
 narratore: false
 presentatore: false
-scena: blocchi3d
+scena: {scena}
 colori:
   sfondo: "#12141c"
   accento: "#c8232c"
@@ -117,16 +117,32 @@ def ultimi_3d(n: int = 3) -> list[tuple[str, list[str], list[str]]]:
     return out
 
 
+def catalogo_2d() -> str:
+    """Fondali, personaggi, pose, espressioni e oggetti della scena storia2d (letti dai preset)."""
+    d = ROOT / "auto_ig" / "video" / "preset" / "storia2d"
+    fon = re.search(r"FONDALI = \{([^}]*)\}", (d / "fondali.js").read_text()).group(1)
+    ogg = re.search(r"OGGETTI = \{([^}]*)\}", (d / "fondali.js").read_text()).group(1)
+    ric = re.findall(r"^  (\w+):\s+\{", (d / "ricette.js").read_text(), re.M)
+    per = (d / "persona.js").read_text()
+    pose = re.findall(r"^  (\w+):\s+\{ s:", per, re.M)
+    espr = re.findall(r"^  (\w+):\s+\{ ciglia", per, re.M)
+    return (f"fondali {fon.strip()} · personaggi {', '.join(ric)} · pose {', '.join(pose)} · espressioni {', '.join(espr)}"
+            f" · oggetti {ogg.strip()} · camere largo, figura, mezzoBusto, primoPiano, gruppo, dettaglio, punto"
+            " · schema in auto_ig/video/scenes/storia2d.html")
+
+
 def nuovo(a) -> int:
     tema = " ".join(a.tema.split())
     giorno = a.data or (date.today() + timedelta(days=1)).isoformat()
-    cartella = RICHIESTE / f"{giorno}-{_slug(tema)}-3d"
+    resa = a.resa
+    cartella = RICHIESTE / f"{giorno}-{_slug(tema)}-{resa}"
     if cartella.exists():
         raise SystemExit(f"esiste già: {cartella.relative_to(ROOT)}")
     cartella.mkdir(parents=True)
     formato = a.formato  # il formato lo decide Antonio (07-varieta): di base la storia 3D
     (cartella / "richiesta.yaml").write_text(RICHIESTA.format(
-        idea=tema, formato=formato, titolo=tema[:90].replace('"', "'")))
+        idea=tema, formato=formato, titolo=tema[:90].replace('"', "'"),
+        resa=resa, scena="storia2d" if resa == "2d" else "blocchi3d"))
     modello = json.loads(json.dumps(MODELLO))
     modello["formato"] = formato
     modello["idea"] = tema
@@ -135,6 +151,9 @@ def nuovo(a) -> int:
     rel = cartella.relative_to(ROOT)
     print(f"tema: {tema}")
     print(f"cartella: {rel}  (scrivi {rel}/copione.json, poi `python -m auto_ig.reel fai {rel} --manda`)")
+    if resa == "2d":                  # 2D illustrato (Antonio, 2026-12-18: via il Roblox)
+        print("\n— catalogo 2D (storia2d): " + catalogo_2d())
+        return 0
     print("\n— catalogo 3D (usa solo questi; dettagli di un oggetto: grep -n '<nome>' "
           "scrittura/regole/12-regia-frase-per-frase.md) —")
     for k, v in catalogo().items():
@@ -205,6 +224,8 @@ def main(argv: list[str] | None = None) -> int:
     n.add_argument("tema", help="di cosa parla il reel, sempre sullo scopo 'impara a vestirti'")
     n.add_argument("--data", help="data di uscita, default domani")
     n.add_argument("--formato", default="curiosita", help="solo se Antonio lo chiede (quiz, curiosita, serie…)")
+    n.add_argument("--resa", default="2d", choices=["2d", "3d"],
+                   help="2d = storia2d illustrata (base dal 2026-12-18: il Roblox non piace più); 3d = blocchi3d")
     f = sub.add_parser("fai"); f.add_argument("cartella")
     f.add_argument("--manda", action="store_true"); f.add_argument("--ogni", type=float, default=1.2)
     s = sub.add_parser("scarta"); s.add_argument("cartella")

@@ -106,6 +106,8 @@ def _nodi(x):
 # Scene curate (Antonio, 2026-12-08, short di Einstein: "ci sono molte sequenze, ma sono tutte sequenze chiare, posti
 # curati al dettaglio, animazioni, scritte sulla lavagna, reaction"): regola 18-scene-curate.
 SCRIVE = {"scrivi", "cerchia"}
+ESTRANEO = re.compile(r"\b(ha vinto|hanno vinto|avete votato|avete scelto|parte \d+|puntata|come vi (dicevo|avevo detto)|vi ricordate|riprendiamo)\b", re.I)
+GANCI_CHECKLIST = 10
 REAZIONI = {"lacrime", "risata", "schifata", "sorpresa", "seria", "arrabbiata", "triste"}
 
 
@@ -214,6 +216,14 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
         av.append("il gancio scelto in ganci_valutati non è uguale alla voce della prima battuta")
     if any(not str(x.get("perche") or "").strip() for x in c["ganci_valutati"]):
         errs.append("ganci_valutati: ogni gancio ha il suo 'perche'")
+    # Antonio, 2026-12-18 (flop della parte 2 aperta con "Ha vinto la B:"): il gancio lo deve capire un estraneo,
+    # e si sceglie tra 10 (studi/2026-12-18-perche-ci-si-ferma.md, checklist in 14-gancio-ansia)
+    if ESTRANEO.search(g["voce"][:40]):
+        av.append("gancio che un estraneo non capisce (\"ha vinto\", \"parte 2\", \"come vi dicevo\"…): Instagram lo mostra "
+                  "soprattutto a chi non segue la pagina, apri sulla botta nuova che si capisce da sola (14-gancio-ansia)")
+    if len(c["ganci_valutati"]) < GANCI_CHECKLIST:
+        av.append(f"solo {len(c['ganci_valutati'])} ganci valutati: scrivine {GANCI_CHECKLIST} e tieni quello che passa la "
+                  "checklist (riguarda te, lo capisce un estraneo, buco piccolo, fotogramma 0 muto) (14-gancio-ansia)")
     st = c["strutture_valutate"]
     if len(st) != r["strutture_valutate"] or sum(bool(x.get("scelta")) for x in st) != 1:
         errs.append(f"strutture_valutate: esattamente {r['strutture_valutate']}, una con scelta: true (01-struttura)")

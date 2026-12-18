@@ -13,6 +13,15 @@ pericolo, non da un'accusa che riassume la storia.
 Riassumono. "La polizia ti dava del ladro solo perché avevi le Clarks." dice già chi, cosa e perché: chi guarda ha
 avuto tutto nella prima frase e scorre. "Il tuo bomber è arancione dentro" spiega il segreto nel secondo 1.
 
+## La checklist del 2026-12-18 (vince su quello che segue dove si contraddice)
+Antonio, dopo il flop della parte 2 della cena: "devi dire oddio, questo riguarda me… deve stoppare l'utente dallo
+scrolling infinito". Studio con i paper: `studi/2026-12-18-perche-ci-si-ferma.md`. Dieci ganci per reel, si tiene
+quello che passa tutti e quattro i punti:
+1. le prime 3 parole parlano di te o di una cosa tua;
+2. lo capisce un estraneo che non ha mai visto la pagina (niente "ha vinto", "parte 2", "come vi dicevo");
+3. un effetto preciso e strano, e un solo perché taciuto (buco piccolo, non vuoto totale);
+4. il fotogramma 0, senza audio, pone già la domanda.
+
 ## Le regole
 
 1. **Si apre sulla scena, nel momento peggiore o più strano: l'effetto senza la causa.** Zack D. Films (54 mln):
@@ -93,3 +102,5 @@ tono:
 | Il gancio spiega ("perché", "il motivo", "ecco come"…) | avviso |
 | Il gancio ha un punto o una domanda a metà | avviso |
 | Tono del gancio `normale` o mancante | avviso |
+| Il gancio apre con parole che un estraneo non capisce ("ha vinto", "parte 2", "come vi dicevo") | avviso (2026-12-18) |
+| Meno di 10 ganci in `ganci_valutati` (video dal 2026-12-18) | avviso |

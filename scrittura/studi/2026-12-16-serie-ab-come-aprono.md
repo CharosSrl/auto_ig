@@ -40,6 +40,9 @@ ascoltato e guardato, con whisper e i fotogrammi, l'inizio e la fine di 5 reel d
 
 ## Cosa vuol dire per noi
 1. La parte 2 apre con "Ha vinto la B:" più l'azione e una botta nuova nella stessa frase, senza riassunto.
+   **Superato il 2026-12-18**: da noi la parte 2 aperta così è stata un flop. Il nostro pubblico non segue la serie
+   come quello di @paralisisaldormir (milioni di follower): la card del voto resta, ma la voce apre sulla botta
+   nuova che capisce anche un estraneo (`studi/2026-12-18-perche-ci-si-ferma.md`).
 2. Nei primi 1-2 s si vede la scelta che ha vinto. Si può fare dentro la scena (le due lavagnette A/B, la B si
    illumina con la spunta) oppure con la card sopra il video, ma le card le deve decidere Antonio, perché dal
    2026-12-15 le grafiche sopra il video sono vietate.

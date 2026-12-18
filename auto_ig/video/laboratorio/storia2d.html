@@ -1,0 +1,33 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>laboratorio storia2d</title>
+<style>html,body{margin:0;background:#111}</style></head><body>
+<canvas id="c" width="2000" height="1200"></canvas>
+<script type="module">
+// Laboratorio della scena storia2d (skill illustrazione-2d): persone, vestiti, pose, espressioni, fondali.
+//   ?foglio=persone|pose|espr|facce|fondali   &s=0.9
+import { persona, NOMI_POSE, NOMI_ESPR } from '../preset/storia2d/persona.js';
+const q = new URLSearchParams(location.search);
+const foglio = q.get('foglio') || 'persone';
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const sfondo = (w, h) => { const g = ctx.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#f4e7d3'); g.addColorStop(1, '#e2cfb4'); ctx.fillStyle = g; ctx.fillRect(0, 0, w, h); };
+const ESEMPI = [
+  { capelli: 'corto', sopra: 'felpa', sciupata: true, sotto: 'tuta', pelle: 1 },
+  { capelli: 'corto', sopra: 'camicia', colSopra: '#eef1f6', sotto: 'chino', scarpe: 'derby', pelle: 1 },
+  { capelli: 'ciuffo', sopra: 'tshirt', colSopra: '#e2483d', sotto: 'jeans', pelle: 2, colCapelli: '#1c120c' },
+  { capelli: 'lunghi', sopra: 'giacca', colSopra: '#2c3550', cravatta: null, sotto: 'jeans', pelle: 0, colCapelli: '#7a4a24' },
+  { capelli: 'coda', sopra: 'polo', sotto: 'chino', pelle: 3, colCapelli: '#1a1210' },
+  { capelli: 'calvo', sopra: 'giacca', colSopra: '#5b5f6a', cravatta: '#1f3a6b', sotto: 'chino', colSotto: '#3a3f4a', scarpe: 'derby', occhiali: true, barba: '#9a9a9a', pelle: 1 },
+];
+const s = +(q.get('s') || 0.95);
+if (foglio === 'persone') {
+  cv.width = 6 * 340; cv.height = 1100; sfondo(cv.width, cv.height);
+  ESEMPI.forEach((d, i) => persona(ctx, 170 + i * 340, 1060, s, d, { t: 0.5, espr: ['deluso', 'sicuro', 'felice', 'neutra', 'sorpresa', 'seria'][i] }));
+} else if (foglio === 'pose') {
+  cv.width = NOMI_POSE.length * 460; cv.height = 1100; sfondo(cv.width, cv.height);
+  NOMI_POSE.forEach((p, i) => persona(ctx, 230 + i * 460, 1060, s, ESEMPI[i % ESEMPI.length], { t: 0.5, posa: p, voto: 7, passo: 1.2 }));
+} else if (foglio === 'facce') {
+  const N = NOMI_ESPR.length; cv.width = N * 300; cv.height = 420; sfondo(cv.width, cv.height);
+  NOMI_ESPR.forEach((e, i) => persona(ctx, 150 + i * 300, 1250, 1.2, ESEMPI[(i + 1) % ESEMPI.length], { t: 0.5, espr: e }));
+}
+document.title = 'pronto';
+</script></body></html>

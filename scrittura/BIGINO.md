@@ -71,9 +71,10 @@ scelta che ha vinto e lì si impara la regola. Studio di come aprono e chiudono:
   frasi corte e concrete, un fatto nuovo ogni 3-5 s.
 - Copione: `formato: serie`, `filone: serie`, `serie: {titolo, parte, scelte: {A, B}}`, dalla parte 2 `votato: "A"|"B"`. Solo nella
   serie l'ultima battuta può chiudere con la domanda ("E adesso che fai? La A, … O la B, …").
-- **Dalla parte 2 niente riassunto**: si apre con la card del voto (la vincente si accende con la spunta) e la voce
-  "Ha vinto la B: [l'azione scelta]… e [una botta nuova]" nella stessa frase. Così chi ha votato è pagato subito e
-  parte un mistero nuovo.
+- **Dalla parte 2 niente riassunto**: si apre con la card del voto (la vincente si accende con la spunta), ma la
+  **voce apre sulla botta nuova, comprensibile da sola**, mai su "Ha vinto la B" (2026-12-18: la parte 2 della cena,
+  aperta così, è stata un flop: un estraneo non sa di che voto si parla). Esempio: "Suo padre ti apre in giacca e
+  cravatta, e tu sei in sneakers." La card del voto paga chi ha votato senza parole.
 - Il bivio è fatto di **due azioni tue in un momento di tensione** legate al vestirsi (metti l'abito che hai o chiedi
   aiuto al sarto), non due capi da catalogo.
 - La parte 1 non mostra mai il vestito scelto prima del bivio; il `segreto` è la regola che si svela nella parte dopo.
@@ -109,6 +110,17 @@ questo abbigliamento… magari si scocciano di sentire la storia della maglietta
 - **Al massimo 2 domande**; mai domande di 1-3 parole ("I ricchi?": il build si ferma).
 
 ## Il gancio (battuta 1)
+**Checklist "chi scorre si ferma?"** (Antonio 2026-12-18: "devi dire oddio, questo riguarda me… perché una persona
+mentre scorre all'infinito deve fermarsi proprio al mio video"; studio con i paper:
+`scrittura/studi/2026-12-18-perche-ci-si-ferma.md`). Si scrivono **10 ganci** in `ganci_valutati` e si tiene quello
+che passa tutti e quattro i punti:
+1. **Riguarda te**: le prime 3 parole parlano di te o di una cosa tua (vestiti, faccia, soldi, figura). Ciò che
+   riguarda sé passa davanti a tutto il resto, in automatico.
+2. **Lo capisce un estraneo**: Instagram mostra il reel soprattutto a chi non segue la pagina. Niente "ha vinto",
+   "parte 2", "come vi dicevo", personaggi già noti (il flop della parte 2 della cena, 2026-12-17).
+3. **Un buco piccolo e preciso**: un effetto concreto e strano, e un solo perché taciuto. Se non si sa niente, o si
+   sa già tutto, non c'è curiosità (Loewenstein 1994, Kang 2009).
+4. **Fotogramma 0 senza audio**: disegno e sottotitolo pongono già la domanda (tanti scorrono muti).
 - Filone `errore-tu`: può aprire con la domanda d'accusa "Stai ancora…?" (vedi "I due filoni"). Altrimenti
   apre **sulla scena nel momento peggiore o più strano**: l'effetto senza la causa ("È caduta davanti a un camion,
   il camion le passa sopra, e lei si rialza senza un graffio"). Mai un riassunto, mai "perché / ecco come / il motivo".
