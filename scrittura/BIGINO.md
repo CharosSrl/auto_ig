@@ -7,6 +7,8 @@ Si apre un file di `regole/` **solo** se un errore del controllo non si capisce 
 cambia qualcosa qui sotto, si aggiorna anche questo bigino.
 
 ## Il giro (tutto il meccanico lo fa `auto_ig/reel.py`)
+
+0. **Prima si chiede ad Antonio** (2026-12-19): resa 2D/3D, formato, filone e look, con `AskUserQuestion`; solo quello che la richiesta non dice già.
 1. Scegli il tema (se Antonio non lo dà) sullo scopo "impara a vestirti", diverso dagli ultimi reel, poi
    `python -m auto_ig.reel nuovo "<tema>"` → cartella con lo scheletro, catalogo 3D, set degli ultimi reel.
    Opzioni: `--formato quiz` (solo se Antonio lo chiede), `--data`. Il listone delle idee non c'è più (2026-12-09).

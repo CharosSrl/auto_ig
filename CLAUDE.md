@@ -4,6 +4,13 @@ Claude prepara le bozze dei contenuti. Antonio li approva e li mette in coda dal
 
 ## Prima di OGNI video (obbligatorio, in quest'ordine)
 
+**Prima di tutto si chiede ad Antonio come lo vuole** (Antonio, 2026-12-19: "ogni volta che ti chiedo di fare un nuovo
+video mi devi sempre chiedere la tipologia 3D 2D, i vari format che abbiamo, tutte queste specifiche, pure look…
+devo poter scegliere"). Con `AskUserQuestion`, prima di `reel nuovo`, si chiede quello che la sua richiesta non dice già:
+resa (2D illustrato `storia2d` o 3D a blocchi), formato (storia, curiosità, quiz, serie a puntate), filone (`errore-tu`
+o `famosi`) e look (stile e set/ambiente). Si mette per primo, con "(Consigliato)", quello che suggeriscono le regole.
+Le scelte di base scritte qui sotto valgono solo come consiglio, mai al posto della domanda.
+
 **Giro corto, dal 2026-12-05** (Antonio: "quando ti chiedo di fare un video consumi veramente tanto contesto…
 potresti fare un programma Python"; poi "ok, cambia CLAUDE.md"): si legge **solo `scrittura/BIGINO.md`**, che
 condensa `scrittura/`, `marca/lezioni.md` e le skill di scrittura. Il resto lo fa `python -m auto_ig.reel nuovo`
