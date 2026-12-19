@@ -5,7 +5,7 @@
 //   persona(ctx, x, y, s, def, stato)
 //     x, y = punto tra i piedi (y = pavimento), s = pixel per unità (la persona è alta 1000 unità)
 //     def  = { capelli: 'corto'|'ciuffo'|'lunghi'|'coda'|'calvo', colCapelli, pelle: 0-4, occhi, barba,
-//              sopra: 'felpa'|'tshirt'|'camicia'|'giacca'|'polo', colSopra, sotto2 (camicia sotto la giacca),
+//              sopra: 'felpa'|'tshirt'|'camicia'|'giacca'|'polo'|'maglione' (motivo: 'renna'), colSopra, sotto2 (camicia sotto la giacca),
 //              cravatta, economica (sembra più economica: colore spento e taglio largo, ma pulita e intera,
 //              come nello studio di Princeton), sciupata (in più pallini, pieghe e collo sformato),
 //              sotto: 'jeans'|'chino'|'tuta', colSotto, scarpe: 'sneaker'|'derby', colScarpe, occhiali }
@@ -78,8 +78,8 @@ function spento(c, quanto = 0.25) {          // capo sciupato: colore lavato, ve
 
 function busto(sopra, sciupata, sp) {
   // sagoma del busto: spalle tonde, vita che stringe appena, orlo
-  const larga = sopra === 'felpa' ? 14 : sopra === 'giacca' ? 8 : 0;
-  const orlo = sopra === 'felpa' ? -372 : sopra === 'giacca' ? -360 : sopra === 'camicia' ? -392 : -398;
+  const larga = sopra === 'felpa' ? 14 : sopra === 'maglione' ? 11 : sopra === 'giacca' ? 8 : 0;
+  const orlo = sopra === 'felpa' ? -372 : sopra === 'maglione' ? -384 : sopra === 'giacca' ? -360 : sopra === 'camicia' ? -392 : -398;
   const L = SPALLA + 12 + larga, V = 96 + larga * 0.8 + (sciupata ? 10 : 0), y0 = Y_SPALLA + sp;
   const p = new Path2D();
   p.moveTo(-40, y0 - 34);
@@ -135,7 +135,7 @@ function scarpa(ctx, x, y, lato, tipo, col) {
 function braccio(ctx, lato, b, sopra, col, pelle, sp, sciupata) {
   const sp0 = [lato * (SPALLA - 6), Y_SPALLA + 20 + sp];
   const corte = sopra === 'tshirt' || sopra === 'polo';
-  const r1 = sopra === 'felpa' ? 40 : sopra === 'giacca' ? 37 : 34, r2 = sopra === 'felpa' ? 34 : 30;
+  const r1 = sopra === 'felpa' ? 40 : sopra === 'maglione' ? 39 : sopra === 'giacca' ? 37 : 34, r2 = sopra === 'felpa' || sopra === 'maglione' ? 33 : 30;
   // avambraccio prima (sta dietro il gomito della manica)
   const polso = lerpP(b.g, b.m, 0.82);
   if (corte) {
@@ -148,7 +148,9 @@ function braccio(ctx, lato, b, sopra, col, pelle, sp, sciupata) {
     // polsino
     const pz = capsula(lerpP(b.g, b.m, 0.74), polso, r2 - 2, r2 - 3);
     const T = toni(col);
-    ctx.save(); ctx.fillStyle = sopra === 'felpa' ? T.ombra : col; ctx.fill(pz); ctx.strokeStyle = T.linea; ctx.lineWidth = 4.5; ctx.stroke(pz); ctx.restore();
+    ctx.save(); ctx.fillStyle = sopra === 'felpa' || sopra === 'maglione' ? T.ombra : col; ctx.fill(pz); ctx.strokeStyle = T.linea; ctx.lineWidth = 4.5; ctx.stroke(pz);
+    if (sopra === 'maglione') { ctx.clip(pz); ctx.strokeStyle = T.linea; ctx.globalAlpha = 0.35; ctx.lineWidth = 3; for (let i = -40; i <= 40; i += 9) { ctx.beginPath(); ctx.moveTo(polso[0] + i, polso[1] - 60); ctx.lineTo(polso[0] + i, polso[1] + 30); ctx.stroke(); } }
+    ctx.restore();
     if (sciupata) pallini(ctx, capsula(sp0, b.g, r1, r2), col, 7, lato * 3);
   }
   mano(ctx, b.m, lato, pelle, b);
@@ -220,7 +222,7 @@ function pantaloni(ctx, def, k, passo) {
 
 function maglia(ctx, def, sp) {
   const sopra = def.sopra || 'tshirt', sciup = !!def.sciupata, econ = sciup || !!def.economica;
-  let col = def.colSopra || { felpa: '#6f7480', tshirt: '#d8453b', camicia: '#f3f4f7', giacca: '#2c3550', polo: '#2f6f5e' }[sopra];
+  let col = def.colSopra || { maglione: '#2f5d4a', felpa: '#6f7480', tshirt: '#d8453b', camicia: '#f3f4f7', giacca: '#2c3550', polo: '#2f6f5e' }[sopra];
   if (econ) col = spento(col, 0.3);
   const B = busto(sopra, econ, sp);
   if (sopra === 'giacca') {
@@ -279,8 +281,69 @@ function maglia(ctx, def, sp) {
     if (sopra === 'camicia') { ctx.strokeStyle = T.ombra; ctx.lineWidth = 4; ctx.beginPath(); ctx.roundRect(-92, -620, 50, 56, 6); ctx.stroke(); }
     ctx.restore();
   }
+  if (sopra === 'maglione') maglione(ctx, def, B, col, T);
   if (def.cravatta && sopra === 'camicia') cravatta(ctx, B.y0, def.cravatta);
   return { col, B };
+}
+
+// maglione di lana: costine a orlo e polsi, fascia di fiocchi di neve sulle spalle e, con motivo: 'renna',
+// una testa di renna grande sul petto (il maglione di Natale "regalato dalla mamma")
+function maglione(ctx, def, B, col, T) {
+  ctx.save(); ctx.clip(B.p);
+  // maglia: puntini a V molto leggeri
+  ctx.strokeStyle = T.ombra; ctx.globalAlpha = 0.28; ctx.lineWidth = 2.5;
+  for (let y = B.y0 + 20; y < B.orlo; y += 22) for (let x = -B.L; x < B.L; x += 22) {
+    ctx.beginPath(); ctx.moveTo(x - 5, y - 4); ctx.lineTo(x, y + 3); ctx.lineTo(x + 5, y - 4); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  // costina dell'orlo
+  ctx.fillStyle = T.ombra; ctx.fillRect(-B.L, B.orlo - 34, B.L * 2, 40);
+  ctx.strokeStyle = T.linea; ctx.globalAlpha = 0.4; ctx.lineWidth = 3;
+  for (let x = -B.L; x < B.L; x += 11) { ctx.beginPath(); ctx.moveTo(x, B.orlo - 34); ctx.lineTo(x, B.orlo + 6); ctx.stroke(); }
+  ctx.globalAlpha = 1;
+  const chiaro = def.colMotivo || '#f4ecdc', rosso = def.colMotivo2 || '#c8232c';
+  // fascia alta: righe e fiocchi di neve a croce
+  const fy = B.y0 + 70;
+  ctx.fillStyle = rosso; ctx.fillRect(-B.L, fy - 30, B.L * 2, 12); ctx.fillRect(-B.L, fy + 34, B.L * 2, 12);
+  ctx.strokeStyle = chiaro; ctx.lineWidth = 5; ctx.lineCap = 'round';
+  for (let x = -B.L + 20; x < B.L; x += 58) {
+    ctx.beginPath(); ctx.moveTo(x - 13, fy + 8); ctx.lineTo(x + 13, fy + 8); ctx.moveTo(x, fy - 5); ctx.lineTo(x, fy + 21);
+    ctx.moveTo(x - 9, fy - 1); ctx.lineTo(x + 9, fy + 17); ctx.moveTo(x + 9, fy - 1); ctx.lineTo(x - 9, fy + 17); ctx.stroke(); }
+  // fascia bassa: dentini
+  ctx.fillStyle = chiaro;
+  for (let x = -B.L; x < B.L; x += 26) { ctx.beginPath(); ctx.moveTo(x, B.orlo - 40); ctx.lineTo(x + 13, B.orlo - 58); ctx.lineTo(x + 26, B.orlo - 40); ctx.fill(); }
+  ctx.restore();
+  if (def.motivo === 'renna') renna(ctx, 0, -500, 0.85, chiaro, rosso);
+}
+// testa di renna di fronte: muso a goccia, orecchie, corna ramificate, naso rosso lucido, occhi a bottone
+export function renna(ctx, x, y, k, chiaro = '#f4ecdc', rosso = '#c8232c') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  const marr = '#8a5a34';
+  // corna
+  ctx.strokeStyle = toni(chiaro).linea; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const l of [-1, 1]) {
+    const c = new Path2D();
+    c.moveTo(l * 22, -54); c.bezierCurveTo(l * 40, -100, l * 70, -120, l * 66, -168);
+    c.moveTo(l * 44, -102); c.quadraticCurveTo(l * 80, -104, l * 96, -136);
+    c.moveTo(l * 58, -136); c.quadraticCurveTo(l * 40, -150, l * 34, -176);
+    ctx.lineWidth = 20; ctx.strokeStyle = toni(chiaro).linea; ctx.stroke(c);
+    ctx.lineWidth = 12; ctx.strokeStyle = chiaro; ctx.stroke(c);
+  }
+  // orecchie
+  for (const l of [-1, 1]) { const o = new Path2D(); o.ellipse(l * 66, -40, 34, 15, l * -0.5, 0, 7); riempi(ctx, o, marr, { ombra: 4, luce: 3, linea: 4 }); }
+  // testa a goccia
+  const h = new Path2D();
+  h.moveTo(0, -70); h.bezierCurveTo(54, -70, 62, -20, 46, 30); h.bezierCurveTo(36, 66, 20, 84, 0, 84);
+  h.bezierCurveTo(-20, 84, -36, 66, -46, 30); h.bezierCurveTo(-62, -20, -54, -70, 0, -70); h.closePath();
+  riempi(ctx, h, marr, { ombra: 8, luce: 6, linea: 5 });
+  // muso chiaro
+  const m = new Path2D(); m.ellipse(0, 50, 32, 28, 0, 0, 7); riempi(ctx, m, '#d9b48a', { ombra: 4, luce: 3, linea: 4 });
+  // occhi a bottone
+  for (const l of [-1, 1]) { ctx.fillStyle = '#1d1020'; ctx.beginPath(); ctx.arc(l * 22, -14, 9, 0, 7); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(l * 22 - 3, -17, 3, 0, 7); ctx.fill(); }
+  // naso rosso lucido
+  const n = new Path2D(); n.arc(0, 44, 20, 0, 7); riempi(ctx, n, rosso, { ombra: 5, luce: 4, linea: 4 });
+  ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.beginPath(); ctx.ellipse(-6, 37, 6, 4, -0.5, 0, 7); ctx.fill();
+  ctx.restore();
 }
 
 function cravatta(ctx, y0, col) {
@@ -301,6 +364,11 @@ function colletto(ctx, def, col, y0) {
       p.lineTo(l * (def.sciupata ? 70 : 58), y0 + (def.sciupata ? 46 : 30)); p.closePath();
       riempi(ctx, p, c, { ombra: 4, luce: 5, linea: 4.5 });
     }
+  } else if (sopra === 'maglione') {
+    // girocollo a costina, spesso
+    ctx.save(); ctx.strokeStyle = T.linea; ctx.lineWidth = 26; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(-50, y0 - 26); ctx.quadraticCurveTo(0, y0 + 30, 50, y0 - 26); ctx.stroke();
+    ctx.strokeStyle = T.ombra; ctx.lineWidth = 19; ctx.stroke(); ctx.restore();
   } else if (sopra === 'felpa') {
     // cappuccio piegato dietro il collo
     const p = new Path2D(); p.moveTo(-86, y0 - 6); p.bezierCurveTo(-90, y0 - 70, 90, y0 - 70, 86, y0 - 6); p.bezierCurveTo(50, y0 + 26, -50, y0 + 26, -86, y0 - 6); p.closePath();
@@ -482,7 +550,7 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   ctx.beginPath(); ctx.ellipse(0, -4, 170, 26, 0, 0, 7); ctx.fill(); ctx.restore();
   ctx.translate(0, bob);
   const sopra = def.sopra || 'tshirt';
-  let col = def.colSopra || { felpa: '#6f7480', tshirt: '#d8453b', camicia: '#f3f4f7', giacca: '#2c3550', polo: '#2f6f5e' }[sopra];
+  let col = def.colSopra || { maglione: '#2f5d4a', felpa: '#6f7480', tshirt: '#d8453b', camicia: '#f3f4f7', giacca: '#2c3550', polo: '#2f6f5e' }[sopra];
   if (def.sciupata || def.economica) col = spento(col, 0.3);
   // braccia dietro al busto (pose normali: le braccia stanno ai lati, disegnate prima del busto se non "davanti")
   const dietro = (lato) => !(B.davanti || (lato > 0 && B.davantiD));

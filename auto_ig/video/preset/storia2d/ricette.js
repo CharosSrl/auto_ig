@@ -10,4 +10,9 @@ export const RICETTE = {
   partecipante: { capelli: 'corto', colCapelli: '#1c120c', pelle: 3, sopra: 'tshirt', colSopra: '#3f9a5c', sotto: 'jeans', seme: 7 },
   // le facce del monitor (sempre la stessa faccia, cambia solo la maglia)
   faccia:       { capelli: 'corto', colCapelli: '#5a3a22', pelle: 1, sopra: 'tshirt', colSopra: '#4a6fa5', sotto: 'jeans', seme: 8 },
+  // reel del maglione con la renna (Bridget Jones): solo l'outfit, nessuna faccia vera (filone famosi)
+  darcy:        { capelli: 'corto', colCapelli: '#2a1a12', pelle: 0, sopra: 'maglione', motivo: 'renna', colSopra: '#2f5d4a', sotto: 'chino', colSotto: '#3a3f4a', scarpe: 'derby', seme: 9 },
+  bridget:      { capelli: 'lunghi', colCapelli: '#d8b46a', pelle: 0, sopra: 'giacca', colSopra: '#c45a8a', sotto2: '#f4ecdc', sotto: 'chino', colSotto: '#2c3550', scarpe: 'derby', seme: 10 },
+  mamma:        { capelli: 'coda', colCapelli: '#b8a48a', pelle: 1, sopra: 'camicia', colSopra: '#e9b949', occhiali: true, sotto: 'chino', colSotto: '#7a2440', scarpe: 'derby', seme: 11 },
+  zio:          { capelli: 'calvo', pelle: 1, sopra: 'giacca', colSopra: '#6b4226', cravatta: '#c8232c', barba: '#9a9a9a', sotto: 'chino', scarpe: 'derby', seme: 12 },
 };
