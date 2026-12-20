@@ -157,3 +157,8 @@ base: 2D illustrato (`scena: storia2d`, `reel nuovo … --resa 2d`), il 3D a blo
 reel della felpa di cotone (33 s, prima storia lunga): forma "going viral", 76 % a 3 s, piatta al 50 % dal rehook,
 37 % alla fine. La storia e la curiosità durano 30-40 s veri (sotto i 45 s), con 6-8 battute; il quiz resta sotto i
 25 s. Soglie in `regole.json` (`per_formato`), avviso se la storia è più corta di 34 s stimati.
+
+**2026-12-21: gancio senza parolaccia, per prova.** Dopo la felpa (aperta con "Cazzo,"), il reel del maglione M
+regalato alla vigilia apre senza parolaccia ("Regali alla tua ragazza un maglione M, e le arriva alle ginocchia."),
+per vedere se i primi 2 s tengono di più con il "tu" subito in testa. Nuovi in storia2d: set `vigilia` (salotto con
+"BUON NATALE!" e i regali sotto l'albero), oggetti `pacco`, `etichetta`, `maglioni`, vestito `enorme`.

@@ -80,11 +80,12 @@ function spento(c, quanto = 0.25) {          // capo sciupato: colore lavato, ve
   return '#' + f(r) + f(g) + f(b);
 }
 
-function busto(sopra, sciupata, sp) {
-  // sagoma del busto: spalle tonde, vita che stringe appena, orlo
-  const larga = sopra === 'felpa' ? 14 : sopra === 'maglione' ? 11 : sopra === 'giacca' ? 8 : 0;
-  const orlo = sopra === 'felpa' ? -372 : sopra === 'maglione' ? -384 : sopra === 'giacca' ? -360 : sopra === 'camicia' ? -392 : -398;
-  const L = SPALLA + 12 + larga, V = 96 + larga * 0.8 + (sciupata ? 10 : 0), y0 = Y_SPALLA + sp;
+function busto(sopra, sciupata, sp, enorme = 0) {
+  // sagoma del busto: spalle tonde, vita che stringe appena, orlo. enorme (0-1): taglia sbagliata, il capo
+  // si allarga e scende fino alle ginocchia (spalle cadenti, orlo basso, fianchi a tenda)
+  const larga = (sopra === 'felpa' ? 14 : sopra === 'maglione' ? 11 : sopra === 'giacca' ? 8 : 0) + 46 * enorme;
+  const orlo = (sopra === 'felpa' ? -372 : sopra === 'maglione' ? -384 : sopra === 'giacca' ? -360 : sopra === 'camicia' ? -392 : -398) + 150 * enorme;
+  const L = SPALLA + 12 + larga, V = 96 + larga * 0.8 + (sciupata ? 10 : 0) + 40 * enorme, y0 = Y_SPALLA + sp;
   const p = new Path2D();
   p.moveTo(-40, y0 - 34);
   p.bezierCurveTo(-80, y0 - 30, -L + 10, y0 - 22, -L, y0 + 22);
@@ -136,12 +137,17 @@ function scarpa(ctx, x, y, lato, tipo, col) {
   }
 }
 
-function braccio(ctx, lato, b, sopra, col, pelle, sp, sciupata) {
-  const sp0 = [lato * (SPALLA - 6), Y_SPALLA + 20 + sp];
-  const corte = sopra === 'tshirt' || sopra === 'polo';
-  const r1 = sopra === 'felpa' ? 40 : sopra === 'maglione' ? 39 : sopra === 'giacca' ? 37 : 34, r2 = sopra === 'felpa' || sopra === 'maglione' ? 33 : 30;
-  // avambraccio prima (sta dietro il gomito della manica)
-  const polso = lerpP(b.g, b.m, 0.82);
+function braccio(ctx, lato, b, sopra, col, pelle, sp, sciupata, enorme = 0) {
+  const sp0 = [lato * (SPALLA - 6 + 26 * enorme), Y_SPALLA + 20 + sp + 40 * enorme];
+  const corte = (sopra === 'tshirt' || sopra === 'polo') && !enorme;
+  const r1 = (sopra === 'felpa' ? 40 : sopra === 'maglione' ? 39 : sopra === 'giacca' ? 37 : 34) + 12 * enorme, r2 = (sopra === 'felpa' || sopra === 'maglione' ? 33 : 30) + 12 * enorme;
+  // avambraccio prima (sta dietro il gomito della manica). Con la taglia enorme la manica va oltre la mano e la copre
+  if (enorme) {   // la taglia enorme: spalle cadenti, le braccia escono più in fuori e più in basso
+    const dx = lato * 52 * enorme, dy = 36 * enorme;
+    b = { ...b, g: [b.g[0] + dx, b.g[1] + dy], m: [b.m[0] + dx * 0.8, b.m[1] + dy] };
+  }
+  const polso = lerpP(b.g, b.m, 0.82 + 0.55 * enorme);
+  if (enorme >= 0.5) mano(ctx, b.m, lato, pelle, { ...b, dito: false, paletta: false });
   if (corte) {
     riempi(ctx, capsula(lerpP(sp0, b.g, 0.5), b.g, 26, 25), pelle, { ombra: 6, luce: 5, linea: 5 });
     riempi(ctx, capsula(b.g, polso, 25, 22), pelle, { ombra: 6, luce: 5, linea: 5 });
@@ -156,6 +162,13 @@ function braccio(ctx, lato, b, sopra, col, pelle, sp, sciupata) {
     if (sopra === 'maglione') { ctx.clip(pz); ctx.strokeStyle = T.linea; ctx.globalAlpha = 0.35; ctx.lineWidth = 3; for (let i = -40; i <= 40; i += 9) { ctx.beginPath(); ctx.moveTo(polso[0] + i, polso[1] - 60); ctx.lineTo(polso[0] + i, polso[1] + 30); ctx.stroke(); } }
     ctx.restore();
     if (sciupata) pallini(ctx, capsula(sp0, b.g, r1, r2), col, 7, lato * 3);
+    if (enorme >= 0.5) {   // pieghe a fisarmonica della manica troppo lunga
+      const T2 = toni(col); ctx.save(); ctx.strokeStyle = T2.linea; ctx.globalAlpha = 0.55; ctx.lineWidth = 4; ctx.lineCap = 'round';
+      for (const f of [0.25, 0.45, 0.65]) { const c = lerpP(b.g, polso, f), an = Math.atan2(polso[1] - b.g[1], polso[0] - b.g[0]) + Math.PI / 2;
+        ctx.beginPath(); ctx.moveTo(c[0] - Math.cos(an) * r2 * 0.8, c[1] - Math.sin(an) * r2 * 0.8); ctx.quadraticCurveTo(c[0] + 8, c[1] + 10, c[0] + Math.cos(an) * r2 * 0.8, c[1] + Math.sin(an) * r2 * 0.8); ctx.stroke(); }
+      ctx.restore();
+      return;
+    }
   }
   mano(ctx, b.m, lato, pelle, b);
 }
@@ -228,7 +241,7 @@ function maglia(ctx, def, sp) {
   const sopra = def.sopra || 'tshirt', sciup = !!def.sciupata, econ = sciup || !!def.economica;
   let col = def.colSopra || { maglione: '#2f5d4a', felpa: '#6f7480', tshirt: '#d8453b', camicia: '#f3f4f7', giacca: '#2c3550', polo: '#2f6f5e' }[sopra];
   if (econ) col = spento(col, 0.3);
-  const B = busto(sopra, econ, sp);
+  const B = busto(sopra, econ, sp, def.enorme || 0);
   if (sopra === 'giacca') {
     // sotto: camicia (o maglia) che si vede nella V
     const sc = def.sotto2 || '#f3f4f7';
@@ -567,7 +580,7 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   const dietro = (lato) => !(B.davanti || (lato > 0 && B.davantiD));
   pantaloni(ctx, def, camm, passo);
   if (B.d.paletta) paletta(ctx, B.d.m, st.voto, st.k ?? 1);
-  for (const l of [-1, 1]) if (dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, sopra, col, pelle, sp, def.sciupata);
+  for (const l of [-1, 1]) if (dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, sopra, col, pelle, sp, def.sciupata, def.enorme || 0);
   capelliDietro(ctx, def, sp);
   const M = maglia(ctx, def, sp);
   if (def.sudato) macchieSudore(ctx, M.B, def.sudato);
@@ -575,7 +588,7 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   testa(ctx, def, st, sp);
   if (def.sudato) gocce(ctx, t, def.sudato);
   if (def.fiato) fiato(ctx, t);
-  for (const l of [-1, 1]) if (!dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, sopra, col, pelle, sp, def.sciupata);
+  for (const l of [-1, 1]) if (!dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, sopra, col, pelle, sp, def.sciupata, def.enorme || 0);
   ctx.restore();
 }
 

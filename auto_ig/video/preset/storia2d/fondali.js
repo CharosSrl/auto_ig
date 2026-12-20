@@ -99,7 +99,7 @@ function scrivania(ctx, x, y, w = 760) {
 
 // --- SALOTTO di Natale (pranzo di Capodanno a casa dei genitori): carta da parati, camino con le calze, finestra con la
 // neve, albero con le lucine che brillano, festone scritto, tappeto. Luce calda da sinistra (il camino e la finestra).
-function salotto(ctx, t) {
+function salotto(ctx, t, scritta = 'BUON ANNO!', regali = false) {
   const { w, h } = MONDO;
   ctx.fillStyle = grad(ctx, 0, PAVIMENTO, [[0, '#7a2a2a'], [1, '#5a1c22']]); ctx.fillRect(0, 0, w, PAVIMENTO);
   // carta da parati a righe con gigli
@@ -130,7 +130,7 @@ function salotto(ctx, t) {
   // festone con le bandierine e la scritta
   const fest = [[60, 140], [1340, 140]];
   ctx.save(); ctx.strokeStyle = '#3b2618'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(fest[0][0], fest[0][1]); ctx.quadraticCurveTo(700, 290, fest[1][0], fest[1][1]); ctx.stroke(); ctx.restore();
-  const lettere = (sTesto => [...sTesto])('BUON ANNO!');
+  const lettere = [...scritta];
   lettere.forEach((L, i) => {
     if (L === ' ') return;
     const k = (i + 0.5) / lettere.length, x = 60 + k * 1280, y = 140 + 300 * k * (1 - k) * 1, a = Math.sin(t * 2 + i) * 0.05;
@@ -173,6 +173,8 @@ function salotto(ctx, t) {
   ctx.save(); ctx.shadowColor = '#ffe27a'; ctx.shadowBlur = 40; const st = new Path2D();
   for (let i = 0; i < 10; i++) { const rr = i % 2 ? 26 : 60, a = -Math.PI / 2 + i * Math.PI / 5; st[i ? 'lineTo' : 'moveTo'](ax + Math.cos(a) * rr, ab - 940 + Math.sin(a) * rr); }
   st.closePath(); riempi(ctx, st, '#ffd23f', { ombra: 5, luce: 5, linea: 5 }); ctx.restore();
+  if (regali) for (const [x, w0, h0, c, n] of [[1010, 150, 110, '#3a6fd8', '#e9b949'], [1160, 190, 150, '#e9b949', '#c8232c'], [1330, 130, 120, '#2f7a4c', '#f4ecdc'], [1250, 110, 80, '#c8232c', '#f4ecdc']])
+    scatolaRegalo(ctx, x, PAVIMENTO + 40, w0, h0, c, n, 0);
   // pacchi sotto l'albero
   [[1040, '#3a6fd8', 120], [1300, '#e9b949', 100]].forEach(([x, c, z]) => { riempi(ctx, r(x - z / 2, PAVIMENTO - z + 40, z, z, 8), c, { ombra: 8, luce: 6, linea: 5 });
     ctx.fillStyle = '#c8232c'; ctx.fillRect(x - 9, PAVIMENTO - z + 40, 18, z); });
@@ -304,11 +306,132 @@ function piazza(ctx, t) {
   ctx.fillStyle = 'rgba(60,90,200,0.10)'; ctx.fillRect(0, 0, w, MONDO.h);
 }
 
-export const FONDALI = { giuria, laboratorio, salotto, piazza };
+// scatola regalo (fondale e oggetto): base in x, y (fondo), larga w, alta h; k 0-1 = coperchio che si alza
+function scatolaRegalo(ctx, x, y, w, h, col, nastro, k = 0) {
+  riempi(ctx, r(x - w / 2, y - h, w, h, 6), col, { ombra: 10, luce: 6, linea: 6 });
+  riempi(ctx, r(x - w * 0.08, y - h, w * 0.16, h), nastro, { ombra: 4, luce: 5, linea: 4 });
+  if (k === 99) return;   // scatola senza coperchio
+  const lift = k * h * 1.1, rot = -k * 0.5;
+  ctx.save(); ctx.translate(x - w * 0.55, y - h - lift); ctx.rotate(rot); ctx.translate(-(x - w * 0.55), -(y - h));
+  if (k > 0.05) {   // carta velina che esce dalla scatola aperta
+    ctx.save(); ctx.globalAlpha = Math.min(1, k * 2); ctx.restore();
+  }
+  riempi(ctx, r(x - w * 0.56, y - h - h * 0.22, w * 1.12, h * 0.26, 6), col, { ombra: 8, luce: 8, linea: 6 });
+  riempi(ctx, r(x - w * 0.08, y - h - h * 0.22, w * 0.16, h * 0.26), nastro, { ombra: 4, luce: 5, linea: 4 });
+  // fiocco
+  for (const l of [-1, 1]) { const f = new Path2D(), cx = x, cy = y - h - h * 0.22;
+    f.moveTo(cx, cy); f.bezierCurveTo(cx + l * w * 0.32, cy - h * 0.5, cx + l * w * 0.42, cy + h * 0.02, cx, cy); f.closePath();
+    riempi(ctx, f, nastro, { ombra: 5, luce: 6, linea: 4 }); }
+  ctx.restore();
+}
+
+// pacco regalo che si apre sulla parola: {tipo:'pacco', x, y (fondo), s, col, nastro, apriAl} — da apriAl il coperchio
+// vola via e dalla scatola spunta la manica del maglione (colManica)
+function pacco(ctx, o, t) {
+  const s = o.s || 1, w = 360 * s, h = 260 * s;
+  const k = o.aperto ? 1 : o.apriAl != null ? Math.min(1, Math.max(0, (t - o.apriAl) / 0.5)) : 0;
+  const e = 1 - Math.pow(1 - k, 3), sal = k < 1 ? Math.sin(t * 5) * 4 * s * (1 - k) : 0;
+  ctx.save(); ctx.fillStyle = 'rgba(15,5,20,0.25)'; ctx.beginPath(); ctx.ellipse(o.x, o.y, w * 0.6, 22 * s, 0, 0, 7); ctx.fill(); ctx.restore();
+  if (k > 0) {   // velina bianca e la manica che esce
+    ctx.save(); ctx.translate(0, sal);
+    const v = new Path2D(); v.moveTo(o.x - w * 0.45, o.y - h + 4); v.quadraticCurveTo(o.x - w * 0.3, o.y - h - 70 * s * e, o.x - w * 0.1, o.y - h - 20 * s * e);
+    v.quadraticCurveTo(o.x + w * 0.1, o.y - h - 90 * s * e, o.x + w * 0.45, o.y - h + 4); v.closePath();
+    riempi(ctx, v, '#f4f1ea', { ombra: 5, luce: 3, linea: 4 });
+    // il maglione piegato che spunta: cupola di maglia rossa con la fascia di fiocchi bianchi
+    const mc = o.colManica || '#c8232c', m = new Path2D(), top = o.y - h - 70 * s * e;
+    m.moveTo(o.x - w * 0.42, o.y - h + 6); m.bezierCurveTo(o.x - w * 0.4, top, o.x + w * 0.4, top, o.x + w * 0.42, o.y - h + 6); m.closePath();
+    riempi(ctx, m, mc, { ombra: 8, luce: 7, linea: 5 });
+    ctx.save(); ctx.clip(m); ctx.fillStyle = '#f4ecdc';
+    for (let x = o.x - w * 0.4; x < o.x + w * 0.4; x += 34 * s) { ctx.beginPath(); ctx.arc(x, o.y - h - 26 * s * e, 7 * s, 0, 7); ctx.fill(); }
+    ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 3 * s; ctx.beginPath(); ctx.moveTo(o.x - w * 0.42, o.y - h - 44 * s * e); ctx.lineTo(o.x + w * 0.42, o.y - h - 44 * s * e); ctx.stroke(); ctx.restore();
+    ctx.restore();
+  }
+  if (o.aperto) {   // aperto da prima: il coperchio sta appoggiato a terra, di lato
+    ctx.save(); ctx.translate(o.x + w * 0.78, o.y); ctx.rotate(0.12);
+    riempi(ctx, r(-w * 0.3, -h * 0.26, w * 0.6, h * 0.26, 6), o.col || '#c8232c', { ombra: 8, luce: 8, linea: 6 });
+    riempi(ctx, r(-w * 0.05, -h * 0.26, w * 0.1, h * 0.26), o.nastro || '#e9b949', { ombra: 4, luce: 5, linea: 4 }); ctx.restore();
+    scatolaRegalo(ctx, o.x, o.y, w, h, o.col || '#c8232c', o.nastro || '#e9b949', 99); return;
+  }
+  ctx.save(); ctx.translate(0, sal); scatolaRegalo(ctx, o.x, o.y, w, h, o.col || '#c8232c', o.nastro || '#e9b949', e * 1.4); ctx.restore();
+}
+
+// etichetta della taglia cucita nel colletto: {tipo:'etichetta', x, y (centro), s, testo:'M', sotto:'100% LANA', lampoAl}
+function etichetta(ctx, o, t) {
+  const s = o.s || 1, w = 300 * s, h = 380 * s, sw = Math.sin(t * 2.2) * 0.04;
+  ctx.save(); ctx.translate(o.x, o.y - h / 2); ctx.rotate(sw);
+  // pezzo di colletto in maglia
+  riempi(ctx, r(-w * 0.9, -90 * s, w * 1.8, 110 * s, 30 * s), o.colMaglia || '#c8232c', { ombra: 8, luce: 6, linea: 6 });
+  ctx.save(); ctx.strokeStyle = 'rgba(0,0,0,0.18)'; ctx.lineWidth = 3 * s; for (let x = -w * 0.9; x < w * 0.9; x += 14 * s) { ctx.beginPath(); ctx.moveTo(x, -86 * s); ctx.lineTo(x, 16 * s); ctx.stroke(); } ctx.restore();
+  const p = new Path2D(); p.moveTo(-w / 2, 0); p.lineTo(w / 2, 0); p.lineTo(w / 2, h - 30 * s); p.quadraticCurveTo(w / 2, h, w / 2 - 30 * s, h); p.lineTo(-w / 2 + 30 * s, h); p.quadraticCurveTo(-w / 2, h, -w / 2, h - 30 * s); p.closePath();
+  riempi(ctx, p, '#f7f3ea', { ombra: 9, luce: 5, linea: 6 });
+  // impunture
+  ctx.save(); ctx.setLineDash([12 * s, 10 * s]); ctx.strokeStyle = '#b7ab95'; ctx.lineWidth = 3 * s; ctx.strokeRect(-w / 2 + 16 * s, 14 * s, w - 32 * s, h - 32 * s); ctx.restore();
+  const lam = o.lampoAl != null ? Math.max(0, 1 - Math.abs(t - o.lampoAl - 0.3) / 0.6) : 0;
+  ctx.save(); ctx.fillStyle = '#1d2233'; ctx.font = FONT(210 * s * (1 + 0.12 * lam)); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  if (lam) { ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 50 * lam; }
+  ctx.fillText(o.testo || 'M', 0, h * 0.42); ctx.restore();
+  ctx.save(); ctx.fillStyle = '#6a6252'; ctx.font = FONT(34 * s, 700); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(o.sotto || '100% LANA', 0, h * 0.78); ctx.fillText('30°', -w * 0.22, h * 0.9); ctx.fillText('▢', w * 0.22, h * 0.9); ctx.restore();
+  ctx.restore();
+}
+
+// maglione steso in piano (vista dall'alto), centro cx, cy; L = mezza larghezza del corpo
+function maglionePiatto(ctx, cx, cy, L, H, col, motivo) {
+  const p = new Path2D(), sp = H * 0.12;
+  p.moveTo(cx - L * 0.38, cy - H / 2);
+  p.quadraticCurveTo(cx, cy - H / 2 + H * 0.1, cx + L * 0.38, cy - H / 2);
+  p.lineTo(cx + L, cy - H / 2 + sp); p.lineTo(cx + L * 2.05, cy + H * 0.32); p.lineTo(cx + L * 1.72, cy + H * 0.44);
+  p.lineTo(cx + L * 0.98, cy - H * 0.05); p.lineTo(cx + L * 0.96, cy + H / 2);
+  p.quadraticCurveTo(cx, cy + H / 2 + 10, cx - L * 0.96, cy + H / 2);
+  p.lineTo(cx - L * 0.98, cy - H * 0.05); p.lineTo(cx - L * 1.72, cy + H * 0.44); p.lineTo(cx - L * 2.05, cy + H * 0.32);
+  p.lineTo(cx - L, cy - H / 2 + sp); p.closePath();
+  riempi(ctx, p, col, { ombra: 10, luce: 7, linea: 6 });
+  ctx.save(); ctx.clip(p);
+  ctx.fillStyle = 'rgba(0,0,0,0.16)'; ctx.fillRect(cx - L, cy + H / 2 - H * 0.09, L * 2, H * 0.09);
+  ctx.strokeStyle = 'rgba(255,255,255,0.12)'; ctx.lineWidth = 2.5;
+  for (let y = cy - H / 2; y < cy + H / 2; y += 18) for (let x = cx - L * 2.1; x < cx + L * 2.1; x += 18) { ctx.beginPath(); ctx.moveTo(x - 4, y - 3); ctx.lineTo(x, y + 3); ctx.lineTo(x + 4, y - 3); ctx.stroke(); }
+  // fascia di fiocchi sul petto
+  ctx.fillStyle = '#f4ecdc'; for (let x = cx - L; x < cx + L; x += L * 0.25) { ctx.beginPath(); ctx.arc(x + L * 0.12, cy - H * 0.12, Math.max(4, L * 0.04), 0, 7); ctx.fill(); }
+  ctx.restore();
+  // colletto a costina
+  const c = new Path2D(); c.moveTo(cx - L * 0.38, cy - H / 2); c.quadraticCurveTo(cx, cy - H / 2 + H * 0.16, cx + L * 0.38, cy - H / 2); c.quadraticCurveTo(cx, cy - H / 2 + H * 0.06, cx - L * 0.38, cy - H / 2);
+  riempi(ctx, c, col, { ombra: 14, luce: 0, linea: 5 });
+}
+
+// confronto di due maglioni "M" stesi uno accanto all'altro, con il metro da sarta che misura il petto:
+// {tipo:'maglioni', x, y, s, a:{col, k}, b:{col, k}, testoA, testoB, misuraAl}. k = grandezza (1 = normale)
+function maglioni(ctx, o, t) {
+  const s = o.s || 1, m = o.misuraAl != null ? Math.min(1, Math.max(0, (t - o.misuraAl) / 0.9)) : (o.misurati ? 1 : 0);
+  // tavolo/tappeto sotto
+  riempi(ctx, r(o.x - 640 * s, o.y - 330 * s, 1280 * s, 660 * s, 30 * s), '#e8dcc4', { ombra: 8, luce: 4, linea: 6 });
+  const dati = [[o.x - 300 * s, o.a || { col: '#2f5d4a', k: 1 }, o.testoA || 'M'], [o.x + 300 * s, o.b || { col: '#c8232c', k: 1.3 }, o.testoB || 'M']];
+  for (const [cx, d, tt] of dati) {
+    const L = 120 * s * d.k, H = 380 * s * d.k, cy = o.y + 10 * s;
+    maglionePiatto(ctx, cx, cy, L, H, d.col);
+    // etichetta nel colletto
+    riempi(ctx, r(cx - 34 * s, cy - H / 2 + 14 * s, 68 * s, 76 * s, 6 * s), '#f7f3ea', { ombra: 4, luce: 3, linea: 4 });
+    ctx.save(); ctx.fillStyle = '#1d2233'; ctx.font = FONT(50 * s); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(tt, cx, cy - H / 2 + 54 * s); ctx.restore();
+    // metro da sarta giallo da ascella ad ascella
+    if (m > 0) {
+      const x0 = cx - L * 0.98, x1 = x0 + (L * 1.96) * (1 - Math.pow(1 - m, 3)), y = cy - H * 0.02;
+      riempi(ctx, r(x0, y - 18 * s, x1 - x0, 36 * s, 4 * s), '#ffd23f', { ombra: 4, luce: 4, linea: 4 });
+      ctx.save(); ctx.strokeStyle = '#3a2a10'; ctx.lineWidth = 2.5 * s;
+      for (let x = x0 + 10 * s, i = 0; x < x1; x += 10 * s, i++) { ctx.beginPath(); ctx.moveTo(x, y - 18 * s); ctx.lineTo(x, y - (i % 5 ? 8 : 0) * s); ctx.stroke(); }
+      ctx.restore();
+      if (m >= 1) for (const xx of [x0, x1]) { ctx.save(); ctx.fillStyle = '#c8232c'; ctx.beginPath(); ctx.arc(xx, y, 12 * s, 0, 7); ctx.fill(); ctx.restore(); }
+    }
+  }
+  // freccia che dice "uno è più grande"
+  if (m >= 1) { ctx.save(); ctx.fillStyle = '#c8232c'; ctx.font = FONT(120 * s); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('≠', o.x, o.y - 40 * s); ctx.restore(); }
+}
+
+function vigilia(ctx, t) { salotto(ctx, t, 'BUON NATALE!', true); }
+
+export const FONDALI = { giuria, laboratorio, salotto, piazza, vigilia };
 export function fondale(ctx, nome, t) { (FONDALI[nome] || laboratorio)(ctx, t); }
 export function davanti(ctx, nome, t, sc = {}) {
   if (nome === 'giuria' && sc.tavolo !== false) tavoloGiuria(ctx);
-  if (nome === 'salotto' && sc.buffet) buffet(ctx, sc.buffet.x ?? 700, sc.buffet.w, t);
+  if ((nome === 'salotto' || nome === 'vigilia') && sc.buffet) buffet(ctx, sc.buffet.x ?? 700, sc.buffet.w, t);
   if (nome === 'laboratorio' && sc.scrivania) scrivania(ctx, sc.scrivania.x ?? 700, sc.scrivania.y ?? PAVIMENTO - 330, sc.scrivania.w);
 }
 
@@ -447,7 +570,7 @@ function lente(ctx, o, t) {
   }
 }
 
-export const OGGETTI = { monitor, cartello, busta, fuochi, lente };
+export const OGGETTI = { monitor, cartello, busta, fuochi, lente, pacco, etichetta, maglioni };
 export function oggetto(ctx, o, t, P) { const f = OGGETTI[o.tipo]; if (f) f(ctx, o, t, P); }
 // scatola dell'oggetto nel mondo (per la camera dettaglio)
 export function scatolaOggetto(o) {
@@ -455,6 +578,9 @@ export function scatolaOggetto(o) {
   if (o.tipo === 'monitor') return { x: o.x, y: o.y, w: 680 * s, h: 560 * s };
   if (o.tipo === 'busta') return { x: o.x, y: o.y - 20 * s, w: 380 * s, h: 320 * s };
   if (o.tipo === 'lente') return { x: o.x + 30 * s, y: o.y + 40 * s, w: 760 * s, h: 900 * s };
+  if (o.tipo === 'pacco') return { x: o.x + 60 * s, y: o.y - 200 * s, w: 620 * s, h: 560 * s };
+  if (o.tipo === 'etichetta') return { x: o.x, y: o.y - 40 * s, w: 560 * s, h: 560 * s };
+  if (o.tipo === 'maglioni') return { x: o.x, y: o.y, w: 1320 * s, h: 760 * s };
   if (o.tipo === 'fuochi') return { x: o.x, y: o.y, w: 1200 * s, h: 800 * s };
   return { x: o.x, y: o.y, w: 560 * s, h: 300 * s };
 }

@@ -10,7 +10,9 @@
 //   { fondale: 'giuria'|'laboratorio', scrivania: {x, y, w},
 //     persone: [{chi, def?, vesti?, x, y?, s?, verso?, posa, espr, sguardo:[dx,dy], voto, davanti?, da?:x, a?:x, durata?,
 //                azioni: [{al, posa, espr, vesti, voto, sguardo}]}],
-//     oggetti: [{tipo: monitor|cartello|busta, id, x, y, s, vesti, voto, due, testo, lampo?, entra?: {al},
+//     (vesti.enorme: 1 = capo di taglia sbagliata, fino alle ginocchia con le maniche sulle mani)
+//     oggetti: [{tipo: monitor|cartello|busta|fuochi|lente|pacco|etichetta|maglioni, id, x, y, s, vesti, voto, due, testo, lampo?, entra?: {al},
+//                pacco: col, nastro, colManica, aperto | azione apri · etichetta: testo, sotto, colMaglia · maglioni: a/b {col, k}, testoA/B, misurati | azione misura
 //                azioni: [{al, vesti, voto, due, lampo: true, testo}]}],
 //     camere: [{al, tipo: largo|figura|mezzoBusto|primoPiano|gruppo|dettaglio|punto, chi, punto:[x,y], alto}] }
 import { start } from './common.js';
@@ -109,6 +111,8 @@ start({ schede: '', accento: '#ffd23f', formato: 'storia', durata: '8' }, (THREE
       if (a.testo) q.testo = a.testo;
       if (a.lampo) q.lampoAl = a.al ?? 0;
       if (a.bagna) q.bagnaAl = a.al ?? 0;
+      if (a.apri) q.apriAl = a.al ?? 0;
+      if (a.misura) q.misuraAl = a.al ?? 0;
       if (a.voto != null) { votoDa = q.voto; q.voto = a.voto; quando = a.al ?? 0; }
     }
     if (q.voto != null && votoDa != null && lt - quando < 0.7) q.voto = votoDa + (q.voto - votoDa) * ease((lt - quando) / 0.7);
