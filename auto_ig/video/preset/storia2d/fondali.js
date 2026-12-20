@@ -221,7 +221,90 @@ function capsulaF(ax, ay, bx, by, r1, r2) {
   p.arc(ax, ay, r1, a + Math.PI / 2, a - Math.PI / 2); p.arc(bx, by, r2, a - Math.PI / 2, a + Math.PI / 2); p.closePath(); return p;
 }
 
-export const FONDALI = { giuria, laboratorio, salotto };
+
+// --- PIAZZA: Capodanno all'aperto, di notte. Palazzi con le finestre accese, torre con l'orologio a un minuto da
+// mezzanotte, luminarie, albero grande, palco con lo striscione, folla che salta, sampietrini con la neve ai bordi.
+function piazza(ctx, t) {
+  const { w } = MONDO, P0 = PAVIMENTO;
+  ctx.fillStyle = grad(ctx, 0, P0, [[0, '#070b26'], [0.55, '#1a1d4a'], [1, '#3a2a5c']]); ctx.fillRect(0, 0, w, P0);
+  for (let i = 0; i < 70; i++) {   // stelle che brillano
+    const x = (i * 137) % w, y = (i * 89) % 700, a = 0.35 + 0.35 * Math.sin(t * 2 + i);
+    ctx.fillStyle = `rgba(255,255,240,${a})`; ctx.beginPath(); ctx.arc(x, y, 2 + (i % 3), 0, 7); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(255,250,235,0.92)'; ctx.beginPath(); ctx.arc(1180, 190, 62, 0, 7); ctx.fill();
+  ctx.fillStyle = '#0b1030'; ctx.beginPath(); ctx.arc(1206, 176, 56, 0, 7); ctx.fill();
+  // palazzi: facciate calde, tetti, finestre accese (qualcuna si spegne e si riaccende)
+  const pal = [[-40, 760, 300, '#b86a4a'], [250, 520, 210, '#c98d52'], [450, 820, 260, '#a85b52'], [700, 700, 240, '#c7784c'], [930, 860, 300, '#9a5a5e'], [1220, 740, 220, '#b8804e']];
+  pal.forEach(([x, y, ww, c], k) => {
+    riempi(ctx, r(x, y, ww, P0 - y + 10), c, { ombra: 10, luce: 6, linea: 6 });
+    riempi(ctx, r(x - 14, y - 26, ww + 28, 34, 6), '#5a3540', { ombra: 5, luce: 4, linea: 5 });
+    for (let yy = y + 60; yy < P0 - 260; yy += 130) for (let xx = x + 30; xx < x + ww - 50; xx += 74) {
+      const acc = ((xx * 7 + yy * 3 + k) % 5) !== 0 || Math.sin(t * 0.8 + xx) > 0.6;
+      riempi(ctx, r(xx, yy, 44, 70, 6), acc ? '#ffd98a' : '#3a2f52', { ombra: 4, luce: 3, linea: 4 });
+      if (acc) { ctx.fillStyle = 'rgba(255,210,120,0.10)'; ctx.beginPath(); ctx.arc(xx + 22, yy + 35, 60, 0, 7); ctx.fill(); }
+    }
+  });
+  // torre con l'orologio: le lancette a un minuto da mezzanotte
+  riempi(ctx, r(120, 260, 200, P0 - 250), '#8f5a48', { ombra: 10, luce: 6, linea: 7 });
+  const tetto = new Path2D(); tetto.moveTo(100, 270); tetto.lineTo(220, 120); tetto.lineTo(340, 270); tetto.closePath();
+  riempi(ctx, tetto, '#3f5a6e', { ombra: 9, luce: 6, linea: 6 });
+  const oc = [220, 420], orc = new Path2D(); orc.arc(oc[0], oc[1], 78, 0, 7);
+  riempi(ctx, orc, '#fff3d6', { ombra: 6, luce: 4, linea: 7 });
+  ctx.save(); ctx.fillStyle = 'rgba(255,240,190,0.25)'; ctx.beginPath(); ctx.arc(oc[0], oc[1], 120, 0, 7); ctx.fill();
+  ctx.strokeStyle = '#2a1a1e'; ctx.lineCap = 'round';
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(oc[0] + Math.sin(a) * 62, oc[1] - Math.cos(a) * 62); ctx.lineTo(oc[0] + Math.sin(a) * 70, oc[1] - Math.cos(a) * 70); ctx.stroke(); }
+  const am = -Math.PI / 30 * (1 - Math.min(1, t / 60));   // minuti: un tic prima delle 12
+  ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(oc[0], oc[1]); ctx.lineTo(oc[0] + Math.sin(-0.02) * 40, oc[1] - Math.cos(-0.02) * 40); ctx.stroke();
+  ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(oc[0], oc[1]); ctx.lineTo(oc[0] + Math.sin(am) * 60, oc[1] - Math.cos(am) * 60); ctx.stroke();
+  ctx.fillStyle = '#2a1a1e'; ctx.beginPath(); ctx.arc(oc[0], oc[1], 9, 0, 7); ctx.fill(); ctx.restore();
+  // palco con lo striscione e le casse
+  riempi(ctx, r(470, 1180, 560, 300, 10), '#22243a', { ombra: 8, luce: 5, linea: 6 });
+  riempi(ctx, r(440, 1450, 620, 70, 8), '#3a3550', { ombra: 6, luce: 4, linea: 6 });
+  for (const x of [490, 950]) { riempi(ctx, r(x, 1240, 60, 200, 8), '#14151f', { ombra: 5, luce: 3, linea: 5 });
+    for (const yy of [1290, 1380]) { const pp = new Path2D(); pp.arc(x + 30, yy, 20 + Math.abs(Math.sin(t * 8)) * 3, 0, 7); riempi(ctx, pp, '#4a4d63', { ombra: 3, luce: 3, linea: 3 }); } }
+  for (let i = 0; i < 4; i++) fascio(ctx, 560 + i * 120, 1180, 60, 300, ['#ff4fb0', '#4fd2ff', '#ffe14f', '#8a5bff'][i], 0.06 + 0.04 * Math.sin(t * 3 + i));
+  riempi(ctx, r(420, 1110, 660, 90, 10), '#d23a3a', { ombra: 7, luce: 5, linea: 6 });
+  ctx.save(); ctx.fillStyle = '#fff3d6'; ctx.font = FONT(50); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('CAPODANNO IN PIAZZA', 750, 1158, 620); ctx.restore();
+  // albero grande con le luci
+  const ax = 1180;
+  riempi(ctx, r(ax - 26, 1380, 52, 140, 6), '#5a3a26', { ombra: 5, luce: 4, linea: 5 });
+  [[1380, 230, 260], [1180, 190, 230], [990, 150, 200], [820, 110, 170]].forEach(([b, lw, hh]) => {
+    const pp = new Path2D(); pp.moveTo(ax, b - hh); pp.quadraticCurveTo(ax + lw * 0.5, b - hh * 0.4, ax + lw, b); pp.quadraticCurveTo(ax, b + 30, ax - lw, b); pp.quadraticCurveTo(ax - lw * 0.5, b - hh * 0.4, ax, b - hh); pp.closePath();
+    riempi(ctx, pp, '#2f6b4e', { ombra: 12, luce: 8, linea: 6 });
+  });
+  for (let i = 0; i < 34; i++) { const yy = 700 + (i * 53) % 680, sp = (yy - 650) / 730 * 220, xx = ax + (((i * 71) % 100) / 50 - 1) * sp * 0.8;
+    const a = 0.55 + 0.45 * Math.sin(t * 4 + i * 1.7); ctx.fillStyle = ['#ffd84f', '#ff5a5a', '#7fd6ff', '#ffffff'][i % 4];
+    ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(xx, yy, 9, 0, 7); ctx.fill(); ctx.globalAlpha = a * 0.3; ctx.beginPath(); ctx.arc(xx, yy, 22, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  const st = new Path2D(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, rr = i % 2 ? 22 : 50; st[i ? 'lineTo' : 'moveTo'](ax + Math.cos(a) * rr, 690 + Math.sin(a) * rr); } st.closePath();
+  riempi(ctx, st, '#ffd84f', { ombra: 5, luce: 4, linea: 5 });
+  // luminarie: fili da un palazzo all'altro con le lampadine che brillano
+  for (const [y0, cur] of [[640, 160], [880, 130]]) {
+    ctx.save(); ctx.strokeStyle = '#1a1424'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(0, y0); ctx.quadraticCurveTo(w / 2, y0 + cur * 2, w, y0); ctx.stroke(); ctx.restore();
+    for (let i = 1; i < 22; i++) { const u = i / 22, x = u * w, y = (1 - u) * (1 - u) * y0 + 2 * u * (1 - u) * (y0 + cur * 2) + u * u * y0;
+      const a = 0.6 + 0.4 * Math.sin(t * 5 + i * 2.1); ctx.fillStyle = ['#ffe36b', '#ff6b8a', '#7fe0ff'][i % 3];
+      ctx.globalAlpha = a; ctx.beginPath(); ctx.arc(x, y + 14, 11, 0, 7); ctx.fill(); ctx.globalAlpha = a * 0.25; ctx.beginPath(); ctx.arc(x, y + 14, 30, 0, 7); ctx.fill(); ctx.globalAlpha = 1; }
+  }
+  // folla dietro che salta (sagome scure con le braccia su)
+  for (let i = 0; i < 16; i++) {
+    const x = 30 + i * 88 + (i % 2) * 20, hop = Math.abs(Math.sin(t * 6 + i * 1.3)) * 18, y = P0 - 120 - hop, c = ['#2a2246', '#33284f', '#241d3d'][i % 3];
+    const pp = new Path2D(); pp.arc(x, y - 70, 30, 0, 7); riempi(ctx, pp, c, { ombra: 3, luce: 2, linea: 0 });
+    riempi(ctx, r(x - 42, y - 40, 84, 200, 30), c, { ombra: 3, luce: 2, linea: 0 });
+    if (i % 3 === 0) { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 18; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 30, y - 20); ctx.lineTo(x - 50, y - 120 - hop); ctx.moveTo(x + 30, y - 20); ctx.lineTo(x + 50, y - 120 - hop); ctx.stroke(); ctx.restore(); }
+  }
+  // sampietrini con la neve ai bordi
+  ctx.fillStyle = grad(ctx, P0, MONDO.h, [[0, '#4a4a66'], [1, '#2b2a40']]); ctx.fillRect(0, P0, w, MONDO.h - P0);
+  ctx.strokeStyle = 'rgba(20,18,35,0.5)'; ctx.lineWidth = 4;
+  for (let y = P0 + 40, k = 0; y < MONDO.h; y += 60 + k * 6, k++) for (let x = (k % 2) * 45; x < w; x += 90) { ctx.beginPath(); ctx.roundRect(x, y, 84, 52 + k * 5, 14); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(240,246,255,0.85)'; ctx.beginPath(); ctx.moveTo(0, P0 - 6);
+  for (let x = 0; x <= w; x += 70) ctx.quadraticCurveTo(x + 35, P0 - 22 - (x % 140 ? 6 : 0), x + 70, P0 - 4); ctx.lineTo(w, P0 + 18); ctx.lineTo(0, P0 + 18); ctx.fill();
+  // neve che scende
+  for (let i = 0; i < 90; i++) { const x = (i * 97) % w, y = ((i * 211) + t * 80 * (0.6 + (i % 3) * 0.25)) % P0;
+    ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.beginPath(); ctx.arc(x + Math.sin(t + i) * 10, y, 3 + (i % 3) * 1.5, 0, 7); ctx.fill(); }
+  // luce fredda blu dall'alto
+  ctx.fillStyle = 'rgba(60,90,200,0.10)'; ctx.fillRect(0, 0, w, MONDO.h);
+}
+
+export const FONDALI = { giuria, laboratorio, salotto, piazza };
 export function fondale(ctx, nome, t) { (FONDALI[nome] || laboratorio)(ctx, t); }
 export function davanti(ctx, nome, t, sc = {}) {
   if (nome === 'giuria' && sc.tavolo !== false) tavoloGiuria(ctx);
@@ -289,12 +372,89 @@ function busta(ctx, o, t) {
   ctx.restore();
 }
 
-export const OGGETTI = { monitor, cartello, busta };
+
+// fuochi d'artificio in cielo (sulla parola "mezzanotte"): {tipo:'fuochi', x, y, s} — scoppi a turno sopra la piazza
+function fuochi(ctx, o, t) {
+  const s = o.s || 1, cols = ['#ffd84f', '#ff5a8a', '#7fe0ff', '#b98aff', '#8affb0'];
+  for (let k = 0; k < 5; k++) {
+    const u = ((t + k * 0.37) % 1.6) / 1.6, cx = o.x + (((k * 337) % 900) - 450) * s, cy = o.y + (((k * 191) % 300) - 150) * s;
+    if (u < 0.18) {   // la scia che sale
+      ctx.save(); ctx.strokeStyle = 'rgba(255,240,200,0.8)'; ctx.lineWidth = 6 * s; ctx.beginPath(); ctx.moveTo(cx, cy + 500 * s * (1 - u / 0.18) + 40 * s); ctx.lineTo(cx, cy + 500 * s * (1 - u / 0.18)); ctx.stroke(); ctx.restore(); continue;
+    }
+    const v = (u - 0.18) / 0.82, R = (60 + 230 * Math.sqrt(v)) * s, a = 1 - v;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.fillStyle = cols[k % 5]; ctx.strokeStyle = cols[k % 5]; ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
+    for (let i = 0; i < 16; i++) { const an = i * Math.PI / 8 + k, x1 = cx + Math.cos(an) * R, y1 = cy + Math.sin(an) * R + v * v * 60 * s;
+      ctx.beginPath(); ctx.moveTo(cx + Math.cos(an) * R * 0.7, cy + Math.sin(an) * R * 0.7 + v * v * 40 * s); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.beginPath(); ctx.arc(x1, y1, 7 * s, 0, 7); ctx.fill(); }
+    ctx.restore();
+  }
+}
+
+// lente d'ingrandimento sui fili del tessuto: {tipo:'lente', x, y, s, fibra:'cotone'|'lana', bagnaAl (secondi: da qui il
+// sudore entra), bagnata: true (già piena), testo (targhetta sotto)}. Cotone: fili dritti e lisci, l'acqua sale e si
+// mangia le bolle d'aria. Lana: fili ricci, anche bagnata le bolle d'aria restano chiuse tra i ricci.
+function lente(ctx, o, t) {
+  const s = o.s || 1, R = 300 * s, cx = o.x, cy = o.y, lana = o.fibra === 'lana';
+  const k = o.bagnata ? 1 : o.bagnaAl != null ? Math.min(1, Math.max(0, (t - o.bagnaAl) / 1.6)) : 0;
+  // manico
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(0.75);
+  riempi(ctx, r(-34 * s, R - 6 * s, 68 * s, 250 * s, 30 * s), '#6b3f2a', { ombra: 8, luce: 6, linea: 6 });
+  riempi(ctx, r(-44 * s, R - 20 * s, 88 * s, 50 * s, 12 * s), '#c9a54a', { ombra: 5, luce: 5, linea: 5 });
+  ctx.restore();
+  const vetro = new Path2D(); vetro.arc(cx, cy, R, 0, 7);
+  ctx.save(); ctx.clip(vetro);
+  ctx.fillStyle = lana ? '#f1e6cf' : '#aebdd0'; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+  // bolle d'aria tra i fili (si vedono finché l'acqua non le riempie)
+  const bolle = [[-150, -90], [40, -150], [150, 30], [-60, 80], [90, 170], [-170, 150], [-10, -20], [180, -130], [-120, -200]];
+  bolle.forEach(([bx, by], i) => {
+    const sotto = cy + by * s > cy + R - 2 * R * k;   // l'acqua è già salita fin qui
+    if (!lana && sotto) return;
+    const rr = (26 + (i % 3) * 10) * s * (1 + 0.05 * Math.sin(t * 3 + i));
+    ctx.fillStyle = 'rgba(255,255,255,0.9)'; ctx.strokeStyle = 'rgba(120,150,190,0.7)'; ctx.lineWidth = 4 * s;
+    ctx.beginPath(); ctx.arc(cx + bx * s, cy + by * s, rr, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = 'rgba(255,255,255,1)'; ctx.beginPath(); ctx.arc(cx + bx * s - rr * 0.35, cy + by * s - rr * 0.35, rr * 0.25, 0, 7); ctx.fill();
+  });
+  // fili
+  for (let i = 0; i < 7; i++) {
+    const y0 = cy + (-260 + i * 86) * s, gonfio = lana ? 0 : k * 8;
+    ctx.save(); ctx.lineCap = 'round';
+    const tracc = () => { ctx.beginPath();
+      for (let x = -R; x <= R; x += 8 * s) { const yy = lana ? y0 + Math.sin(x / (22 * s) + i) * 26 * s + Math.sin(x / (9 * s)) * 6 * s : y0 + (x * 0.18) + Math.sin(x / (90 * s) + i) * 10 * s;
+        x === -R ? ctx.moveTo(cx + x, yy) : ctx.lineTo(cx + x, yy); } };
+    const base = lana ? '#c99a5e' : (k > 0.5 ? '#c9d3de' : '#ffffff');
+    tracc(); ctx.strokeStyle = lana ? '#7a5530' : '#7d8ca0'; ctx.lineWidth = (30 + gonfio) * s; ctx.stroke();
+    tracc(); ctx.strokeStyle = base; ctx.lineWidth = (22 + gonfio) * s; ctx.stroke();
+    tracc(); ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 5 * s; ctx.stroke();
+    ctx.restore();
+  }
+  // l'acqua del sudore: nel cotone sale e riempie tutto; sulla lana resta in gocce sui fili
+  if (!lana && k > 0) {
+    const top = cy + R - 2 * R * k;
+    ctx.fillStyle = 'rgba(70,140,230,0.42)'; ctx.beginPath(); ctx.moveTo(cx - R, top);
+    for (let x = -R; x <= R; x += 20 * s) ctx.lineTo(cx + x, top + Math.sin(x / (40 * s) + t * 4) * 10 * s);
+    ctx.lineTo(cx + R, cy + R); ctx.lineTo(cx - R, cy + R); ctx.fill();
+  }
+  if (lana && k > 0) { ctx.globalAlpha = k; for (let i = 0; i < 12; i++) { const gx = cx + (((i * 137) % 500) - 250) * s, gy = cy + (((i * 89) % 500) - 250) * s;
+    ctx.fillStyle = 'rgba(70,140,230,0.7)'; ctx.beginPath(); ctx.arc(gx, gy, 13 * s, 0, 7); ctx.fill(); } ctx.globalAlpha = 1; }
+  ctx.fillStyle = 'rgba(255,255,255,0.16)'; ctx.beginPath(); ctx.ellipse(cx - R * 0.35, cy - R * 0.45, R * 0.45, R * 0.22, -0.6, 0, 7); ctx.fill();
+  ctx.restore();
+  ctx.save(); ctx.lineWidth = 34 * s; ctx.strokeStyle = '#2b2f3a'; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 7); ctx.stroke();
+  ctx.lineWidth = 8 * s; ctx.strokeStyle = '#6a7080'; ctx.beginPath(); ctx.arc(cx - 4 * s, cy - 4 * s, R - 6 * s, Math.PI * 0.9, Math.PI * 1.6); ctx.stroke(); ctx.restore();
+  if (o.testo) {   // targhetta col nome del tessuto
+    const tw = 330 * s, th = 92 * s, ty = cy - R - 70 * s;
+    riempi(ctx, r(cx - tw / 2, ty - th / 2, tw, th, 18 * s), lana ? '#2f5d4a' : '#6f7480', { ombra: 6, luce: 5, linea: 6 });
+    ctx.save(); ctx.fillStyle = '#fff6e0'; ctx.font = FONT(58 * s); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.testo, cx, ty + 3 * s); ctx.restore();
+  }
+}
+
+export const OGGETTI = { monitor, cartello, busta, fuochi, lente };
 export function oggetto(ctx, o, t, P) { const f = OGGETTI[o.tipo]; if (f) f(ctx, o, t, P); }
 // scatola dell'oggetto nel mondo (per la camera dettaglio)
 export function scatolaOggetto(o) {
   const s = o.s || 1;
   if (o.tipo === 'monitor') return { x: o.x, y: o.y, w: 680 * s, h: 560 * s };
   if (o.tipo === 'busta') return { x: o.x, y: o.y - 20 * s, w: 380 * s, h: 320 * s };
+  if (o.tipo === 'lente') return { x: o.x + 30 * s, y: o.y + 40 * s, w: 760 * s, h: 900 * s };
+  if (o.tipo === 'fuochi') return { x: o.x, y: o.y, w: 1200 * s, h: 800 * s };
   return { x: o.x, y: o.y, w: 560 * s, h: 300 * s };
 }

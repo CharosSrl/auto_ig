@@ -15,4 +15,7 @@ export const RICETTE = {
   bridget:      { capelli: 'lunghi', colCapelli: '#d8b46a', pelle: 0, sopra: 'giacca', colSopra: '#c45a8a', sotto2: '#f4ecdc', sotto: 'chino', colSotto: '#2c3550', scarpe: 'derby', seme: 10 },
   mamma:        { capelli: 'coda', colCapelli: '#b8a48a', pelle: 1, sopra: 'camicia', colSopra: '#e9b949', occhiali: true, sotto: 'chino', colSotto: '#7a2440', scarpe: 'derby', seme: 11 },
   zio:          { capelli: 'calvo', pelle: 1, sopra: 'giacca', colSopra: '#6b4226', cravatta: '#c8232c', barba: '#9a9a9a', sotto: 'chino', scarpe: 'derby', seme: 12 },
+  // reel della felpa di cotone a Capodanno: tu in felpa di cotone, lei col maglione di lana della nonna
+  festa:        { capelli: 'ciuffo', colCapelli: '#2b1a10', pelle: 1, sopra: 'felpa', colSopra: '#8a93a3', sotto: 'jeans', colSotto: '#34507a', scarpe: 'sneaker', seme: 13 },
+  nonnalana:    { capelli: 'lunghi', colCapelli: '#3a2214', pelle: 2, sopra: 'maglione', motivo: 'renna', colSopra: '#b8323a', sotto: 'jeans', colSotto: '#2c3550', scarpe: 'sneaker', seme: 14 },
 };

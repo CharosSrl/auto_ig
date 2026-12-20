@@ -162,6 +162,9 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
     # soglie diverse per formato (2026-12-16, Antonio sulla serie: "la puoi fare più lunga… puoi andare più tranquillo")
     for k, v in ((r.get("per_formato") or {}).get(c.get("formato")) or {}).items():
         r[k] = {**r[k], **v} if isinstance(v, dict) and isinstance(r.get(k), dict) else v
+    if c.get("durata") == "lunga":   # Antonio 2026-12-19: "può durare anche di più" (fino a 45 s)
+        for k, v in (r.get("lunga") or {}).items():
+            r[k] = {**r[k], **v} if isinstance(v, dict) and isinstance(r.get(k), dict) else v
     errs = _schema(c, r)
     if errs:
         return errs, []
@@ -477,6 +480,9 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
                   f"{r['secondi']['margine']:.0f} s conviene accorciare prima del build (05-ritmo)")
     elif tot > P["totale_max"]:
         av.append(f"{tot} parole in tutto: rischi di superare i {r['secondi']['max']:.0f} s (05-ritmo)")
+    if sec < r["secondi"].get("min", 0):   # Antonio 2026-12-20: "storia lunga (30-40 s) come formato di base"
+        av.append(f"durata stimata {sec:.1f} s: la storia di base dura 30-40 s veri (stima {r['secondi']['min']:.0f}-"
+                  f"{r['secondi']['max']:.0f} s), aggiungi un passaggio alla storia (05-ritmo)")
     # frasi chiare (15-frasi-chiare; Antonio, 2026-12-04: "scritto male, pensato peggio… storia lineare")
     FC = r.get("frasi_chiare")
     if FC:
@@ -523,6 +529,8 @@ def in_richiesta(c: dict, data: dict) -> dict:
     d = copy.deepcopy(data)
     fmt = c.get("formato") or d.get("formato") or ""
     d.setdefault("formato", fmt)
+    if c.get("durata"):
+        d["durata"] = c["durata"]
     if c.get("richiesta_antonio") and not d.get("richiesta"):
         d["richiesta"] = c["richiesta_antonio"]
     righe = []

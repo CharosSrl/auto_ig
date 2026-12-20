@@ -85,12 +85,24 @@ class CopioneTest(unittest.TestCase):
     def test_avviso_margine_durata(self):
         # palestra 2026-12-03: sanculotti stimati 24,9 s, veri 28,9 s → sopra i 22 s stimati arriva un avviso
         c = buono()
+        c["formato"] = "quiz"     # il quiz resta sotto i 25 s (la storia è lunga di base dal 2026-12-20)
         r = copione.regole()
         lunga = "e poi"
         while copione.stima_secondi(c, r) <= r["secondi"]["margine"]:
             c["battute"][1]["voce"] += " " + lunga
         self.assertLessEqual(copione.stima_secondi(c, r), r["secondi"]["max"])
         self.assertTrue(any("conviene accorciare" in a for a in copione.controlla(c)[1]))
+
+    def test_storia_lunga_di_base(self):
+        # Antonio, 2026-12-20: "storia lunga (30-40 s) come formato di base"
+        c = buono()
+        c["formato"] = "storia"
+        corta = copione.stima_secondi(c, copione.regole())
+        if corta < 34:
+            self.assertTrue(any("30-40 s" in a for a in copione.controlla(c)[1]))
+        while copione.stima_secondi(c, copione.regole()) <= 34:
+            c["battute"][1]["voce"] += " e poi"
+        self.assertFalse(any("oltre" in e for e in copione.controlla(c)[0]))
 
     def test_struttura(self):
         c = buono()

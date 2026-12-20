@@ -152,3 +152,8 @@ aveva visto la parte 1. Checklist del gancio (riguarda te, lo capisce un estrane
 0 muto che pone la domanda) e 10 ganci valutati per reel (`studi/2026-12-18-perche-ci-si-ferma.md`). Nuovo stile di
 base: 2D illustrato (`scena: storia2d`, `reel nuovo … --resa 2d`), il 3D a blocchi resta solo se Antonio lo chiede.
 
+
+**2026-12-20: storia lunga di base.** "storia lunga (30-40 s) come formato di base". Dopo la curva di retention del
+reel della felpa di cotone (33 s, prima storia lunga): forma "going viral", 76 % a 3 s, piatta al 50 % dal rehook,
+37 % alla fine. La storia e la curiosità durano 30-40 s veri (sotto i 45 s), con 6-8 battute; il quiz resta sotto i
+25 s. Soglie in `regole.json` (`per_formato`), avviso se la storia è più corta di 34 s stimati.

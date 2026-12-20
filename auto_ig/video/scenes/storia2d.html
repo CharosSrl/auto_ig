@@ -108,6 +108,7 @@ start({ schede: '', accento: '#ffd23f', formato: 'storia', durata: '8' }, (THREE
       if (a.due) q.due = a.due;
       if (a.testo) q.testo = a.testo;
       if (a.lampo) q.lampoAl = a.al ?? 0;
+      if (a.bagna) q.bagnaAl = a.al ?? 0;
       if (a.voto != null) { votoDa = q.voto; q.voto = a.voto; quando = a.al ?? 0; }
     }
     if (q.voto != null && votoDa != null && lt - quando < 0.7) q.voto = votoDa + (q.voto - votoDa) * ease((lt - quando) / 0.7);

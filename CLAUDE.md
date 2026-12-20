@@ -49,7 +49,8 @@ quando un errore del controllo non si capisce dal bigino, o quando Antonio lo ch
      il motivo;
    - suoni;
    - voce maschile a 1.0 con ElevenLabs v3 (`elevenlabs-<voce>`, un tono per battuta);
-   - durata sotto i 25 s.
+   - durata: la storia di base 30-40 s (sotto i 45 s, Antonio 2026-12-20: "storia lunga (30-40 s) come formato di base"),
+     il quiz sotto i 25 s, la serie sotto i 75 s.
 
    Nel resoconto ad Antonio riporta la riga "regole: …" che stampa.
 7. Usa solo fatti verificati, con la fonte annotata nella richiesta. Le foto vengono da Wikimedia e devono essere PD o CC0.

@@ -10,7 +10,9 @@
 //              come nello studio di Princeton), sciupata (in più pallini, pieghe e collo sformato),
 //              sotto: 'jeans'|'chino'|'tuta', colSotto, scarpe: 'sneaker'|'derby', colScarpe, occhiali }
 //     stato = { posa, espr, t (secondi, per respiro e battito), passo (fase camminata), sguardo: [dx, dy] }
-// Pose: fermo, cammina, indica, conserte, saluta, spallucce, pensa, mostra, fianchi, giudica (paletta alzata)
+// Pose: fermo, cammina, indica, conserte, saluta, spallucce, pensa, mostra, fianchi, giudica (paletta alzata),
+//        balla (braccia su che vanno a tempo), freddo (si abbraccia, spalle su)
+// Effetti in def: sudato (0-1: gocce e macchie scure sulla maglia), trema (0-1: brividi), fiato (nuvolette di vapore)
 // Espressioni: neutra, felice, sorpresa, imbarazzo, sicuro, deluso, schifata, seria, dubbio
 import { toni } from '../stile2d.js';
 
@@ -59,6 +61,8 @@ const POSE = {
   fianchi:   { s: { g: [-250, -560], m: [-110, -440] }, d: { g: [250, -560], m: [110, -440] } },
   giudica:   { s: { g: [-150, -520], m: [-158, -374] }, d: { g: [240, -640], m: [250, -840], paletta: true } },
   facepalm:  { s: { g: [-150, -520], m: [-158, -374] }, d: { g: [150, -560], m: [30, -870], aperta: true }, davantiD: true },
+  balla:     { s: { g: [-240, -760], m: [-250, -930], aperta: true }, d: { g: [240, -760], m: [250, -930], aperta: true } },
+  freddo:    { s: { g: [-175, -540], m: [95, -650] }, d: { g: [175, -540], m: [-95, -668] }, davanti: true, spalle: -24 },
 };
 export const NOMI_POSE = Object.keys(POSE);
 
@@ -539,8 +543,14 @@ function capelliDavanti(ctx, tipo, col, cx, cy, R) {
 export function persona(ctx, x, y, s, def = {}, st = {}) {
   const t = st.t || 0, posa = st.posa || 'fermo';
   const camm = posa === 'cammina' ? 1 : 0, passo = st.passo ?? t * 7;
-  const bob = camm ? -Math.abs(Math.sin(passo)) * 16 : Math.sin(t * 1.6 + (def.seme || 0)) * 3;   // respiro
-  const B = braccia(posa, st.k ?? 1, st.posa2);
+  const balla = posa === 'balla' && !st.posa2;
+  const bob = camm ? -Math.abs(Math.sin(passo)) * 16 : balla ? -Math.abs(Math.sin(t * 6.5 + (def.seme || 0))) * 30 : Math.sin(t * 1.6 + (def.seme || 0)) * 3;   // respiro
+  let B = braccia(posa, st.k ?? 1, st.posa2);
+  if (balla) {   // braccia a tempo, alternate
+    const w = Math.sin(t * 6.5 + (def.seme || 0));
+    B = { ...B, s: { ...B.s, g: [B.s.g[0] - 20 * w, B.s.g[1] + 30 * w], m: [B.s.m[0] - 40 * w, B.s.m[1] + 60 * w] },
+      d: { ...B.d, g: [B.d.g[0] - 20 * w, B.d.g[1] - 30 * w], m: [B.d.m[0] - 40 * w, B.d.m[1] - 60 * w] } };
+  }
   const sp = (B.spalle || 0);
   const pelle = def.colPelle || PELLI[def.pelle ?? 1];
   ctx.save();
@@ -549,6 +559,7 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   ctx.save(); ctx.fillStyle = 'rgba(15,5,20,0.22)'; ctx.filter = `blur(${Math.max(1, 10 * s)}px)`;
   ctx.beginPath(); ctx.ellipse(0, -4, 170, 26, 0, 0, 7); ctx.fill(); ctx.restore();
   ctx.translate(0, bob);
+  if (def.trema) ctx.translate(Math.sin(t * 73) * 7 * def.trema, Math.cos(t * 59) * 3 * def.trema);   // brividi
   const sopra = def.sopra || 'tshirt';
   let col = def.colSopra || { maglione: '#2f5d4a', felpa: '#6f7480', tshirt: '#d8453b', camicia: '#f3f4f7', giacca: '#2c3550', polo: '#2f6f5e' }[sopra];
   if (def.sciupata || def.economica) col = spento(col, 0.3);
@@ -559,9 +570,41 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   for (const l of [-1, 1]) if (dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, sopra, col, pelle, sp, def.sciupata);
   capelliDietro(ctx, def, sp);
   const M = maglia(ctx, def, sp);
+  if (def.sudato) macchieSudore(ctx, M.B, def.sudato);
   colletto(ctx, def, M.col, M.B.y0);
   testa(ctx, def, st, sp);
+  if (def.sudato) gocce(ctx, t, def.sudato);
+  if (def.fiato) fiato(ctx, t);
   for (const l of [-1, 1]) if (!dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, sopra, col, pelle, sp, def.sciupata);
+  ctx.restore();
+}
+
+// sudore: macchie scure dentro la maglia (petto, ascelle, sotto il collo) — la maglia bagnata si vede
+function macchieSudore(ctx, B, k) {
+  ctx.save(); ctx.clip(B.p); ctx.fillStyle = `rgba(10,18,45,${0.3 * Math.min(1, k)})`;
+  for (const [x, y, rx, ry] of [[0, -640, 70, 90], [-110, -600, 40, 70], [110, -600, 40, 70], [0, -470, 95, 50]]) {
+    ctx.beginPath(); ctx.ellipse(x, y, rx * (0.6 + 0.4 * k), ry * (0.6 + 0.4 * k), 0, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function gocce(ctx, t, k) {   // gocce di sudore che scendono dalla fronte
+  ctx.save();
+  for (const [x, f] of [[-92, 0], [88, 0.45], [-60, 0.8]]) {
+    const u = (t * 0.9 + f) % 1, y = -930 + u * 120;
+    ctx.globalAlpha = Math.min(1, k) * (1 - u * 0.6);
+    const p = new Path2D(); p.moveTo(x, y - 26); p.bezierCurveTo(x + 14, y - 4, x + 14, y + 12, x, y + 12); p.bezierCurveTo(x - 14, y + 12, x - 14, y - 4, x, y - 26);
+    riempi(ctx, p, '#9fd8ff', { ombra: 3, luce: 3, linea: 3 });
+  }
+  ctx.restore();
+}
+function fiato(ctx, t) {      // nuvolette di vapore dalla bocca: fa un freddo cane
+  ctx.save();
+  for (let i = 0; i < 3; i++) {
+    const u = (t * 0.7 + i / 3) % 1;
+    ctx.globalAlpha = 0.85 * Math.sin(u * Math.PI);
+    ctx.fillStyle = '#eef6ff';
+    const x = 70 + u * 170, y = -790 - u * 70, r0 = 18 + u * 46;
+    ctx.beginPath(); ctx.arc(x, y, r0, 0, 7); ctx.arc(x + r0 * 0.8, y - r0 * 0.3, r0 * 0.7, 0, 7); ctx.arc(x - r0 * 0.6, y - r0 * 0.4, r0 * 0.6, 0, 7); ctx.fill();
+  }
   ctx.restore();
 }
 

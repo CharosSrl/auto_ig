@@ -103,7 +103,7 @@ questo abbigliamento… magari si scocciano di sentire la storia della maglietta
   battute raccontano quella linea e basta: niente dettagli laterali, anche se veri.
 - **Chiaro sempre** (Antonio 2026-12-05: "ma pare che prendesse solo lo stipendio? non è comprensibile… ricorda di
   essere sempre chiaro"): ogni frase dice il fatto intero, col suo perché a portata ("per quel nome non prese un
-  soldo", non "prendeva solo lo stipendio"). Se per stare nei 25 s una frase diventa oscura, si taglia altrove.
+  soldo", non "prendeva solo lo stipendio"). Se per stare nei tempi una frase diventa oscura, si taglia altrove.
 - **Ogni battuta si capisce da sola**, senza video e senza segreto: campo `capisce` (cosa capisce chi sente solo
   quella frase e come segue dalla precedente). Italiano completo: soggetto chiaro, verbi col complemento, mai
   "quella roba", "altrove", "le" che rimanda al nulla. Il segreto si tace nascondendo il **perché**, non la scena.
@@ -138,7 +138,12 @@ che passa tutti e quattro i punti:
 
 ## Struttura e durata
 - Ruoli: `gancio` → `attesa` → `rehook` (a metà, meglio non domanda: "Solo che c'era un problema.") → `attesa` →
-  `risposta` per ultima, all'80-85 % del video. 4-5 battute, **50-58 parole** in tutto, **sotto i 25 s**.
+  `risposta` per ultima, all'80-85 % del video.
+- **Storia lunga di base: 30-40 s** (Antonio 2026-12-20: "storia lunga (30-40 s) come formato di base", dopo la curva
+  "going viral" del reel della felpa: 76 % a 3 s, piatta al 50 % dal rehook, 37 % alla fine di 33 s). 6-8 battute,
+  90-110 parole (stima di `copione controlla` 34-47 s: la voce vera viene circa il 15 % più corta), sotto i 45 s veri.
+  Il gancio resta corto (≤ 14 parole) e il rehook sta a metà: è lì che la curva si appiattisce. Il quiz resta sotto i
+  25 s, la serie 30-75 s.
 - La risposta svela intero ("Quel marchio era Levi's, che…") e chiude con la **chiusura che divide** qui sotto.
   **Niente CTA**: `cta` vuota, il video finisce sull'ultima frase e riparte (Antonio 2026-12-08: "puoi rimuovere la
   CTA finale").
