@@ -12,6 +12,9 @@ Il programma fa tutto il lavoro meccanico; Claude verifica la fonte e scrive sol
     python -m auto_ig.reel fai <cartella> [--manda] [--ogni 1.2]
         controlla il copione → build → un solo foglio di fotogrammi → (con --manda) Telegram.
         Stampa solo errori, avvisi e la riga "regole: …"; il log intero va in out/build.log.
+    python -m auto_ig.reel nuovo "<tema>" --formato pausa
+        il gioco da mettere in pausa al fotogramma giusto (Antonio, 2026-12-21): niente copione, le scritte stanno
+        in richiesta.yaml → pausa; `fai` chiama auto_ig.pausa (musica, video, foglio) e poi Telegram.
     python -m auto_ig.reel scarta <cartella>
         la fonte non regge: cancella la cartella (solo se il video non è ancora stato fatto).
 """
@@ -140,6 +143,8 @@ def nuovo(a) -> int:
         raise SystemExit(f"esiste già: {cartella.relative_to(ROOT)}")
     cartella.mkdir(parents=True)
     formato = a.formato  # il formato lo decide Antonio (07-varieta): di base la storia 3D
+    if formato == "pausa":           # il gioco da mettere in pausa (Antonio, 2026-12-21): niente voce né copione
+        return nuovo_pausa(tema, cartella)
     (cartella / "richiesta.yaml").write_text(RICHIESTA.format(
         idea=tema, formato=formato, titolo=tema[:90].replace('"', "'"),
         resa=resa, scena="storia2d" if resa == "2d" else "blocchi3d"))
@@ -164,6 +169,41 @@ def nuovo(a) -> int:
     return 0
 
 
+PAUSA = """\
+# Formato "pausa" (Antonio, 2026-12-21: "aggiungi il format che ti ho mandato su telegram").
+# Il gioco: un loop di pochi secondi, la giacca oscilla e cade giusta sul ragazzo per UN solo fotogramma sulla cassa;
+# chi guarda mette in pausa per beccarlo. Niente voce, niente copione. Studio: scrittura/studi/2026-12-21-formato-pausa.md
+# Tema: {idea}
+titolo: "{titolo}"
+stato: da_fare
+formato: pausa
+filone: pausa
+resa: 2d
+scena: pausa2d
+qualita: alta
+pausa:
+{pausa}
+pubblicazione:
+  # prima riga = la sfida; poi il trucco (sulla cassa), la domanda sul tentativo e la regola di stile vera
+  caption: |
+    Metti in pausa quando la giacca entra. 8 occasioni, e ognuna dura un solo fotogramma.
+    Trucco: non guardare la giacca, ascolta. Cade sempre sul colpo di cassa.
+    Mandami lo screenshot: ci sei riuscito al primo tentativo, al quinto o al ventesimo?
+    #cintre #outfit #stile #giochi #mettiinpausa
+"""
+
+
+def nuovo_pausa(tema: str, cartella: Path) -> int:
+    from .pausa import PAUSA_BASE
+    righe = "\n".join(f"  {k}: {json.dumps(v, ensure_ascii=False)}" for k, v in PAUSA_BASE.items())
+    (cartella / "richiesta.yaml").write_text(PAUSA.format(idea=tema, titolo=tema[:90].replace('"', "'"), pausa=righe))
+    rel = cartella.relative_to(ROOT)
+    print(f"tema: {tema}")
+    print(f"cartella: {rel}  (scrivi le scritte in {rel}/richiesta.yaml → pausa e la caption, "
+          f"poi `python -m auto_ig.reel fai {rel} --manda`)")
+    return 0
+
+
 FILTRO = re.compile(r"regole:|avviso|ERRORE|errore|Error|Traceback|durata|Video:|Provini:|canzoni|tendenza", re.I)
 
 
@@ -180,6 +220,19 @@ def fai(a) -> int:
     rel = str(cartella.relative_to(ROOT))
     (cartella / "out").mkdir(exist_ok=True)
     with open(cartella / "out" / "build.log", "w") as log:
+        if "formato: pausa" in (cartella / "richiesta.yaml").read_text():     # il gioco da mettere in pausa
+            print("build…", flush=True)
+            rc, righe = _lancia(["auto_ig.pausa", "crea", rel], log)
+            for x in righe:
+                if FILTRO.search(x):
+                    print(x)
+            if rc:
+                print(f"build fallito: vedi {rel}/out/build.log")
+                return rc
+            if a.manda:
+                rc, righe = _lancia(["auto_ig.telegram", "manda", rel], log)
+                print("telegram: " + ("mandato" if rc == 0 else f"errore, vedi {rel}/out/build.log"))
+            return rc
         rc, righe = _lancia(["auto_ig.copione", "controlla", rel], log)
         for x in righe:
             print(x)
@@ -223,7 +276,7 @@ def main(argv: list[str] | None = None) -> int:
     n = sub.add_parser("nuovo")
     n.add_argument("tema", help="di cosa parla il reel, sempre sullo scopo 'impara a vestirti'")
     n.add_argument("--data", help="data di uscita, default domani")
-    n.add_argument("--formato", default="curiosita", help="solo se Antonio lo chiede (quiz, curiosita, serie…)")
+    n.add_argument("--formato", default="curiosita", help="solo se Antonio lo chiede (quiz, curiosita, serie, pausa…)")
     n.add_argument("--resa", default="2d", choices=["2d", "3d"],
                    help="2d = storia2d illustrata (base dal 2026-12-18: il Roblox non piace più); 3d = blocchi3d")
     f = sub.add_parser("fai"); f.add_argument("cartella")

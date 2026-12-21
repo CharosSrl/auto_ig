@@ -28,7 +28,7 @@ class TestCatalogo(unittest.TestCase):
             self.assertTrue(f["struttura"] and f["hashtag"], nome)
             self.assertEqual(f["cta"], "", nome)          # Antonio, 2026-12-08: niente CTA nel video
             # la serie a puntate (2026-12-15) è solo 3D
-            self.assertEqual(set(f["rese"]), {"3d"} if nome == "serie" else set(formati.RESE), nome)
+            self.assertEqual(set(f["rese"]), {"serie": {"3d"}, "pausa": {"2d"}}.get(nome, set(formati.RESE)), nome)
             for resa, r in f["rese"].items():
                 self.assertTrue(r["ricetta"], f"{nome} {resa}")
                 for s in r["scene"]:

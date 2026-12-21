@@ -8,10 +8,13 @@
 //              sopra: 'felpa'|'tshirt'|'camicia'|'giacca'|'polo'|'maglione' (motivo: 'renna'), colSopra, sotto2 (camicia sotto la giacca),
 //              cravatta, economica (sembra più economica: colore spento e taglio largo, ma pulita e intera,
 //              come nello studio di Princeton), sciupata (in più pallini, pieghe e collo sformato),
-//              sotto: 'jeans'|'chino'|'tuta', colSotto, scarpe: 'sneaker'|'derby', colScarpe, occhiali }
+//              sotto: 'jeans'|'chino'|'tuta', colSotto, scarpe: 'sneaker'|'derby'|'elegante', colScarpe, occhiali,
+//              nuove (scarpe appena comprate: brillano), scalzo (solo calzini, colCalze), inMano: 'scarpe' (le scarpe
+//              appese alla mano destra), dolore (0-1: fitte rosse ai piedi) }
 //     stato = { posa, espr, t (secondi, per respiro e battito), passo (fase camminata), sguardo: [dx, dy] }
 // Pose: fermo, cammina, indica, conserte, saluta, spallucce, pensa, mostra, fianchi, giudica (paletta alzata),
-//        balla (braccia su che vanno a tempo), freddo (si abbraccia, spalle su)
+//        balla (braccia su che vanno a tempo), freddo (si abbraccia, spalle su),
+//        zoppica (un piede alzato, braccia larghe per stare in equilibrio, il corpo che dondola)
 // Effetti in def: sudato (0-1: gocce e macchie scure sulla maglia), trema (0-1: brividi), fiato (nuvolette di vapore)
 // Espressioni: neutra, felice, sorpresa, imbarazzo, sicuro, deluso, schifata, seria, dubbio
 import { toni } from '../stile2d.js';
@@ -63,6 +66,7 @@ const POSE = {
   facepalm:  { s: { g: [-150, -520], m: [-158, -374] }, d: { g: [150, -560], m: [30, -870], aperta: true }, davantiD: true },
   balla:     { s: { g: [-240, -760], m: [-250, -930], aperta: true }, d: { g: [240, -760], m: [250, -930], aperta: true } },
   freddo:    { s: { g: [-175, -540], m: [95, -650] }, d: { g: [175, -540], m: [-95, -668] }, davanti: true, spalle: -24 },
+  zoppica:   { s: { g: [-230, -560], m: [-320, -470], aperta: true }, d: { g: [230, -560], m: [320, -470], aperta: true }, spalle: -10 },
 };
 export const NOMI_POSE = Object.keys(POSE);
 
@@ -99,9 +103,9 @@ function busto(sopra, sciupata, sp, enorme = 0) {
   return { p, orlo, y0, V, L };
 }
 
-function gamba(lato, sotto, col, k, passo) {
+function gamba(lato, sotto, col, k, passo, alza = 0) {
   // lato -1 sinistra, 1 destra. Camminata vista di fronte: un ginocchio sale e la gamba si accorcia.
-  const su = Math.max(0, Math.sin(passo + (lato > 0 ? Math.PI : 0))) * k;
+  const su = Math.max(0, Math.sin(passo + (lato > 0 ? Math.PI : 0))) * k + (lato > 0 ? alza : 0);
   const anca = [lato * 52, -420], piede = [lato * 62, -46 - su * 60], ginocchio = [lato * 60 + lato * su * 6, -230 - su * 40];
   const larg = sotto === 'tuta' ? 50 : sotto === 'jeans' ? 44 : 46;
   const p = new Path2D();
@@ -113,7 +117,9 @@ function gamba(lato, sotto, col, k, passo) {
   return { p, piede, ginocchio, su };
 }
 
-function scarpa(ctx, x, y, lato, tipo, col) {
+function scarpa(ctx, x, y, lato, tipo, col, def = {}, t = 0) {
+  if (def.scalzo) return calzino(ctx, x, y, lato, def.colCalze || '#2b2f3a', def.dolore || 0, t);
+  if (tipo === 'elegante') return elegante(ctx, x, y, lato, col, def.nuove, t, def.dolore || 0);
   const p = new Path2D();
   // vista di 3/4 da davanti: punta che va un po' in fuori
   const dx = lato * 10;
@@ -135,6 +141,98 @@ function scarpa(ctx, x, y, lato, tipo, col) {
   } else {                       // derby: riflesso lucido sulla punta
     ctx.save(); ctx.fillStyle = 'rgba(255,240,225,0.45)'; ctx.beginPath(); ctx.ellipse(x - 12 + dx, y - 46, 14, 7, -0.4, 0, 7); ctx.fill(); ctx.restore();
   }
+}
+
+// scarpa elegante vista di 3/4 da davanti: punta lunga e affusolata, nera lucida, suola sottile col tacco
+function elegante(ctx, x, y, lato, col, nuove, t, dolore) {
+  const dx = lato * 16, p = new Path2D();
+  p.moveTo(x - 44 + dx, y - 6);
+  p.bezierCurveTo(x - 50 + dx, y - 50, x - 26 + dx, y - 62, x + 2 + dx, y - 60);
+  p.bezierCurveTo(x + 40 + dx, y - 58, x + 66 + dx + lato * 8, y - 34, x + 64 + dx + lato * 10, y - 8);
+  p.quadraticCurveTo(x + 8 + dx, y + 8, x - 44 + dx, y - 6); p.closePath();
+  riempi(ctx, p, col, { ombra: 7, luce: 5, linea: 5 });
+  const s = new Path2D();
+  s.moveTo(x - 48 + dx, y - 10); s.quadraticCurveTo(x + 6 + dx, y + 2, x + 68 + dx + lato * 10, y - 10);
+  s.lineTo(x + 68 + dx + lato * 10, y - 2); s.quadraticCurveTo(x + 6 + dx, y + 12, x - 48 + dx, y - 2); s.closePath();
+  riempi(ctx, s, '#15100e', { ombra: 3, luce: 0, linea: 3 });
+  // bordo del collo (la scarpa è bassa, si vede la caviglia col calzino) e cucitura della punta
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]);
+  ctx.beginPath(); ctx.moveTo(x - 30 + dx, y - 40); ctx.quadraticCurveTo(x + 6 + dx, y - 30, x + 40 + dx, y - 38); ctx.stroke(); ctx.restore();
+  // lucido: riflesso morbido sulla punta e lama sul bordo alto (pelle di vernice)
+  ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.beginPath(); ctx.ellipse(x + 10 + dx, y - 44, 18, 7, -0.25, 0, 7); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 4; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x - 30 + dx, y - 52); ctx.quadraticCurveTo(x - 10 + dx, y - 60, x + 10 + dx, y - 58); ctx.stroke(); ctx.restore();
+  if (nuove) brilla(ctx, x + 26 + dx, y - 54, 1, t + lato);
+  if (dolore) fitte(ctx, x, y - 40, dolore, t + lato);
+}
+// calzino (scalzo): piede morbido nel calzino scuro, un po' sporco sotto
+function calzino(ctx, x, y, lato, col, dolore, t) {
+  const dx = lato * 8, p = new Path2D();
+  p.moveTo(x - 40 + dx, y - 4);
+  p.bezierCurveTo(x - 46 + dx, y - 70, x - 30 + dx, y - 80, x + dx, y - 62);
+  p.bezierCurveTo(x + 30 + dx, y - 58, x + 48 + dx, y - 34, x + 46 + dx, y - 6);
+  p.quadraticCurveTo(x + dx, y + 6, x - 40 + dx, y - 4); p.closePath();
+  riempi(ctx, p, col, { ombra: 7, luce: 6, linea: 5 });
+  ctx.save(); ctx.clip(p); ctx.fillStyle = 'rgba(40,30,20,0.35)'; ctx.fillRect(x - 60, y - 14, 130, 30);
+  ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 3; for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x - 30 + dx, y - 64 + i * 8); ctx.lineTo(x + 20 + dx, y - 64 + i * 8); ctx.stroke(); }
+  ctx.restore();
+  if (dolore) fitte(ctx, x, y - 40, dolore, t + lato);
+}
+// stelline che brillano a turno (una cosa nuova di zecca)
+export function brilla(ctx, x, y, s, t) {
+  for (let i = 0; i < 3; i++) {
+    const u = (t * 1.3 + i / 3) % 1, a = Math.sin(u * Math.PI), rr = (10 + 14 * a) * s;
+    const px = x + [0, 26, -20][i] * s, py = y + [0, 20, 16][i] * s;
+    ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = '#ffffff'; ctx.shadowColor = '#fff6c8'; ctx.shadowBlur = 16 * s; ctx.beginPath();
+    for (let k = 0; k < 8; k++) { const ang = k * Math.PI / 4, q = k % 2 ? rr * 0.25 : rr; ctx[k ? 'lineTo' : 'moveTo'](px + Math.cos(ang) * q, py + Math.sin(ang) * q); }
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+}
+// fitte di dolore: lampi rossi a zigzag che pulsano attorno al piede
+export function fitte(ctx, x, y, k, t, s = 1) {
+  const a = Math.min(1, k) * (0.55 + 0.45 * Math.abs(Math.sin(t * 7)));
+  ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = '#ff3b30'; ctx.lineWidth = 7 * s; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  for (const [ang, d] of [[-2.4, 70], [-1.57, 80], [-0.7, 70]]) {
+    const cx = x + Math.cos(ang) * d * s, cy = y + Math.sin(ang) * d * s, ux = Math.cos(ang), uy = Math.sin(ang), vx = -uy, vy = ux, L = 26 * s;
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(cx + ux * L * 0.5 + vx * 9 * s, cy + uy * L * 0.5 + vy * 9 * s); ctx.lineTo(cx + ux * L * 0.6 - vx * 9 * s, cy + uy * L * 0.6 - vy * 9 * s); ctx.lineTo(cx + ux * L * 1.1, cy + uy * L * 1.1); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+// scarpa elegante vista DI LATO (punta a destra), per l'oggetto di scena e per quelle tenute in mano.
+// Origine: sotto il tacco; lunga 300 unità. col = colore della pelle, nuove = brilla, trasp = disegno a raggi X (solo contorno)
+export function scarpaLato(ctx, x, y, s, { col = '#24202b', nuove = false, t = 0, rot = 0, trasp = false, gonfia = 0 } = {}) {
+  ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  const p = new Path2D();
+  p.moveTo(6, -22); p.bezierCurveTo(-4, -60, -2, -104, 10, -122); p.lineTo(34, -128);
+  p.quadraticCurveTo(84, -108, 138, -104 - gonfia * 6);
+  p.bezierCurveTo(196, -98 - gonfia * 8, 258, -78, 294, -48); p.quadraticCurveTo(314, -30, 292, -20); p.lineTo(6, -22); p.closePath();
+  const suola = new Path2D(); suola.moveTo(-2, -26); suola.lineTo(296, -24); suola.quadraticCurveTo(312, -22, 300, -12); suola.lineTo(-2, -12); suola.closePath();
+  const tacco = new Path2D(); tacco.moveTo(-2, -14); tacco.lineTo(72, -14); tacco.lineTo(66, 0); tacco.lineTo(2, 0); tacco.closePath();
+  if (trasp) {
+    ctx.save(); ctx.globalAlpha = 0.45; ctx.fillStyle = col; ctx.fill(p); ctx.globalAlpha = 0.9; ctx.fill(suola); ctx.fill(tacco); ctx.restore();
+    ctx.save(); ctx.strokeStyle = '#ffd23f'; ctx.lineWidth = 7; ctx.setLineDash([16, 10]); ctx.stroke(p); ctx.setLineDash([]); ctx.lineWidth = 5; ctx.stroke(suola); ctx.stroke(tacco); ctx.restore();
+    ctx.restore(); return;
+  }
+  riempi(ctx, tacco, '#15100e', { ombra: 3, luce: 2, linea: 4 });
+  riempi(ctx, suola, '#1a1210', { ombra: 3, luce: 2, linea: 4 });
+  riempi(ctx, p, col, { ombra: 10, luce: 8, linea: 6 });
+  // interno scuro del collo, mascherina sulla punta, linguetta e lacci
+  const den = new Path2D(); den.moveTo(14, -120); den.quadraticCurveTo(70, -112, 136, -104); den.quadraticCurveTo(70, -98, 18, -106); den.closePath();
+  ctx.fillStyle = '#0c0a10'; ctx.fill(den);
+  ctx.save(); ctx.clip(p); ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.moveTo(214, -90); ctx.quadraticCurveTo(206, -50, 222, -22); ctx.stroke();   // cucitura della mascherina
+  ctx.beginPath(); ctx.moveTo(48, -118); ctx.quadraticCurveTo(40, -70, 56, -22); ctx.stroke();       // cucitura del tallone
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle = '#0c0a10'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { const lx = 146 + i * 20, ly = -102 + i * 4; ctx.beginPath(); ctx.moveTo(lx - 8, ly - 6); ctx.lineTo(lx + 10, ly + 4); ctx.stroke(); }
+  ctx.restore();
+  // pelle lucida: lama lungo il dorso, riflesso tondo sulla punta, riflesso sul tallone
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.75)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(196, -92); ctx.bezierCurveTo(236, -84, 268, -66, 286, -48); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.ellipse(254, -60, 24, 9, 0.5, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.ellipse(16, -80, 5, 22, 0.1, 0, 7); ctx.fill(); ctx.restore();
+  if (nuove) brilla(ctx, 250, -84, 1.4, t);
+  ctx.restore();
 }
 
 function braccio(ctx, lato, b, sopra, col, pelle, sp, sciupata, enorme = 0) {
@@ -211,9 +309,9 @@ function pallini(ctx, p, col, n, seme) {
   ctx.restore();
 }
 
-function pantaloni(ctx, def, k, passo) {
+function pantaloni(ctx, def, k, passo, alza = 0, t = 0) {
   const col = def.colSotto || (def.sotto === 'jeans' ? '#35507f' : def.sotto === 'tuta' ? '#3b3d46' : '#c9b48c');
-  const gs = gamba(-1, def.sotto, col, k, passo), gd = gamba(1, def.sotto, col, k, passo);
+  const gs = gamba(-1, def.sotto, col, k, passo), gd = gamba(1, def.sotto, col, k, passo, alza);
   for (const g of [gs, gd]) {
     riempi(ctx, g.p, col, { ombra: 10, luce: 7, linea: 6 });
     if (def.sotto === 'jeans') {    // cucitura laterale gialla
@@ -234,7 +332,7 @@ function pantaloni(ctx, def, k, passo) {
   riempi(ctx, c, col, { ombra: 8, luce: 6, linea: 0 });
   const T = toni(col);
   ctx.save(); ctx.strokeStyle = T.linea; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, -360); ctx.lineTo(0, -318); ctx.stroke(); ctx.restore();
-  for (const g of [gs, gd]) scarpa(ctx, g.piede[0], g.piede[1] + 46, Math.sign(g.piede[0]), def.scarpe || 'sneaker', def.colScarpe || (def.scarpe === 'derby' ? '#5a3320' : '#f2efe8'));
+  for (const g of [gs, gd]) scarpa(ctx, g.piede[0], g.piede[1] + 46, Math.sign(g.piede[0]), def.scarpe || 'sneaker', def.colScarpe || (def.scarpe === 'derby' ? '#5a3320' : def.scarpe === 'elegante' ? '#24202b' : '#f2efe8'), def, t);
 }
 
 function maglia(ctx, def, sp) {
@@ -573,12 +671,14 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   ctx.beginPath(); ctx.ellipse(0, -4, 170, 26, 0, 0, 7); ctx.fill(); ctx.restore();
   ctx.translate(0, bob);
   if (def.trema) ctx.translate(Math.sin(t * 73) * 7 * def.trema, Math.cos(t * 59) * 3 * def.trema);   // brividi
+  const zop = posa === 'zoppica' && !st.posa2;
+  if (zop) ctx.rotate(0.05 * Math.sin(t * 4.5) - 0.03);   // dondola per non poggiare il piede che fa male
   const sopra = def.sopra || 'tshirt';
   let col = def.colSopra || { maglione: '#2f5d4a', felpa: '#6f7480', tshirt: '#d8453b', camicia: '#f3f4f7', giacca: '#2c3550', polo: '#2f6f5e' }[sopra];
   if (def.sciupata || def.economica) col = spento(col, 0.3);
   // braccia dietro al busto (pose normali: le braccia stanno ai lati, disegnate prima del busto se non "davanti")
   const dietro = (lato) => !(B.davanti || (lato > 0 && B.davantiD));
-  pantaloni(ctx, def, camm, passo);
+  pantaloni(ctx, def, camm, passo, zop ? 0.55 + 0.2 * Math.sin(t * 4.5) : 0, t);
   if (B.d.paletta) paletta(ctx, B.d.m, st.voto, st.k ?? 1);
   for (const l of [-1, 1]) if (dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, sopra, col, pelle, sp, def.sciupata, def.enorme || 0);
   capelliDietro(ctx, def, sp);
@@ -589,6 +689,11 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   if (def.sudato) gocce(ctx, t, def.sudato);
   if (def.fiato) fiato(ctx, t);
   for (const l of [-1, 1]) if (!dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, sopra, col, pelle, sp, def.sciupata, def.enorme || 0);
+  if (def.inMano === 'scarpe') {   // le due scarpe appese per il tallone alla mano destra, che dondolano
+    const m = B.d.m, sw = Math.sin(t * 3.2) * 0.12;
+    scarpaLato(ctx, m[0] - 26, m[1] + 6, 0.85, { col: def.colScarpe || '#24202b', rot: 0.35 + sw, t });
+    scarpaLato(ctx, m[0] + 10, m[1] + 2, 0.85, { col: def.colScarpe || '#24202b', rot: 0.6 + sw * 0.8, t });
+  }
   ctx.restore();
 }
 
@@ -633,3 +738,39 @@ function paletta(ctx, m, voto, k) {
 
 // punti utili alla camera (unità della persona): testa, busto, figura intera
 export const PUNTI = { testa: [0, -860], viso: [0, -850], busto: [0, -640], vita: [0, -460], piedi: [0, -40], alto: -1010, basso: 10 };
+
+// --- formato pausa (Antonio, 2026-12-21: "aggiungi il format che ti ho mandato") -------------------------------
+// Giacca vuota appesa alla gruccia, disegnata nelle STESSE coordinate del corpo di persona(x, y, s): se la si
+// disegna con lo stesso x, y, s di un personaggio, cade esattamente sul suo busto (è il "fotogramma giusto").
+export function giaccaAppesa(ctx, x, y, s, { col = '#2c3550', fodera = '#3a1d2e', rot = 0, perno = null } = {}) {
+  ctx.save();
+  if (perno) { ctx.translate(perno[0], perno[1]); ctx.rotate(rot); ctx.translate(-perno[0], -perno[1]); }
+  ctx.translate(x, y); ctx.scale(s, s);
+  // gruccia di legno: gancio, traversa curva
+  const g = new Path2D();
+  g.moveTo(-150, -676); g.quadraticCurveTo(0, -760, 150, -676); g.lineTo(150, -660); g.quadraticCurveTo(0, -740, -150, -660); g.closePath();
+  riempi(ctx, g, '#b07a45', { ombra: 4, luce: 4, linea: 5 });
+  ctx.save(); ctx.strokeStyle = '#8f96a3'; ctx.lineWidth = 9; ctx.lineCap = 'round';
+  ctx.beginPath(); ctx.moveTo(0, -718); ctx.lineTo(0, -770); ctx.arc(-22, -770, 22, 0, -Math.PI, true); ctx.stroke(); ctx.restore();
+  // maniche che pendono dritte, poi il corpo con le ante e i revers
+  for (const l of [-1, 1]) {
+    const a = [l * 112, -668], b = [l * 150, -520], c = [l * 156, -380];
+    riempi(ctx, capsula(b, c, 31, 28), col, { ombra: 8, luce: 6, linea: 5.5 });
+    riempi(ctx, capsula(a, b, 37, 31), col, { ombra: 8, luce: 6, linea: 5.5 });
+    riempi(ctx, capsula(lerpP(b, c, 0.78), c, 27, 26), ombraDi(col), { ombra: 3, luce: 3, linea: 4.5 });
+  }
+  maglia(ctx, { sopra: 'giacca', colSopra: col, sotto2: fodera }, 0);
+  ctx.restore();
+}
+
+// la sagoma tratteggiata della giacca sul corpo: il "buco" dove deve entrare (pulsa piano)
+export function sagomaGiacca(ctx, x, y, s, t, col = '#ffc94a') {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const B = busto('giacca', false, 0);
+  const p = new Path2D(B.p);
+  for (const l of [-1, 1]) { p.addPath(capsula([l * 112, -668], [l * 150, -520], 37, 31)); p.addPath(capsula([l * 150, -520], [l * 156, -380], 31, 28)); }
+  ctx.shadowColor = col; ctx.shadowBlur = 26 + 10 * Math.sin(t * 9);
+  ctx.strokeStyle = col; ctx.lineWidth = 11; ctx.setLineDash([4, 22]); ctx.lineCap = 'round'; ctx.lineDashOffset = -t * 60;
+  ctx.stroke(p);
+  ctx.restore();
+}

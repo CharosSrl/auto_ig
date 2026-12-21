@@ -19,5 +19,8 @@ export const RICETTE = {
   zio:          { capelli: 'calvo', pelle: 1, sopra: 'giacca', colSopra: '#6b4226', cravatta: '#c8232c', barba: '#9a9a9a', sotto: 'chino', scarpe: 'derby', seme: 12 },
   // reel della felpa di cotone a Capodanno: tu in felpa di cotone, lei col maglione di lana della nonna
   festa:        { capelli: 'ciuffo', colCapelli: '#2b1a10', pelle: 1, sopra: 'felpa', colSopra: '#8a93a3', sotto: 'jeans', colSotto: '#34507a', scarpe: 'sneaker', seme: 13 },
+  // reel delle scarpe nuove a Capodanno: tu con le scarpe eleganti nuove di zecca, il tuo amico con le sneaker di sempre
+  scarpenuove:  { capelli: 'ciuffo', colCapelli: '#2b1a10', pelle: 1, sopra: 'camicia', colSopra: '#1f2a44', sotto: 'chino', colSotto: '#2a2c36', scarpe: 'elegante', nuove: true, colCalze: '#e8e4dc', seme: 15 },
+  amicosneaker: { capelli: 'corto', colCapelli: '#1c120c', pelle: 3, sopra: 'giacca', colSopra: '#5a2a3a', sotto2: '#f4ecdc', sotto: 'jeans', colSotto: '#2c3a5c', scarpe: 'sneaker', colScarpe: '#e8e2d6', seme: 16 },
   nonnalana:    { capelli: 'lunghi', colCapelli: '#3a2214', pelle: 2, sopra: 'maglione', motivo: 'renna', colSopra: '#b8323a', sotto: 'jeans', colSotto: '#2c3550', scarpe: 'sneaker', seme: 14 },
 };

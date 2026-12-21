@@ -177,6 +177,26 @@ formati:
         ricetta:
           - "Copione: formato serie, filone serie, serie: {titolo, parte, scelte: {A, B}}, dalla parte 2 votato. Il bivio è l'unica chiusura con domanda ammessa."
           - "Vignette sopra il video solo se funzionali (Antonio 2026-12-16): la card del voto {tipo: scelta, lettera, testo, vinta, persa} sì; le altre scritte dentro la scena."
+  # Antonio, 2026-12-21: "aggiungi il format che ti ho mandato su telegram" (reel da 2,2 milioni di like: un jack
+  # oscilla ed entra nella presa per UN fotogramma sulla cassa; studio scrittura/studi/2026-12-21-formato-pausa.md).
+  pausa:
+    nome: Metti in pausa
+    scopo: "Gioco in loop: un capo oscilla e cade giusto sul personaggio per un solo fotogramma, sempre sulla cassa; chi guarda mette in pausa per beccarlo e commenta col tentativo."
+    durata: [6, 12]
+    struttura:
+      - {ruolo: sfida,    guida: "Dal fotogramma 0, senza audio: LIVELLO n, 'Metti in pausa quando' + parola chiave colorata ('la giacca entra'), sagoma tratteggiata del capo sul corpo."}
+      - {ruolo: quasi,    guida: "Il capo passa a un soffio dalla sagoma nei fotogrammi vicini; giuria inorridita, display 'NON ASSUNTO'."}
+      - {ruolo: vittoria, guida: "UN fotogramma sulla cassa, ogni 2 battiti: il capo è addosso, luce dorata, coriandoli, giudici col 10, display e cartellone cambiano."}
+    cta: ""
+    cta_azione: segui_like
+    hashtag: "#cintre #outfit #stile #giochi #mettiinpausa"
+    rese:
+      2d:
+        scene: [pausa2d]
+        ricetta:
+          - "Niente voce né copione: scritte in richiesta.yaml → pausa (livello, titolo, evidenzia, sotto, vittoria, sotto_vittoria, no, si, bpm, colpi, seme); `reel nuovo … --formato pausa`, poi `reel fai`."
+          - "Musica nostra (auto_ig/pausa.py): cassa SOLO sui colpi giusti, tutto attutito tranne il fotogramma giusto, loop pulito."
+          - "Caption: la sfida, il trucco (cade sulla cassa), a che tentativo ci sei riuscito, una regola di stile vera."
   curiosita:
     nome: Curiosità
     scopo: "\"Lo sapevi?\" di moda: fatti storici o pratici veri e sorprendenti, in serie numerata."

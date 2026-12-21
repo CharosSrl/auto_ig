@@ -1,0 +1,165 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>pausa2d</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}</style></head><body>
+<script type="module">
+// SCENA pausa2d — formato "metti in pausa al momento giusto" (Antonio, 2026-12-21: "aggiungi il format che ti ho
+// mandato su telegram"; modello: un reel da 2,2 milioni di like dove un jack oscilla e entra nella presa per UN solo
+// fotogramma sul colpo di cassa, studio in scrittura/studi/2026-12-21-formato-pausa.md).
+// Niente voce: un loop di `durata` s con `colpi` occasioni, una ogni 2 battiti a `bpm`. In ognuna, per un solo
+// fotogramma, la giacca appesa cade esatta sul ragazzo e la scena esplode (assunto, giudici col 10, coriandoli);
+// in tutti gli altri fotogrammi è un quasi: la giacca passa lì accanto e la giuria è inorridita.
+// Le scritte stanno dentro il mondo (cartellone luminoso, display sul tavolo), regola del 2026-12-15.
+// Parametro `gioco` (JSON, da richiesta.yaml → pausa): {livello, titolo, evidenzia, sotto, vittoria, sotto_vittoria,
+//   no, si, bpm, colpi, seme, colGiacca}
+import { start } from './common.js';
+import * as G from '../preset/grafica2d.js';
+import { persona, giaccaAppesa, sagomaGiacca, riempi } from '../preset/storia2d/persona.js';
+import { RICETTE } from '../preset/storia2d/ricette.js';
+import { fondale, MONDO, PAVIMENTO } from '../preset/storia2d/fondali.js';
+
+const W = 1080, H = 1920, FPS = 30;
+const FONT = (px, w = 900) => `${w} ${px}px Lato, "DejaVu Sans", sans-serif`;
+const ESEMPIO = { livello: 1, titolo: 'Metti in pausa quando', evidenzia: 'la giacca entra', sotto: 'Salvalo al colloquio',
+  vittoria: 'ASSUNTO!', sotto_vittoria: 'Giacca giusta, colloquio salvo', no: 'NON ASSUNTO', si: 'ASSUNTO', bpm: 120, colpi: 8, seme: 3 };
+const rnd = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+start({ gioco: '', durata: '8' }, (THREE, p, renderer) => {
+  const g = { ...ESEMPIO, ...(p.gioco ? JSON.parse(p.gioco) : {}) };
+  const periodo = 120 / g.bpm;                       // una occasione ogni 2 battiti
+  const vinte = new Set(Array.from({ length: g.colpi }, (_, k) => Math.round((k + 0.5) * periodo * FPS)));
+  window.fotogrammiVinti = [...vinte];
+  const tela = G.tela2d(THREE, renderer), ctx = tela.ctx;
+
+  // mondo della giuria (1400 x 2200) portato a tutta altezza, tagliato ai lati
+  const Z = H / MONDO.h, X0 = W / 2 - (MONDO.w / 2) * Z;
+  const RAG = { x: MONDO.w / 2, y: PAVIMENTO, s: 1.06 };          // il ragazzo, coordinate del mondo
+  const PERNO = [RAG.x, -260];                                    // da dove pende la corda (fuori quadro)
+  const ragazzo = { ...RICETTE.tu, sopra: 'felpa', colSopra: '#7c8593', economica: true };
+  const assunto = { ...RICETTE.tu, economica: false, sopra: 'giacca', colSopra: g.colGiacca || '#2c3550', sotto2: '#f3f4f7', cravatta: '#c8232c', sotto: 'chino', colSotto: '#2a2c36', scarpe: 'derby' };
+  const GIUDICI = [
+    { chi: 'giudice1', x: 175, espr: ['schifata', 'sorpresa'], posa: 'giudica' },
+    { chi: 'giudice2', x: 540, espr: ['sorpresa', 'deluso'], posa: 'facepalm' },
+    { chi: 'giudice3', x: 850, espr: ['dubbio', 'schifata'], posa: 'giudica' },
+  ];
+
+  // dondolo: un pendolo vero che passa dal centro UNA volta per periodo, proprio sul colpo, ogni volta nel verso
+  // opposto. L'ampiezza cambia a ogni oscillazione (cambia agli estremi, dove la giacca è ferma), così non si impara a memoria.
+  const ampiezza = (k) => 0.5 + 0.2 * rnd(((k % g.colpi) + g.colpi) % g.colpi + g.seme * 10);
+  function dondolo(t) {
+    const x = t / periodo, k = Math.floor(x), u = x - k, segno = k % 2 ? -1 : 1;
+    return { rot: segno * (u < 0.5 ? ampiezza(k) : ampiezza(k + 1)) * Math.cos(Math.PI * u), su: 0 };
+  }
+
+  function cartellone(t, vinto) {
+    const y0 = 36, bump = 1 + 0.03 * Math.exp(-(((t % periodo) - periodo / 2) ** 2) * 400);
+    ctx.save(); ctx.translate(W / 2, y0 + 150); ctx.scale(bump, bump); ctx.translate(-W / 2, -(y0 + 150));
+    // pannello appeso con due catenelle
+    ctx.strokeStyle = '#5b5f6a'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(200, 0); ctx.lineTo(200, y0); ctx.moveTo(880, 0); ctx.lineTo(880, y0); ctx.stroke();
+    const pan = new Path2D(); pan.roundRect(80, y0, W - 160, 300, 34);
+    riempi(ctx, pan, vinto ? '#3b1a5c' : '#141225', { ombra: 10, luce: 6, linea: 7 });
+    ctx.save(); ctx.strokeStyle = vinto ? '#ffd66b' : '#e9b949'; ctx.globalAlpha = vinto ? 1 : 0.55; ctx.lineWidth = 4; ctx.setLineDash([2, 16]); ctx.lineCap = 'round';
+    ctx.stroke(new Path2D(`M 104 ${y0 + 24} h ${W - 208} v 252 h ${-(W - 208)} Z`)); ctx.restore();
+    // pillola del livello
+    ctx.font = FONT(34, 900); const lv = `LIVELLO ${g.livello}`, lw = ctx.measureText(lv).width + 54;
+    ctx.save(); ctx.strokeStyle = '#ffb02e'; ctx.lineWidth = 4; ctx.fillStyle = '#0d0b18';
+    ctx.beginPath(); ctx.roundRect(W / 2 - lw / 2, y0 + 26, lw, 54, 27); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(lv, W / 2, y0 + 55); ctx.restore();
+    ctx.save(); ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.shadowBlur = 10;
+    if (vinto) {
+      ctx.font = FONT(118, 900); ctx.fillStyle = '#ffd23f'; ctx.shadowColor = '#ffb02e'; ctx.shadowBlur = 40;
+      ctx.fillText(g.vittoria, W / 2, y0 + 202);
+      ctx.shadowBlur = 8; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.font = FONT(44, 700); ctx.fillStyle = '#ffffff'; ctx.fillText(g.sotto_vittoria, W / 2, y0 + 262);
+    } else {
+      ctx.font = FONT(60, 900); ctx.fillStyle = '#ffffff'; ctx.fillText(g.titolo, W / 2, y0 + 146);
+      ctx.font = FONT(78, 900); ctx.fillStyle = '#ffb02e'; ctx.shadowColor = '#ff9a1a'; ctx.shadowBlur = 24; ctx.fillText(g.evidenzia, W / 2, y0 + 222);
+      ctx.shadowBlur = 8; ctx.shadowColor = 'rgba(0,0,0,0.6)'; ctx.font = FONT(38, 700); ctx.fillStyle = '#d9d4e8'; ctx.fillText(g.sotto, W / 2, y0 + 274);
+    }
+    ctx.restore(); ctx.restore();
+  }
+
+  function raggi(t) {   // festa: raggi dorati che girano dietro al ragazzo
+    const c = [X0 + RAG.x * Z, (RAG.y - 600) * Z];
+    ctx.save(); ctx.translate(c[0], c[1]); ctx.rotate(t * 0.6);
+    for (let i = 0; i < 18; i++) {
+      ctx.rotate(Math.PI * 2 / 18); ctx.fillStyle = i % 2 ? 'rgba(255,214,107,0.30)' : 'rgba(255,120,200,0.22)';
+      ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(1500, -110); ctx.lineTo(1500, 110); ctx.closePath(); ctx.fill();
+    }
+    ctx.restore();
+    const r = ctx.createRadialGradient(c[0], c[1], 30, c[0], c[1], 700); r.addColorStop(0, 'rgba(255,236,170,0.85)'); r.addColorStop(1, 'rgba(255,236,170,0)');
+    ctx.fillStyle = r; ctx.fillRect(0, 0, W, H);
+  }
+  function coriandoli(t, n = 90) {
+    const COL = ['#ffd23f', '#ff5fa2', '#5fd3ff', '#ffffff', '#b28bff', '#ff8a3d'];
+    for (let i = 0; i < n; i++) {
+      const x = rnd(i) * W, y = (rnd(i + 99) * H * 1.1 + t * (240 + 200 * rnd(i + 3))) % (H * 1.1) - 60;
+      ctx.save(); ctx.translate(x, y); ctx.rotate(t * 6 * (rnd(i + 5) - 0.5) + i); ctx.fillStyle = COL[i % COL.length];
+      ctx.fillRect(-9, -5, 18, 10); ctx.restore();
+    }
+  }
+  function tavolo(vinto, t) {
+    const y = 1700;
+    riempi(ctx, new Path2D(`M -20 ${y} h ${W + 40} v ${H - y + 20} h ${-(W + 40)} Z`), vinto ? '#3b1a5c' : '#1a1230', { ombra: 14, luce: 8, linea: 7 });
+    const bordo = new Path2D(); bordo.roundRect(-20, y - 26, W + 40, 52, 22); riempi(ctx, bordo, '#e9b949', { ombra: 8, luce: 8, linea: 6 });
+    // display come "NO SOUND / SOUND ON" del modello: dice in una parola com'è andata
+    const testo = vinto ? g.si : g.no, dw = 420, dx = W / 2 - dw / 2, dy = y + 70;
+    const d = new Path2D(); d.roundRect(dx, dy, dw, 110, 18); riempi(ctx, d, '#0b0a12', { ombra: 4, luce: 4, linea: 6 });
+    ctx.save(); ctx.font = FONT(56, 900); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = vinto ? '#6dff8a' : '#ff3b3b'; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = vinto ? 34 : 18;
+    ctx.globalAlpha = vinto ? 1 : 0.75 + 0.25 * Math.sin(t * 20);
+    ctx.fillText(testo, W / 2, dy + 58); ctx.restore();
+    // lucine sul bordo
+    ctx.save(); for (let x = 30; x < W; x += 60) { ctx.fillStyle = vinto ? '#fff3b0' : (Math.floor(t * 4 + x / 60) % 3 ? '#5a4a20' : '#ffd66b'); ctx.beginPath(); ctx.arc(x, y, 8, 0, 7); ctx.fill(); } ctx.restore();
+  }
+
+  return {
+    scene: tela.scene, camera: tela.camera,
+    update(t) {
+      const n = Math.round(t * FPS), vinto = vinte.has(n);
+      const fase = (t % periodo) / periodo;            // il colpo cade a metà periodo
+      const batte = Math.exp(-(((fase - 0.5 + 1) % 1) * periodo) * 9);   // decade dopo ogni colpo di cassa
+      tela.inizia();
+      ctx.save();
+      // zoom che batte a tempo (anche nei fotogrammi persi: il ritmo si vede senza audio)
+      const zb = 1 + 0.012 * batte + (vinto ? 0.03 : 0);
+      ctx.translate(W / 2, H * 0.45); ctx.scale(zb, zb); ctx.translate(-W / 2, -H * 0.45);
+      ctx.save(); ctx.translate(X0, 0); ctx.scale(Z, Z);
+      fondale(ctx, 'giuria', t);
+      if (!vinto) { ctx.fillStyle = 'rgba(8,4,24,0.42)'; ctx.fillRect(0, 0, MONDO.w, MONDO.h); }   // sala in penombra
+      ctx.restore();
+      if (vinto) raggi(t);
+      ctx.save(); ctx.translate(X0, 0); ctx.scale(Z, Z);
+      if (vinto) {
+        persona(ctx, RAG.x, RAG.y, RAG.s, assunto, { t, posa: 'balla', espr: 'felice' });
+      } else {
+        persona(ctx, RAG.x, RAG.y, RAG.s, ragazzo, { t, posa: 'spallucce', espr: 'imbarazzo', sguardo: [0, -1] });
+        sagomaGiacca(ctx, RAG.x, RAG.y, RAG.s, t);
+        const d = dondolo(t);
+        ctx.save(); ctx.translate(0, -d.su);
+        const perno = [PERNO[0], PERNO[1] + d.su];
+        // corda dal soffitto alla gruccia
+        const gancio = [RAG.x, RAG.y + RAG.s * -790];
+        const rc = Math.cos(d.rot), rs = Math.sin(d.rot);
+        const gx = perno[0] + (gancio[0] - perno[0]) * rc - (gancio[1] - perno[1]) * rs, gy = perno[1] + (gancio[0] - perno[0]) * rs + (gancio[1] - perno[1]) * rc;
+        ctx.strokeStyle = '#2a2433'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(perno[0], -400); ctx.lineTo(gx, gy); ctx.stroke();
+        giaccaAppesa(ctx, RAG.x, RAG.y, RAG.s, { col: g.colGiacca || '#2c3550', rot: d.rot, perno });
+        ctx.restore();
+      }
+      ctx.restore();
+      if (vinto) coriandoli(t);
+      ctx.restore();
+      // giuria in primo piano, a mezzo busto dietro il tavolo
+      GIUDICI.forEach((gd, i) => {
+        const def = RICETTE[gd.chi], k = Math.floor(t / periodo) + i;
+        const st = vinto ? { t, posa: 'giudica', espr: 'felice', voto: 10 }
+          : { t, posa: gd.posa, espr: gd.espr[k % 2], voto: 2 + (i % 2), sguardo: [(W / 2 - gd.x) / 400, -1] };
+        persona(ctx, gd.x, (i === 1 ? 2150 : 2090) - 24 * batte, 0.74, def, st);
+      });
+      tavolo(vinto, t);
+      cartellone(t, vinto);
+      if (vinto) { ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.fillRect(0, 0, W, H); }
+      tela.fine();
+    },
+  };
+});
+</script>
+</body></html>

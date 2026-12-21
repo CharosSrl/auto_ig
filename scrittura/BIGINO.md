@@ -85,6 +85,17 @@ scelta che ha vinto e lì si impara la regola. Studio di come aprono e chiudono:
   scelte si vedono anche dentro la scena (gli avatar vestiti A e B).
 - Caption: "Parte N di …", le due scelte in chiaro e "scegli tu nei commenti: la parte dopo segue la scelta che vince".
 
+## Il gioco "metti in pausa" (Antonio 2026-12-21: "aggiungi il format che ti ho mandato su telegram")
+Formato a parte, senza voce né copione: un loop di 6-12 s in cui un capo oscilla e cade giusto sul personaggio per
+**un solo fotogramma**, sempre sul colpo di cassa (ogni 2 battiti). Chi guarda mette in pausa per beccarlo, riguarda
+decine di volte e commenta "al 12° tentativo". Studio: `scrittura/studi/2026-12-21-formato-pausa.md`.
+- `python -m auto_ig.reel nuovo "<tema>" --formato pausa`, poi le scritte in `richiesta.yaml → pausa` e la caption,
+  poi `python -m auto_ig.reel fai <cartella> --manda` (musica nostra, video, foglio coi fotogrammi giusti).
+- Dal fotogramma 0 la sfida si capisce senza audio (livello, "Metti in pausa quando…", sagoma tratteggiata); la vittoria
+  cambia tutto il fotogramma; il capo giusto insegna una regola di stile. Livello 1: la giacca al colloquio (`pausa2d`).
+- Ogni livello nuovo è **sempre diverso** (Antonio 2026-12-21: "proponi cose ovviamente sempre diverse"): capo,
+  occasione e regola mai ripetuti. La caption con screenshot e tentativo resta (Antonio: "la tieni").
+
 ## Il tema: tu in prima persona (Antonio 2026-12-07, vale da qui in poi)
 "Cerca di fare qualcosa che impatta in prima persona la vita della persona… cosa cazzo succede se indossi la stessa
 scarpa tre volte di fila, e poi magari un video scientifico su quello… stai sprecando un sacco di soldi comprando

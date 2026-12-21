@@ -3,7 +3,7 @@
 //   fondale(ctx, nome, t)            disegna il set intero nel mondo (la camera lo inquadra)
 //   davanti(ctx, nome, t)            pezzi che stanno DAVANTI alle persone (il tavolo della giuria)
 //   oggetto(ctx, o, t, disegnaPersona)  monitor, cartello, busta, paletta… (o = {tipo, x, y, s, ...})
-import { riempi } from './persona.js';
+import { riempi, scarpaLato, brilla, fitte, PELLI } from './persona.js';
 
 export const MONDO = { w: 1400, h: 2200 };
 export const PAVIMENTO = 1640;
@@ -427,7 +427,187 @@ function maglioni(ctx, o, t) {
 
 function vigilia(ctx, t) { salotto(ctx, t, 'BUON NATALE!', true); }
 
-export const FONDALI = { giuria, laboratorio, salotto, piazza, vigilia };
+// --- STRADA: la via di casa alle due di notte dopo Capodanno. Vuota, serrande giù, un lampione che ronza, a terra
+// coriandoli, stelle filanti, una bottiglia di spumante e i petardi bruciati; la croce verde della farmacia segna l'ora.
+function strada(ctx, t) {
+  const { w, h } = MONDO, P0 = PAVIMENTO;
+  ctx.fillStyle = grad(ctx, 0, P0, [[0, '#04061a'], [0.6, '#11163a'], [1, '#1f2350']]); ctx.fillRect(0, 0, w, P0);
+  for (let i = 0; i < 40; i++) { const x = (i * 151) % w, y = (i * 97) % 520, a = 0.3 + 0.3 * Math.sin(t * 1.7 + i);
+    ctx.fillStyle = `rgba(255,255,240,${a})`; ctx.beginPath(); ctx.arc(x, y, 2 + (i % 2), 0, 7); ctx.fill(); }
+  // ultimo fuoco d'artificio lontano, ogni tanto
+  const u = (t * 0.35) % 1; if (u < 0.5) { ctx.save(); ctx.globalAlpha = 1 - u * 2; ctx.strokeStyle = '#ff8ad0'; ctx.lineWidth = 4;
+    for (let k = 0; k < 12; k++) { const a = k * Math.PI / 6; ctx.beginPath(); ctx.moveTo(380 + Math.cos(a) * 30 * u * 4, 240 + Math.sin(a) * 30 * u * 4); ctx.lineTo(380 + Math.cos(a) * 60 * u * 4, 240 + Math.sin(a) * 60 * u * 4); ctx.stroke(); } ctx.restore(); }
+  // palazzi in fila con quasi tutte le finestre spente (tutti a letto)
+  const pal = [[-30, 360, 380, '#6e4a52'], [350, 300, 340, '#7a5a48'], [690, 400, 360, '#5e4a5e'], [1050, 330, 380, '#6a5040']];
+  pal.forEach(([x, y, ww, c], k) => {
+    riempi(ctx, r(x, y, ww, P0 - y + 10), c, { ombra: 10, luce: 5, linea: 6 });
+    riempi(ctx, r(x - 12, y - 24, ww + 24, 30, 6), '#3a2a34', { ombra: 4, luce: 3, linea: 5 });
+    for (let yy = y + 70; yy < P0 - 420; yy += 150) for (let xx = x + 40; xx < x + ww - 60; xx += 96) {
+      const acc = ((xx * 13 + yy * 7 + k) % 9) === 0;
+      riempi(ctx, r(xx, yy, 56, 90, 6), acc ? '#ffcf7a' : '#2a2540', { ombra: 4, luce: 2, linea: 4 });
+      if (!acc) { ctx.fillStyle = 'rgba(0,0,0,0.25)'; for (let j = 0; j < 4; j++) ctx.fillRect(xx + 4, yy + 8 + j * 20, 48, 8); }   // persiane
+      else { ctx.fillStyle = 'rgba(255,200,110,0.12)'; ctx.beginPath(); ctx.arc(xx + 28, yy + 45, 70, 0, 7); ctx.fill(); }
+    }
+    // negozio al piano terra con la serranda abbassata
+    const sx = x + 40, sw = ww - 80, sy = P0 - 360;
+    riempi(ctx, r(sx, sy, sw, 360), '#8b93a0', { ombra: 8, luce: 5, linea: 6 });
+    ctx.save(); ctx.strokeStyle = 'rgba(30,30,45,0.45)'; ctx.lineWidth = 3; for (let yy = sy + 16; yy < P0; yy += 18) { ctx.beginPath(); ctx.moveTo(sx, yy); ctx.lineTo(sx + sw, yy); ctx.stroke(); } ctx.restore();
+    riempi(ctx, r(sx - 10, sy - 60, sw + 20, 56, 6), ['#2f5d4a', '#7a2440', '#2c3550', '#8a5a34'][k], { ombra: 5, luce: 4, linea: 5 });
+    ctx.save(); ctx.fillStyle = '#f4ecdc'; ctx.font = FONT(36); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(['BAR SPORT', 'PIZZERIA', 'CHIUSO', 'TABACCHI'][k], sx + sw / 2, sy - 31, sw - 20); ctx.restore();
+  });
+  // insegna della farmacia: croce verde che lampeggia e l'ora
+  const fx = 1110, fy = 860;
+  ctx.save(); ctx.shadowColor = '#3cff7a'; ctx.shadowBlur = 40 + 10 * Math.sin(t * 6);
+  const cr = new Path2D(); cr.rect(fx - 30, fy - 90, 60, 180); cr.rect(fx - 90, fy - 30, 180, 60);
+  ctx.fillStyle = Math.sin(t * 6) > -0.6 ? '#3cff7a' : '#1f9c4a'; ctx.fill(cr); ctx.restore();
+  riempi(ctx, r(fx - 110, fy + 110, 220, 90, 12), '#14161e', { ombra: 4, luce: 2, linea: 5 });
+  ctx.save(); ctx.fillStyle = '#ff5a3c'; ctx.shadowColor = '#ff5a3c'; ctx.shadowBlur = 14; ctx.font = FONT(66); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(Math.floor(t * 2) % 2 ? '02:07' : '02 07', fx, fy + 158); ctx.restore();
+  // cartello della via
+  riempi(ctx, r(150, 820, 300, 90, 10), '#f4ecdc', { ombra: 5, luce: 3, linea: 6 });
+  ctx.save(); ctx.strokeStyle = '#2a2a3a'; ctx.lineWidth = 5; ctx.strokeRect(162, 832, 276, 66); ctx.fillStyle = '#2a2a3a'; ctx.font = FONT(44); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('VIA ROMA', 300, 866); ctx.restore();
+  // stelle filanti appese ai balconi
+  ['#ff5a8a', '#ffd23f', '#5ad1ff'].forEach((c, i) => { ctx.save(); ctx.strokeStyle = c; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(400 + i * 260, 620 + i * 30);
+    for (let k = 1; k < 10; k++) ctx.lineTo(400 + i * 260 + Math.sin(k * 1.3 + t) * 22, 620 + i * 30 + k * 34); ctx.stroke(); ctx.restore(); });
+  // marciapiede, cordolo e strada con la riga tratteggiata
+  ctx.fillStyle = grad(ctx, P0, P0 + 220, [[0, '#5a5870'], [1, '#45435a']]); ctx.fillRect(0, P0, w, 220);
+  ctx.strokeStyle = 'rgba(20,18,35,0.45)'; ctx.lineWidth = 4; for (let x = 0; x < w; x += 120) { ctx.beginPath(); ctx.moveTo(x, P0); ctx.lineTo(x - 30, P0 + 220); ctx.stroke(); }
+  riempi(ctx, r(-20, P0 + 210, w + 40, 34, 4), '#8d8ba0', { ombra: 4, luce: 4, linea: 5 });
+  ctx.fillStyle = grad(ctx, P0 + 240, h, [[0, '#26253a'], [1, '#15141f']]); ctx.fillRect(0, P0 + 244, w, h - P0 - 244);
+  ctx.fillStyle = '#e9e3d0'; for (let x = 20; x < w; x += 220) ctx.fillRect(x, P0 + 390, 120, 18);
+  // lampione con la luce calda che cade sul marciapiede (ronza: la luce trema un poco)
+  const lx = 920, fl = 0.85 + 0.15 * Math.sin(t * 31) * Math.sin(t * 7);
+  riempi(ctx, r(lx - 14, 520, 28, P0 + 120 - 520), '#2a2a36', { ombra: 4, luce: 3, linea: 5 });
+  riempi(ctx, r(lx - 14, 500, 170, 24, 10), '#2a2a36', { ombra: 4, luce: 3, linea: 5 });
+  const lam = new Path2D(); lam.moveTo(lx + 120, 520); lam.lineTo(lx + 190, 520); lam.lineTo(lx + 210, 570); lam.lineTo(lx + 100, 570); lam.closePath();
+  riempi(ctx, lam, '#3a3a48', { ombra: 4, luce: 3, linea: 5 });
+  ctx.save(); ctx.globalAlpha = fl; ctx.fillStyle = '#ffe9a8'; ctx.shadowColor = '#ffd27a'; ctx.shadowBlur = 50; ctx.beginPath(); ctx.ellipse(lx + 155, 574, 52, 12, 0, 0, 7); ctx.fill(); ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.16 * fl; const gl = ctx.createLinearGradient(0, 574, 0, P0 + 200); gl.addColorStop(0, '#ffe2a0'); gl.addColorStop(1, 'rgba(255,226,160,0)');
+  ctx.fillStyle = gl; ctx.beginPath(); ctx.moveTo(lx + 105, 574); ctx.lineTo(lx + 205, 574); ctx.lineTo(lx + 560, P0 + 200); ctx.lineTo(lx - 250, P0 + 200); ctx.closePath(); ctx.fill(); ctx.restore();
+  // a terra: coriandoli, bottiglia di spumante vuota rovesciata, petardi bruciati, un tappo
+  for (let i = 0; i < 120; i++) { const x = (i * 83) % w, y = P0 + 10 + ((i * 47) % 200); ctx.fillStyle = ['#ff5a8a', '#ffd23f', '#5ad1ff', '#9dff8a', '#ffffff'][i % 5];
+    ctx.save(); ctx.translate(x, y); ctx.rotate(i); ctx.fillRect(-5, -3, 10, 6); ctx.restore(); }
+  ctx.save(); ctx.translate(260, P0 + 120); ctx.rotate(-0.25);
+  riempi(ctx, (() => { const p = new Path2D(); p.moveTo(-90, -26); p.lineTo(40, -26); p.quadraticCurveTo(70, -26, 90, -10); p.lineTo(140, -10); p.lineTo(140, 10); p.lineTo(90, 10); p.quadraticCurveTo(70, 26, 40, 26); p.lineTo(-90, 26); p.closePath(); return p; })(), '#1f4a2e', { ombra: 6, luce: 6, linea: 5 });
+  riempi(ctx, r(-60, -22, 70, 44, 4), '#e9d79a', { ombra: 3, luce: 2, linea: 3 }); riempi(ctx, r(110, -12, 34, 24, 4), '#e9b949', { ombra: 2, luce: 2, linea: 3 });
+  ctx.fillStyle = 'rgba(255,255,255,0.4)'; ctx.fillRect(-80, -18, 100, 6); ctx.restore();
+  for (const [x, y, a] of [[620, P0 + 60, 0.4], [700, P0 + 150, -0.8], [1240, P0 + 90, 1.2]]) { ctx.save(); ctx.translate(x, y); ctx.rotate(a);
+    riempi(ctx, r(-30, -10, 60, 20, 6), '#c8232c', { ombra: 3, luce: 2, linea: 3 }); ctx.fillStyle = '#1a1210'; ctx.fillRect(14, -10, 16, 20); ctx.restore(); }
+  // luce fredda di notte
+  ctx.fillStyle = 'rgba(40,60,160,0.12)'; ctx.fillRect(0, 0, w, h);
+}
+
+// --- CAMERETTA: le sette di sera, ti prepari. Specchio lungo, letto, poster, finestra col tramonto viola, la
+// sveglia digitale e la scatola delle scarpe nuove aperta sul tappeto.
+function cameretta(ctx, t) {
+  const { w, h } = MONDO, P0 = PAVIMENTO;
+  ctx.fillStyle = grad(ctx, 0, P0, [[0, '#3f6f86'], [1, '#2c5468']]); ctx.fillRect(0, 0, w, P0);
+  // finestra col tramonto
+  riempi(ctx, r(900, 260, 420, 520, 12), '#f4ecdc', { ombra: 8, luce: 4, linea: 7 });
+  ctx.save(); ctx.clip(r(920, 280, 380, 480));
+  ctx.fillStyle = grad(ctx, 280, 760, [[0, '#3a2a6e'], [0.6, '#c45a8a'], [1, '#ffb05a']]); ctx.fillRect(920, 280, 380, 480);
+  ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(1180, 720, 50, 0, 7); ctx.fill();
+  ctx.fillStyle = '#2a1e40'; for (let i = 0; i < 6; i++) ctx.fillRect(920 + i * 66, 640 - (i % 3) * 50, 56, 200);
+  ctx.restore();
+  ctx.save(); ctx.strokeStyle = '#f4ecdc'; ctx.lineWidth = 14; ctx.beginPath(); ctx.moveTo(1110, 280); ctx.lineTo(1110, 760); ctx.stroke(); ctx.restore();
+  // poster e mensola con le scarpe da ginnastica vecchie
+  ctx.save(); ctx.translate(300, 500); ctx.rotate(-0.04);
+  riempi(ctx, r(-150, -200, 300, 400, 6), '#ffd23f', { ombra: 8, luce: 4, linea: 6 });
+  ctx.fillStyle = '#1d2233'; ctx.font = FONT(64); ctx.textAlign = 'center'; ctx.fillText('2026', 0, -100); ctx.font = FONT(40); ctx.fillText('PARTY', 0, -40);
+  ctx.fillStyle = '#c8232c'; ctx.beginPath(); ctx.arc(0, 80, 80, 0, 7); ctx.fill(); ctx.restore();
+  riempi(ctx, r(560, 640, 300, 28, 6), '#8a5a34', { ombra: 5, luce: 4, linea: 5 });
+  // specchio lungo appoggiato al muro (cornice dorata, riflesso chiaro a strisce)
+  riempi(ctx, r(560, 760, 300, 880, 20), '#c9a54a', { ombra: 8, luce: 7, linea: 7 });
+  ctx.save(); ctx.clip(r(584, 784, 252, 832, 12)); ctx.fillStyle = grad(ctx, 784, 1616, [[0, '#cfe3ee'], [1, '#9fbccc']]); ctx.fillRect(584, 784, 252, 832);
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.moveTo(600, 1100); ctx.lineTo(720, 800); ctx.lineTo(770, 800); ctx.lineTo(650, 1100); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(680, 1400); ctx.lineTo(820, 1050); ctx.lineTo(840, 1080); ctx.lineTo(710, 1400); ctx.fill(); ctx.restore();
+  // letto a sinistra con piumone e cuscino, i vestiti scartati buttati sopra
+  riempi(ctx, r(-40, P0 - 380, 120, 380, 10), '#8a5a34', { ombra: 6, luce: 4, linea: 6 });
+  riempi(ctx, r(-40, P0 - 240, 520, 240, 24), '#f4ecdc', { ombra: 8, luce: 4, linea: 6 });
+  const piu = new Path2D(); piu.moveTo(-40, P0 - 250); piu.quadraticCurveTo(200, P0 - 300, 480, P0 - 240); piu.lineTo(500, P0 - 60); piu.quadraticCurveTo(220, P0 - 30, -40, P0 - 60); piu.closePath();
+  riempi(ctx, piu, '#c45a3a', { ombra: 12, luce: 8, linea: 6 });
+  riempi(ctx, (() => { const p = new Path2D(); p.ellipse(60, P0 - 270, 90, 40, -0.1, 0, 7); return p; })(), '#ffffff', { ombra: 6, luce: 3, linea: 5 });
+  riempi(ctx, (() => { const p = new Path2D(); p.moveTo(200, P0 - 270); p.quadraticCurveTo(260, P0 - 310, 330, P0 - 260); p.lineTo(310, P0 - 200); p.quadraticCurveTo(250, P0 - 230, 190, P0 - 210); p.closePath(); return p; })(), '#2f5d4a', { ombra: 6, luce: 5, linea: 5 });
+  // comodino con la sveglia digitale che segna le sette
+  riempi(ctx, r(480, P0 - 200, 160, 200, 8), '#a06a3e', { ombra: 6, luce: 4, linea: 6 });
+  riempi(ctx, r(495, P0 - 290, 130, 86, 14), '#1a1c26', { ombra: 4, luce: 3, linea: 5 });
+  ctx.save(); ctx.fillStyle = '#4fd2ff'; ctx.shadowColor = '#4fd2ff'; ctx.shadowBlur = 12; ctx.font = FONT(50); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.fillText(Math.floor(t * 2) % 2 ? '19:00' : '19 00', 560, P0 - 246); ctx.restore();
+  // lampada da scrivania accesa: luce calda
+  ctx.save(); const gl = ctx.createRadialGradient(1180, 1000, 30, 1180, 1100, 700); gl.addColorStop(0, 'rgba(255,200,120,0.22)'); gl.addColorStop(1, 'rgba(255,200,120,0)');
+  ctx.fillStyle = gl; ctx.fillRect(0, 0, w, h); ctx.restore();
+  // pavimento in parquet e tappeto tondo
+  ctx.fillStyle = grad(ctx, P0, h, [[0, '#a87446'], [1, '#6a4428']]); ctx.fillRect(0, P0, w, h - P0);
+  ctx.strokeStyle = 'rgba(0,0,0,0.2)'; ctx.lineWidth = 4; for (let y = P0 + 50; y < h; y += 70) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  const tap = new Path2D(); tap.ellipse(760, P0 + 160, 480, 110, 0, 0, 7); riempi(ctx, tap, '#e9b949', { ombra: 10, luce: 6, linea: 6 });
+  ctx.save(); ctx.strokeStyle = '#c8232c'; ctx.lineWidth = 8; ctx.beginPath(); ctx.ellipse(760, P0 + 160, 400, 80, 0, 0, 7); ctx.stroke(); ctx.restore();
+}
+
+// scarpe nuove di scena (prodotto, vista di lato): {tipo:'scarpe', x, y (terra), s, nuove, scatola, col}
+function scarpe(ctx, o, t) {
+  const s = o.s || 1, col = o.col || '#24202b';
+  ctx.save(); ctx.fillStyle = 'rgba(15,5,20,0.28)'; ctx.beginPath(); ctx.ellipse(o.x, o.y + 4 * s, 360 * s, 28 * s, 0, 0, 7); ctx.fill(); ctx.restore();
+  if (o.scatola) {   // scatola aperta col coperchio dietro e la carta velina
+    riempi(ctx, r(o.x - 300 * s, o.y - 200 * s, 600 * s, 60 * s, 8 * s), '#e9e3d0', { ombra: 6, luce: 4, linea: 6 });
+    ctx.save(); ctx.fillStyle = '#1d2233'; ctx.font = FONT(36 * s); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.marca || 'NUMERO ' + (o.numero || 42), o.x, o.y - 170 * s); ctx.restore();
+    riempi(ctx, r(o.x - 320 * s, o.y - 140 * s, 640 * s, 140 * s, 10 * s), '#2a2e3a', { ombra: 8, luce: 5, linea: 6 });
+    const v = new Path2D(); v.moveTo(o.x - 310 * s, o.y - 130 * s); v.quadraticCurveTo(o.x - 200 * s, o.y - 210 * s, o.x - 60 * s, o.y - 150 * s); v.quadraticCurveTo(o.x + 100 * s, o.y - 220 * s, o.x + 310 * s, o.y - 130 * s); v.closePath();
+    riempi(ctx, v, '#f7f3ea', { ombra: 5, luce: 3, linea: 4 });
+  }
+  if (o.vuota) return;
+  const y0 = o.scatola ? o.y - 120 * s : o.y;
+  scarpaLato(ctx, o.x - 330 * s, y0, 1.05 * s, { col, nuove: o.nuove, t });
+  scarpaLato(ctx, o.x - 20 * s, y0 + 10 * s, 1.05 * s, { col, nuove: o.nuove, t: t + 0.4 });
+}
+
+// il piede dentro la scarpa, ai raggi X (vista di lato): alle sette entra giusto; sulla parola si GONFIA, preme sui
+// bordi, diventa rosso e sul tallone spunta la vescica. {tipo:'piede', x, y (terra), s, testo (targhetta), gonfio | azione gonfia}
+function piede(ctx, o, t) {
+  const s = o.s || 1, k = o.gonfio ? 1 : o.gonfiaAl != null ? Math.min(1, Math.max(0, (t - o.gonfiaAl) / 1.2)) : 0;
+  const e = 1 - Math.pow(1 - k, 3), x = o.x - 225 * s, y = o.y - 40 * s;
+  ctx.save(); ctx.fillStyle = 'rgba(15,5,20,0.28)'; ctx.beginPath(); ctx.ellipse(o.x, o.y + 6 * s, 380 * s, 26 * s, 0, 0, 7); ctx.fill(); ctx.restore();
+  // fondo: riquadro chiaro della lastra
+  riempi(ctx, r(o.x - 330 * s, o.y - 620 * s, 660 * s, 640 * s, 30 * s), '#1d2a44', { ombra: 6, luce: 4, linea: 7 });
+  ctx.save(); ctx.strokeStyle = 'rgba(120,180,255,0.15)'; ctx.lineWidth = 2; for (let gx = o.x - 310 * s; gx < o.x + 320 * s; gx += 40 * s) { ctx.beginPath(); ctx.moveTo(gx, o.y - 600 * s); ctx.lineTo(gx, o.y); ctx.stroke(); } ctx.restore();
+  // il piede: caviglia, collo, dita. Gonfiandosi cresce in altezza e in larghezza oltre il bordo della scarpa
+  const g = 1 + 0.09 * e, pel = o.pelle || PELLI[1];
+  const pf = new Path2D(), S = 1.5 * s;
+  const P = (px, py) => [x + (px * (1 + 0.05 * e)) * S, y + (py * g) * S];
+  pf.moveTo(...P(40, -330)); pf.lineTo(...P(130, -330));
+  pf.bezierCurveTo(...P(134, -230), ...P(150, -160), ...P(200, -120));
+  pf.bezierCurveTo(...P(250, -96), ...P(296, -70), ...P(298, -42));
+  pf.quadraticCurveTo(...P(300, -26), ...P(270, -26));
+  pf.lineTo(...P(30, -26)); pf.bezierCurveTo(...P(0, -28), ...P(-4, -90), ...P(18, -130));
+  pf.bezierCurveTo(...P(36, -170), ...P(40, -240), ...P(40, -330)); pf.closePath();
+  const rosso = (a, b) => { const c1 = [parseInt(a.slice(1, 3), 16), parseInt(a.slice(3, 5), 16), parseInt(a.slice(5, 7), 16)], c2 = [224, 90, 80];
+    return '#' + c1.map((v, i) => Math.round(v + (c2[i] - v) * b).toString(16).padStart(2, '0')).join(''); };
+  riempi(ctx, pf, rosso(pel, 0.45 * e), { ombra: 9, luce: 6, linea: 6 });
+  // dita (unghie) e osso della caviglia
+  ctx.save(); ctx.clip(pf); ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.beginPath(); ctx.ellipse(...P(282, -50), 14 * S, 8 * S, 0.5, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.beginPath(); ctx.arc(...P(80, -190), 22 * S, 0, 7); ctx.fill(); ctx.restore();
+  // la scarpa sopra, trasparente: il bordo tratteggiato resta della sua misura
+  scarpaLato(ctx, x, y, S, { col: o.col || '#24202b', trasp: true });
+  // punti dove preme: tallone, dorso, punta (rossi che pulsano) + la vescica sul tallone
+  if (e > 0.05) {
+    for (const [px, py] of [[10, -90], [190, -112], [292, -46]]) { const [cx, cy] = P(px, py), a = e * (0.45 + 0.3 * Math.sin(t * 6 + px));
+      const gr = ctx.createRadialGradient(cx, cy, 2, cx, cy, 70 * S); gr.addColorStop(0, `rgba(255,40,40,${a})`); gr.addColorStop(1, 'rgba(255,40,40,0)');
+      ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(cx, cy, 70 * S, 0, 7); ctx.fill(); }
+    const [vx, vy] = P(14, -86), vr = 26 * S * Math.min(1, e * 1.4);
+    const v = new Path2D(); v.ellipse(vx, vy, vr * 0.8, vr, 0.2, 0, 7);
+    ctx.save(); ctx.fillStyle = 'rgba(255,236,220,0.9)'; ctx.fill(v); ctx.strokeStyle = '#c0392b'; ctx.lineWidth = 4 * s; ctx.stroke(v);
+    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(vx - vr * 0.3, vy - vr * 0.4, vr * 0.25, 0, 7); ctx.fill(); ctx.restore();
+    fitte(ctx, ...P(150, -150), e, t, 1.2 * s);
+  }
+  if (o.testo) {   // targhetta dell'ora
+    const tw = 300 * s, th = 92 * s, ty = o.y - 680 * s;
+    riempi(ctx, r(o.x - tw / 2, ty - th / 2, tw, th, 18 * s), e > 0.5 ? '#c8232c' : '#2f5d4a', { ombra: 6, luce: 5, linea: 6 });
+    ctx.save(); ctx.fillStyle = '#fff6e0'; ctx.font = FONT(58 * s); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.testo, o.x, ty + 3 * s); ctx.restore();
+  }
+}
+
+
+export const FONDALI = { giuria, laboratorio, salotto, piazza, vigilia, strada, cameretta };
 export function fondale(ctx, nome, t) { (FONDALI[nome] || laboratorio)(ctx, t); }
 export function davanti(ctx, nome, t, sc = {}) {
   if (nome === 'giuria' && sc.tavolo !== false) tavoloGiuria(ctx);
@@ -570,7 +750,7 @@ function lente(ctx, o, t) {
   }
 }
 
-export const OGGETTI = { monitor, cartello, busta, fuochi, lente, pacco, etichetta, maglioni };
+export const OGGETTI = { monitor, cartello, busta, fuochi, lente, pacco, etichetta, maglioni, scarpe, piede };
 export function oggetto(ctx, o, t, P) { const f = OGGETTI[o.tipo]; if (f) f(ctx, o, t, P); }
 // scatola dell'oggetto nel mondo (per la camera dettaglio)
 export function scatolaOggetto(o) {
@@ -581,6 +761,8 @@ export function scatolaOggetto(o) {
   if (o.tipo === 'pacco') return { x: o.x + 60 * s, y: o.y - 200 * s, w: 620 * s, h: 560 * s };
   if (o.tipo === 'etichetta') return { x: o.x, y: o.y - 40 * s, w: 560 * s, h: 560 * s };
   if (o.tipo === 'maglioni') return { x: o.x, y: o.y, w: 1320 * s, h: 760 * s };
+  if (o.tipo === 'scarpe') return { x: o.x, y: o.y - 110 * s, w: 820 * s, h: 360 * s };
+  if (o.tipo === 'piede') return { x: o.x, y: o.y - 340 * s, w: 700 * s, h: 820 * s };
   if (o.tipo === 'fuochi') return { x: o.x, y: o.y, w: 1200 * s, h: 800 * s };
   return { x: o.x, y: o.y, w: 560 * s, h: 300 * s };
 }

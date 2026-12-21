@@ -7,13 +7,14 @@
 // come nel 3D, niente titoli né card: sopra ci sono solo i sottotitoli. Le scritte stanno dentro il disegno
 // (lavagna, monitor, cartelli, palette dei giudici).
 // Regia per frase in scheda.scena2d (le `parola` diventano `al` con auto_ig/regia3d.py, come nel 3D):
-//   { fondale: 'giuria'|'laboratorio', scrivania: {x, y, w},
+//   { fondale: 'giuria'|'laboratorio'|'salotto'|'piazza'|'vigilia'|'strada'|'cameretta', scrivania: {x, y, w},
 //     persone: [{chi, def?, vesti?, x, y?, s?, verso?, posa, espr, sguardo:[dx,dy], voto, davanti?, da?:x, a?:x, durata?,
 //                azioni: [{al, posa, espr, vesti, voto, sguardo}]}],
 //     (vesti.enorme: 1 = capo di taglia sbagliata, fino alle ginocchia con le maniche sulle mani)
 //     oggetti: [{tipo: monitor|cartello|busta|fuochi|lente|pacco|etichetta|maglioni, id, x, y, s, vesti, voto, due, testo, lampo?, entra?: {al},
 //                pacco: col, nastro, colManica, aperto | azione apri · etichetta: testo, sotto, colMaglia · maglioni: a/b {col, k}, testoA/B, misurati | azione misura
-//                azioni: [{al, vesti, voto, due, lampo: true, testo}]}],
+//                scarpe: nuove, scatola, numero, col, vuota (solo la scatola) · piede: testo, gonfio | azione gonfia
+//                azioni: [{al, vesti, voto, due, lampo: true, testo, set: {…}}]}],
 //     camere: [{al, tipo: largo|figura|mezzoBusto|primoPiano|gruppo|dettaglio|punto, chi, punto:[x,y], alto}] }
 import { start } from './common.js';
 import { tempiAtti } from '../preset/regia.js';
@@ -113,6 +114,8 @@ start({ schede: '', accento: '#ffd23f', formato: 'storia', durata: '8' }, (THREE
       if (a.bagna) q.bagnaAl = a.al ?? 0;
       if (a.apri) q.apriAl = a.al ?? 0;
       if (a.misura) q.misuraAl = a.al ?? 0;
+      if (a.gonfia) q.gonfiaAl = a.al ?? 0;
+      if (a.set) Object.assign(q, a.set);   // qualunque opzione dell'oggetto da quella parola in poi (es. {vuota: true})
       if (a.voto != null) { votoDa = q.voto; q.voto = a.voto; quando = a.al ?? 0; }
     }
     if (q.voto != null && votoDa != null && lt - quando < 0.7) q.voto = votoDa + (q.voto - votoDa) * ease((lt - quando) / 0.7);

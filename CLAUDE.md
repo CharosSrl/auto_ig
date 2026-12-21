@@ -7,7 +7,7 @@ Claude prepara le bozze dei contenuti. Antonio li approva e li mette in coda dal
 **Prima di tutto si chiede ad Antonio come lo vuole** (Antonio, 2026-12-19: "ogni volta che ti chiedo di fare un nuovo
 video mi devi sempre chiedere la tipologia 3D 2D, i vari format che abbiamo, tutte queste specifiche, pure look…
 devo poter scegliere"). Con `AskUserQuestion`, prima di `reel nuovo`, si chiede quello che la sua richiesta non dice già:
-resa (2D illustrato `storia2d` o 3D a blocchi), formato (storia, curiosità, quiz, serie a puntate), filone (`errore-tu`
+resa (2D illustrato `storia2d` o 3D a blocchi), formato (storia, curiosità, quiz, serie a puntate, gioco "metti in pausa"), filone (`errore-tu`
 o `famosi`) e look (stile e set/ambiente). Si mette per primo, con "(Consigliato)", quello che suggeriscono le regole.
 Le scelte di base scritte qui sotto valgono solo come consiglio, mai al posto della domanda.
 
@@ -179,6 +179,15 @@ lavagnetta) e con le card A/B sopra il video (grafica `scelta`, Antonio 2026-12-
 funzionale"). **Dal 2026-12-16 la serie dura 30-75 s** ("la puoi fare più lunga… puoi andare più tranquillo"), in seconda
 persona al presente; dalla parte 2 niente riassunto: card del voto vinto, ma la voce apre sulla botta nuova che capisce anche un estraneo (mai "Ha vinto la B": flop del 2026-12-17)
 (studio `scrittura/studi/2026-12-16-serie-ab-come-aprono.md`). Prima serie: `richieste/2026-12-16-serie-cena-dai-genitori-lei-3d`.
+
+## Il gioco "metti in pausa": un formato a parte (Antonio, 2026-12-21: "aggiungi il format che ti ho mandato su telegram")
+
+Dal reel che Antonio ha mandato (2,2 milioni di like, 31 mila commenti): un loop di pochi secondi, un oggetto oscilla e
+cade nel posto giusto per **un solo fotogramma**, sempre sul colpo di cassa; chi guarda mette in pausa per beccarlo.
+Nostro: `formato: pausa`, scena `pausa2d` (la giacca sulla gruccia che deve cadere sul ragazzo al colloquio, giuria,
+display NON ASSUNTO → ASSUNTO), musica nostra attutita che si apre nel fotogramma giusto (`auto_ig/pausa.py`). Niente
+voce né copione: le scritte stanno in `richiesta.yaml → pausa`. `reel nuovo "…" --formato pausa`, poi `reel fai`.
+Studio e regole: `scrittura/studi/2026-12-21-formato-pausa.md`. Primo: `richieste/2026-12-22-giacca-colloquio-metti-pausa-2d`.
 
 ## Niente scritte a schermo, niente mascotte (Antonio, 2026-12-15: "rimuoviamo tutte le cose a schermo, le scritte che escono, rimuoviamo anche il robot… per sempre")
 

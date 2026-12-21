@@ -122,8 +122,9 @@ def load(folder: Path) -> dict:
         errs += [f"copione: {e}" for e in c_err]
         data = copione.in_richiesta(c, data)
         data["_avvisi_copione"] = c_av
+    pausa = data.get("formato") == "pausa"          # il gioco da mettere in pausa (2026-12-21): niente voce né copione
     try:
-        if not voce.normalize_lines(data.get("copione")):
+        if not pausa and not voce.normalize_lines(data.get("copione")):
             errs.append("copione vuoto")
     except ValueError as e:
         errs.append(str(e))
@@ -134,7 +135,7 @@ def load(folder: Path) -> dict:
             errs.append(f"frase {i}: foto '{nome}' mancante in foto/ (scaricala con: python -m auto_ig.richieste foto)")
     if data.get("stato", "da_fare") not in STATES:
         errs.append(f"stato non valido ({', '.join(STATES)})")
-    for k in ("sfondo", "accento"):
+    for k in () if pausa else ("sfondo", "accento"):
         try:
             voce.ass_color(str((data.get("colori") or {}).get(k, "")))
         except ValueError:
