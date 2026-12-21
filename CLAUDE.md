@@ -189,6 +189,13 @@ display NON ASSUNTO → ASSUNTO), musica nostra attutita che si apre nel fotogra
 voce né copione: le scritte stanno in `richiesta.yaml → pausa`. `reel nuovo "…" --formato pausa`, poi `reel fai`.
 Studio e regole: `scrittura/studi/2026-12-21-formato-pausa.md`. Primo: `richieste/2026-12-22-giacca-colloquio-metti-pausa-2d`.
 
+## Video fissati "vetrina": un formato a parte (Antonio, 2026-12-21: "tre video che dovrò pinare… parlare solamente del prodotto")
+
+Tre video da fissare sul profilo che presentano l'app: 1 il problema, 2 come funziona, 3 esempi pratici. Voce Corrado,
+foto di Antonio con lo screenshot vero incollato sullo schermo + telefono disegnato dove l'app si usa (tocchi, zoom,
+luce sul punto), capi veri ritagliati dagli screenshot, 20-30 s, scritte grandi (solo qui). `formato: vetrina`, scena
+`vetrina2d`, `auto_ig/vetrina.py` (`prepara` per gli asset, `crea` per il video). Primi: `richieste/2026-12-21-vetrina-*`.
+
 ## Niente scritte a schermo, niente mascotte (Antonio, 2026-12-15: "rimuoviamo tutte le cose a schermo, le scritte che escono, rimuoviamo anche il robot… per sempre")
 
 Sopra il video restano i sottotitoli e **solo le vignette funzionali** (Antonio, 2026-12-16: "usiamole le vignette ma

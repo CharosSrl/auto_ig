@@ -1,0 +1,419 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>vetrina2d</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}</style></head><body>
+<script type="module">
+// SCENA vetrina2d — i video da fissare in cima al profilo che presentano l'app Cintre (Antonio, 2026-12-21: "tre video
+// che dovrò pinare… il problema, come lo facciamo, esempi pratici… simulare un telefono in cui viene utilizzata l'app").
+// Parametro `piano` (JSON, da auto_ig/vetrina.py): {durata, arrivo, shots: [{t0, t1, tipo, …, eventi: [{t, tipo, …}]}],
+// titoli: [{t0, t1, testo, evid}]}. Tutti i tempi sono già risolti sulle parole vere della voce.
+// Inquadrature: foto | telefono | armadio | cambio | etichetta | domande | board | scan. Asset: preset/vetrina/
+// (foto di Antonio con lo screenshot vero incollato sullo schermo, schermi dell'app, capi ritagliati dagli screenshot).
+import { start } from './common.js';
+import * as G from '../preset/grafica2d.js';
+
+const W = 1080, H = 1920;
+const PLUM = '#2a1326', ROSA = '#ff4f9a', MAGENTA = '#a3306f', CREMA = '#fbf4f1';
+const FONT = (px, w = 900) => `${w} ${px}px Lato, "DejaVu Sans", sans-serif`;
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const eo = (x) => 1 - Math.pow(1 - cl(x), 3);
+const eio = (x) => { x = cl(x); return x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+const eb = (x, s = 1.70158) => { x = cl(x); const c3 = s + 1; return 1 + c3 * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
+const lerp = (a, b, k) => a + (b - a) * k;
+const rnd = (k) => { const x = Math.sin(k * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+
+const ESEMPIO = { durata: 6, arrivo: 0.42, titoli: [{ t0: 0, t1: 6, testo: 'Armadio pieno', evid: 'pieno' }],
+  shots: [{ t0: 0, t1: 6, tipo: 'telefono', schermo: 'guardaroba', contorno: ['maglione_verde', 'cappotto_bordeaux', 'mocassini_verdi', 'blazer_salvia'],
+    eventi: [{ t: 1, tipo: 'tap', x: 1092, y: 250 }, { t: 2, tipo: 'vai', schermo: 'look' }, { t: 3.2, tipo: 'luce', box: [470, 400, 340, 120] }, { t: 4.2, tipo: 'zoom', box: [50, 820, 1110, 720], s: 1.6 }] }] };
+
+start({ piano: '', durata: '6' }, (THREE, p, renderer) => {
+  const P = p.piano ? JSON.parse(p.piano) : ESEMPIO;
+  const ARR = P.arrivo || 0.42;
+  const tela = G.tela2d(THREE, renderer), ctx = tela.ctx;
+
+  // --- immagini ------------------------------------------------------------------------------------------------
+  const IMG = {};
+  const carica = (k, src) => new Promise((ok, ko) => { const im = new Image(); im.onload = () => { IMG[k] = im; ok(); }; im.onerror = () => ko(new Error('immagine mancante: ' + src)); im.src = src; });
+  const serve = new Set(['schermo_look', 'schermo_dettaglio', 'schermo_guardaroba', 'schermo_consigli']);
+  const capiUsati = new Set();
+  for (const s of P.shots) {
+    if (s.tipo === 'foto') serve.add('foto' + s.n);
+    for (const c of [...(s.contorno || []), ...(s.capi || []), ...(s.appesi || []), ...(s.sopra || []), ...(s.sotto || []), ...(s.stesse || []), s.capo].filter(Boolean)) capiUsati.add(c);
+    for (const f of s.fissi || []) capiUsati.add(f.capo);
+    for (const e of s.eventi || []) if (e.capo) capiUsati.add(e.capo);
+  }
+  const pronto = Promise.all([...[...serve].map((k) => carica(k, `../preset/vetrina/${k}.jpg`)),
+    ...[...capiUsati].map((k) => carica('c_' + k, `../preset/vetrina/capi/${k}.png`))]);
+
+  // un capo ritagliato: centrato in (x,y), lato lungo `s`
+  function capo(nome, x, y, s, rot = 0, a = 1, ombra = true) {
+    const im = IMG['c_' + nome]; if (!im || a <= 0) return;
+    const k = s / Math.max(im.width, im.height), w = im.width * k, h = im.height * k;
+    ctx.save(); ctx.globalAlpha *= a; ctx.translate(x, y); ctx.rotate(rot);
+    if (ombra) { ctx.shadowColor = 'rgba(60,15,40,0.28)'; ctx.shadowBlur = 34; ctx.shadowOffsetY = 20; }
+    ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
+  }
+
+  // --- fondo crema vivo ------------------------------------------------------------------------------------------
+  function fondo(t, col = CREMA) {
+    const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, col); g.addColorStop(1, '#f0e2e9');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    const blob = (x, y, r, c) => { const rg = ctx.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, c); rg.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = rg; ctx.fillRect(x - r, y - r, 2 * r, 2 * r); };
+    blob(200 + 60 * Math.sin(t * 0.5), 600 + 80 * Math.cos(t * 0.4), 520, 'rgba(255,79,154,0.13)');
+    blob(900 + 50 * Math.cos(t * 0.45), 1300 + 70 * Math.sin(t * 0.35), 600, 'rgba(150,200,170,0.18)');
+    blob(600, 1850, 500, 'rgba(163,48,111,0.08)');
+  }
+
+  // --- scritte grandi in alto --------------------------------------------------------------------------------------
+  function titolo(t) {
+    const T = P.titoli.find((x) => t >= x.t0 && t < x.t1); if (!T) return;
+    const u = T.t0 < 0.15 ? 9 : t - T.t0, parole = T.testo.toUpperCase().split(/\s+/), ev = (T.evid || '').toUpperCase().split(/\s+/).filter(Boolean);
+    let fs = 112, righe;
+    for (; fs > 56; fs -= 4) {
+      ctx.font = FONT(fs); righe = [[]]; let w = 0;
+      for (const pw of parole) { const ww = ctx.measureText(pw + ' ').width; if (w + ww > 960 && righe.at(-1).length) { righe.push([]); w = 0; } righe.at(-1).push(pw); w += ww; }
+      if (righe.length <= 2) break;
+    }
+    ctx.font = FONT(fs); ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+    const lh = fs * 1.08, y0 = 250 - (righe.length - 1) * lh / 2; let k = 0;
+    righe.forEach((r, ri) => {
+      const tot = ctx.measureText(r.join(' ')).width; let x = W / 2 - tot / 2;
+      for (const pw of r) {
+        const ww = ctx.measureText(pw).width, sp = ctx.measureText(' ').width, sc = eb((u - k * 0.05) / 0.24, 2.2);
+        const evid = ev.includes(pw.replace(/[^\wÀ-ÿ'+%-]/g, '')) || ev.includes(pw);
+        ctx.save(); ctx.translate(x + ww / 2, y0 + ri * lh); ctx.scale(sc, sc); ctx.rotate(evid ? -0.03 : 0);
+        ctx.textAlign = 'center';
+        ctx.lineWidth = fs * 0.2; ctx.strokeStyle = PLUM; ctx.strokeText(pw, 0, 0);
+        ctx.fillStyle = evid ? ROSA : '#ffffff'; ctx.fillText(pw, 0, 0);
+        ctx.restore(); x += ww + sp; k++;
+      }
+    });
+  }
+
+  // --- tocco del dito ----------------------------------------------------------------------------------------------
+  function tocco(x, y, t, te, sc = 1) {
+    const d = t - te; if (d < -0.3 || d > 0.55) return;
+    ctx.save(); ctx.translate(x, y); ctx.scale(sc, sc);
+    if (d > 0) { const k = d / 0.5; ctx.strokeStyle = `rgba(255,79,154,${1 - k})`; ctx.lineWidth = 8 * (1 - k) + 2; ctx.beginPath(); ctx.arc(0, 0, 26 + 70 * eo(k), 0, 7); ctx.stroke(); }
+    const a = d < 0 ? eo((d + 0.3) / 0.15) : 1 - cl((d - 0.35) / 0.2), pr = d < 0 ? 1 : 0.82 + 0.18 * eo(d / 0.2);
+    ctx.globalAlpha = a; ctx.scale(pr, pr);
+    ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.strokeStyle = 'rgba(42,19,38,0.55)'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(0, 0, 34, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+
+  // --- telefono disegnato con l'app vera dentro --------------------------------------------------------------------
+  const SH = 940, SW = SH * 1206 / 2622, BEZ = 17, PX = W / 2, PY = 890;
+  const sx0 = PX - SW / 2, sy0 = PY - SH / 2, KS = SW / 1206;
+  const mappa = (X, Y) => [sx0 + X * KS, sy0 + Y * KS];
+  function corpo() {
+    const w = SW + 2 * BEZ, h = SH + 2 * BEZ, x = PX - w / 2, y = PY - h / 2;
+    ctx.save(); ctx.shadowColor = 'rgba(42,10,30,0.45)'; ctx.shadowBlur = 80; ctx.shadowOffsetY = 40;
+    const g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#4a4650'); g.addColorStop(0.5, '#1b191f'); g.addColorStop(1, '#3a3740');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.roundRect(x, y, w, h, 74); ctx.fill(); ctx.restore();
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.roundRect(x + 2, y + 2, w - 4, h - 4, 72); ctx.stroke();
+    ctx.fillStyle = '#2b2830'; [[x - 5, y + 200, 90], [x - 5, y + 310, 90], [x + w - 1, y + 250, 140]].forEach(([bx, by, bh]) => { ctx.beginPath(); ctx.roundRect(bx, by, 6, bh, 3); ctx.fill(); });
+  }
+  function schermo(nome, dx = 0, buio = 0) {
+    const im = IMG['schermo_' + nome]; if (!im) return;
+    ctx.drawImage(im, sx0 + dx, sy0, SW, SH);
+    if (buio > 0) { ctx.fillStyle = `rgba(0,0,0,${buio})`; ctx.fillRect(sx0 + dx, sy0, SW, SH); }
+  }
+  function telefono(s, t) {
+    const E = s.eventi || [], u = t - s.t0;
+    // capi che galleggiano dietro al telefono
+    (s.contorno || []).forEach((c, i) => {
+      const pos = [[175, 560], [905, 700], [160, 1230], [915, 1330], [540, 1560]][i % 5];
+      const a = eo((u - 0.1 - i * 0.08) / 0.4);
+      capo(c, pos[0] + 14 * Math.sin(t * 1.3 + i), pos[1] + 18 * Math.cos(t * 1.1 + i * 2) + (1 - a) * 120, 250, 0.12 * Math.sin(i * 2.1 + t * 0.6), a);
+    });
+    // zoom della camera sul telefono
+    const zooms = [{ t: -9, cx: PX, cy: PY, s: 1 }];
+    for (const e of E) if (e.tipo === 'zoom') { const [x, y] = mappa(e.box[0] + e.box[2] / 2, e.box[1] + e.box[3] / 2); zooms.push({ t: e.t, cx: x, cy: y, s: e.s || 1.6 }); }
+      else if (e.tipo === 'zoomout') zooms.push({ t: e.t, cx: PX, cy: PY, s: 1 });
+    let z = zooms[0];
+    for (let i = 1; i < zooms.length; i++) if (t >= zooms[i].t) { const a = zooms[i - 1], b = zooms[i], k = eio((t - b.t) / 0.55); z = { cx: lerp(a.cx, b.cx, k), cy: lerp(a.cy, b.cy, k), s: lerp(a.s, b.s, k) }; }
+    const entra = s.t0 <= 0 ? 1 : eo(u / 0.45);
+    ctx.save();
+    ctx.translate(PX, PY + 110 * (z.s - 1) + (1 - entra) * 260); ctx.scale(z.s, z.s); ctx.rotate((1 - entra) * 0.12); ctx.translate(-z.cx, -z.cy);
+    corpo();
+    ctx.save(); ctx.beginPath(); ctx.roundRect(sx0, sy0, SW, SH, 58); ctx.clip();
+    // schermata attuale, con il passaggio "push" di iOS
+    let cur = s.schermo, prima = null, tv = -9;
+    for (const e of E) if (e.tipo === 'vai' && t >= e.t) { prima = cur; cur = e.schermo; tv = e.t; }
+    const kv = eio((t - tv) / 0.38);
+    if (prima && kv < 1) { schermo(prima, -SW * 0.3 * kv, 0.25 * kv); ctx.save(); ctx.shadowColor = 'rgba(0,0,0,0.3)'; ctx.shadowBlur = 30; schermo(cur, SW * (1 - kv)); ctx.restore(); }
+    else schermo(cur);
+    // capi nuovi che volano nella loro cella del guardaroba
+    for (const e of E) if (e.tipo === 'capo' && t >= e.t) {
+      const k = cl((t - e.t) / ARR), [cx, cy] = mappa(e.box[0] + e.box[2] / 2, e.box[1] + e.box[3] / 2), sz = Math.max(e.box[2], e.box[3]) * KS * 0.86;
+      const via = cl((t - e.t - ARR - 0.5) / 0.3);
+      if (via < 1) { ctx.save(); ctx.globalAlpha = 1 - via; ctx.fillStyle = '#ece8ea'; ctx.beginPath(); ctx.roundRect(cx - sz * 0.56, cy - sz * 0.56, sz * 1.12, sz * 1.12, 22); ctx.globalAlpha = (1 - via) * eo(k); ctx.fill(); ctx.restore();
+        capo(e.capo, lerp(cx, cx + 40, 1 - eo(k)), lerp(cy + SH * 0.6, cy, eb(k, 1.3)), sz * lerp(2.2, 1, eo(k)), (1 - eo(k)) * 0.5, 1 - via, false); }
+    }
+    // luce su un punto dell'app (il resto si abbassa)
+    let luce = null;
+    for (const e of E) if (t >= e.t) { if (e.tipo === 'luce') luce = e; if (e.tipo === 'spegni') luce = null; }
+    if (luce) {
+      const a = eo((t - luce.t) / 0.25), [bx, by] = mappa(luce.box[0], luce.box[1]), bw = luce.box[2] * KS, bh = luce.box[3] * KS, r = Math.min(26, bh / 2);
+      ctx.save(); ctx.fillStyle = `rgba(30,8,22,${0.42 * a})`; ctx.beginPath(); ctx.rect(sx0, sy0, SW, SH); ctx.roundRect(bx - 6, by - 6, bw + 12, bh + 12, r); ctx.fill('evenodd');
+      ctx.strokeStyle = ROSA; ctx.globalAlpha = a; ctx.lineWidth = 6 + 2.5 * Math.sin((t - luce.t) * 9); ctx.shadowColor = ROSA; ctx.shadowBlur = 24;
+      ctx.beginPath(); ctx.roundRect(bx - 6, by - 6, bw + 12, bh + 12, r); ctx.stroke(); ctx.restore();
+    }
+    // isola dinamica
+    ctx.fillStyle = '#000'; ctx.beginPath(); ctx.roundRect(PX - 62, sy0 + 14, 124, 34, 17); ctx.fill();
+    ctx.restore();
+    // bolla col numero (fuori dallo schermo, sopra a tutto)
+    for (const e of E) if (e.tipo === 'conta' && t >= e.t) {
+      const [x, y] = mappa(e.x, e.y), sc = eb((t - e.t) / 0.3, 2.4);
+      ctx.save(); ctx.translate(x, y - 40); ctx.scale(sc / z.s * 1.0, sc / z.s * 1.0); ctx.rotate(-0.06);
+      ctx.font = FONT(64); const tw = ctx.measureText(e.testo).width + 70;
+      ctx.shadowColor = 'rgba(163,48,111,0.5)'; ctx.shadowBlur = 30; ctx.fillStyle = ROSA; ctx.beginPath(); ctx.roundRect(-tw / 2, -50, tw, 100, 50); ctx.fill();
+      ctx.shadowBlur = 0; ctx.beginPath(); ctx.moveTo(-18, 46); ctx.lineTo(0, 78); ctx.lineTo(18, 46); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e.testo, 0, 4); ctx.restore();
+    }
+    for (const e of E) if (e.tipo === 'tap') { const [x, y] = mappa(e.x, e.y); tocco(x, y, t, e.t, 1 / z.s); }
+    ctx.restore();
+  }
+
+  // --- foto di Antonio (con lo schermo vero), lento zoom ------------------------------------------------------------
+  function foto(s, t) {
+    const im = IMG['foto' + s.n]; if (!im) return;
+    const k = eio((t - s.t0) / Math.max(0.5, s.t1 - s.t0)), da = s.da || [0.5, 0.5, 1], a = s.a || [0.5, 0.5, 1.15];
+    const cx = lerp(da[0], a[0], k), cy = lerp(da[1], a[1], k), z = lerp(da[2], a[2], k);
+    const base = Math.max(W / im.width, H / im.height) * z, w = im.width * base, h = im.height * base;
+    let x = W / 2 - cx * w, y = H / 2 - cy * h; x = cl(x, W - w, 0); y = cl(y, H - h, 0);
+    ctx.drawImage(im, x, y, w, h);
+    const g = ctx.createLinearGradient(0, 0, 0, 560); g.addColorStop(0, 'rgba(25,6,18,0.55)'); g.addColorStop(1, 'rgba(25,6,18,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, 560);
+    const g2 = ctx.createLinearGradient(0, H - 700, 0, H); g2.addColorStop(0, 'rgba(25,6,18,0)'); g2.addColorStop(1, 'rgba(25,6,18,0.5)');
+    ctx.fillStyle = g2; ctx.fillRect(0, H - 700, W, 700);
+  }
+
+  // --- l'armadio che scoppia -----------------------------------------------------------------------------------------
+  function armadio(s, t) {
+    fondo(t);
+    const fuori = (s.eventi || []).filter((e) => e.tipo === 'fuori'), u = t - s.t0;
+    const spinta = fuori.filter((e) => t >= e.t).length, trema = spinta && spinta < fuori.length ? 1 : 0.3;
+    const AX = 540, AB = 1470, AW = 600, AH = 900, AT = AB - AH;
+    // pavimento
+    ctx.fillStyle = 'rgba(120,60,80,0.10)'; ctx.beginPath(); ctx.ellipse(AX, AB + 10, 520, 70, 0, 0, 7); ctx.fill();
+    ctx.save(); ctx.translate(AX, AB); ctx.rotate(0.018 * trema * Math.sin(t * 31)); ctx.translate(-AX, -AB);
+    // corpo in legno
+    const legno = ctx.createLinearGradient(AX - AW / 2, 0, AX + AW / 2, 0); legno.addColorStop(0, '#a8663d'); legno.addColorStop(0.5, '#c98b5a'); legno.addColorStop(1, '#9a5a35');
+    ctx.fillStyle = legno; ctx.beginPath(); ctx.roundRect(AX - AW / 2, AT, AW, AH, 18); ctx.fill();
+    ctx.fillStyle = '#7b4528'; ctx.fillRect(AX - AW / 2 - 14, AT - 26, AW + 28, 36); ctx.fillRect(AX - AW / 2 + 20, AB, 40, 26); ctx.fillRect(AX + AW / 2 - 60, AB, 40, 26);
+    ctx.fillStyle = '#2f1d16'; ctx.beginPath(); ctx.roundRect(AX - AW / 2 + 26, AT + 30, AW - 52, AH - 60, 10); ctx.fill();
+    // asta e cappotti appesi, pigiati
+    ctx.strokeStyle = '#c9c4c0'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(AX - AW / 2 + 30, AT + 90); ctx.lineTo(AX + AW / 2 - 30, AT + 90); ctx.stroke();
+    (s.appesi || []).forEach((c, i, arr) => {
+      const x = AX - AW / 2 + 90 + i * (AW - 180) / Math.max(1, arr.length - 1);
+      ctx.save(); ctx.translate(x, AT + 90); ctx.rotate(0.07 * trema * Math.sin(t * 17 + i * 1.7)); capo(c, 0, 250, 440, 0, 1, false); ctx.restore();
+    });
+    // ante aperte
+    const ante = (lato) => {
+      const x0 = AX + lato * AW / 2, x1 = x0 + lato * (150 + 14 * trema * Math.sin(t * 23 + lato));
+      ctx.fillStyle = lato < 0 ? '#b77447' : '#a9673f';
+      ctx.beginPath(); ctx.moveTo(x0, AT); ctx.lineTo(x1, AT - 60); ctx.lineTo(x1, AB + 60); ctx.lineTo(x0, AB); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = 'rgba(60,25,10,0.5)'; ctx.lineWidth = 4; ctx.stroke();
+      ctx.fillStyle = '#e8c27a'; ctx.beginPath(); ctx.arc(lerp(x0, x1, 0.8), (AT + AB) / 2, 11, 0, 7); ctx.fill();
+    };
+    ante(-1); ante(1);
+    ctx.restore();
+    // i capi che escono e fanno il mucchio
+    fuori.forEach((e) => {
+      if (t < e.t) return;
+      const i = e.i, k = cl((t - e.t) / 0.62), lato = i % 2 ? 1 : -1;
+      const ex = AX + lato * (90 + 360 * rnd(i * 3.1)), ey = 1440 - 26 * Math.floor(i / 2) - 50 * rnd(i);
+      const sx = AX + (rnd(i * 7) - 0.5) * 240, sy = AT + 330;
+      const x = lerp(sx, ex, eo(k)), y = lerp(sy, ey, k) - 520 * 4 * k * (1 - k), r = lerp(0, (rnd(i * 5) - 0.5) * 1.4, eo(k));
+      const sq = k >= 1 ? 1 + 0.1 * Math.exp(-(t - e.t - 0.62) * 10) * Math.sin((t - e.t) * 40) : 1;
+      ctx.save(); ctx.translate(x, y); ctx.scale(1 / sq, sq); capo(e.capo, 0, 0, 300, r); ctx.restore();
+    });
+    if (u < 0) return;
+  }
+
+  // --- prova, cambia, riprova --------------------------------------------------------------------------------------
+  function cambio(s, t) {
+    fondo(t);
+    const E = s.eventi || [], stesse = E.find((e) => e.tipo === 'stesse' && t >= e.t);
+    if (stesse) {
+      const giorni = s.giorni || ['LUN', 'MAR', 'MER'];
+      giorni.forEach((g, i) => {
+        const a = eb((t - stesse.t - i * 0.14) / 0.3, 1.8), x = 200 + i * 340;
+        ctx.save(); ctx.translate(x, 960); ctx.scale(a, a);
+        ctx.fillStyle = '#fff'; ctx.shadowColor = 'rgba(42,10,30,0.2)'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.roundRect(-150, -360, 300, 720, 36); ctx.fill(); ctx.shadowBlur = 0;
+        capo(s.stesse[0], 0, -170, 230, 0, 1, false); capo(s.stesse[1], 0, 130, 290, 0, 1, false);
+        ctx.font = FONT(50); ctx.textAlign = 'center'; ctx.fillStyle = MAGENTA; ctx.fillText(g, 0, 330);
+        ctx.restore();
+      });
+      return;
+    }
+    // orologio che corre
+    ctx.save(); ctx.translate(900, 520); ctx.fillStyle = '#fff'; ctx.strokeStyle = PLUM; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(0, 0, 70, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.lineCap = 'round'; ctx.rotate(t * 6); ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -52); ctx.stroke(); ctx.rotate(-t * 6 + t * 0.5); ctx.lineWidth = 10; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -34); ctx.stroke(); ctx.restore();
+    // specchio
+    ctx.save(); ctx.fillStyle = 'rgba(255,255,255,0.65)'; ctx.strokeStyle = '#d9b26a'; ctx.lineWidth = 14; ctx.beginPath(); ctx.ellipse(540, 960, 330, 560, 0, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore();
+    for (const parte of ['sopra', 'sotto']) {
+      const ev = E.filter((e) => e.tipo === parte && t >= e.t), y = parte === 'sopra' ? 760 : 1200, sz = parte === 'sopra' ? 400 : 470;
+      if (!ev.length) continue;
+      const now = ev.at(-1), old = ev.at(-2), k = (t - now.t) / 0.2;
+      if (old && k < 1.6) {
+        const ko = eo(k / 1.2);
+        capo(old.capo, 540 - 520 * ko, y + 40 * ko, sz, -0.6 * ko, 1 - ko);
+        ctx.save(); ctx.globalAlpha = 1 - ko; ctx.strokeStyle = '#e0283b'; ctx.lineWidth = 26; ctx.lineCap = 'round';
+        const xx = 540 - 520 * ko; ctx.beginPath(); ctx.moveTo(xx - 110, y - 110); ctx.lineTo(xx + 110, y + 110); ctx.moveTo(xx + 110, y - 110); ctx.lineTo(xx - 110, y + 110); ctx.stroke(); ctx.restore();
+      }
+      capo(now.capo, 540 + 560 * (1 - eo(k)), y, sz, 0.4 * (1 - eo(k)));
+    }
+  }
+
+  // --- comprato in saldo, mai messo ----------------------------------------------------------------------------------
+  function etichetta(s, t) {
+    fondo(t, '#f6efe8');
+    const u = t - s.t0, sw = 0.05 * Math.sin(t * 1.8);
+    // ragnatela nell'angolo
+    ctx.save(); ctx.strokeStyle = 'rgba(90,70,80,0.35)'; ctx.lineWidth = 2;
+    for (let i = 0; i < 6; i++) { const a = i * Math.PI / 10; ctx.beginPath(); ctx.moveTo(1080, 420); ctx.lineTo(1080 - 330 * Math.cos(a), 420 + 330 * Math.sin(a)); ctx.stroke(); }
+    for (let r = 70; r < 330; r += 65) { ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 10; ctx.lineTo(1080 - r * Math.cos(a), 420 + r * Math.sin(a)); } ctx.stroke(); }
+    ctx.restore();
+    // gruccia e abito
+    ctx.save(); ctx.translate(540, 470); ctx.rotate(sw);
+    ctx.strokeStyle = '#8a8f99'; ctx.lineWidth = 9; ctx.beginPath(); ctx.arc(0, 0, 28, Math.PI, Math.PI * 2.1); ctx.stroke();
+    ctx.strokeStyle = '#b07a48'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(-200, 120); ctx.quadraticCurveTo(0, 40, 200, 120); ctx.stroke();
+    capo(s.capo, 0, 470, 820, 0);
+    // cartellino col prezzo
+    const tr = 0.25 * Math.sin(t * 2.6 + 1);
+    ctx.save(); ctx.translate(150, 150); ctx.strokeStyle = '#6b5a50'; ctx.lineWidth = 3; ctx.rotate(tr);
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, 120); ctx.stroke(); ctx.translate(0, 120); ctx.rotate(0.15);
+    ctx.fillStyle = '#f5e9cc'; ctx.shadowColor = 'rgba(0,0,0,0.25)'; ctx.shadowBlur = 16; ctx.beginPath(); ctx.moveTo(-70, 30); ctx.lineTo(0, 0); ctx.lineTo(70, 30); ctx.lineTo(70, 220); ctx.lineTo(-70, 220); ctx.closePath(); ctx.fill(); ctx.shadowBlur = 0;
+    ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 26, 9, 0, 7); ctx.fill();
+    ctx.textAlign = 'center'; ctx.fillStyle = '#d61f3b'; ctx.font = FONT(54); ctx.fillText(s.prezzo || '-50%', 0, 110);
+    ctx.fillStyle = PLUM; ctx.font = FONT(30, 800); ctx.fillText('SALDI', 0, 160);
+    ctx.restore(); ctx.restore();
+    // polvere che gira nella luce
+    for (let i = 0; i < 40; i++) {
+      const x = (rnd(i) * 1100 + t * 18 * (rnd(i + 9) - 0.3)) % 1100, y = 500 + rnd(i * 3) * 1100 + 30 * Math.sin(t + i);
+      ctx.fillStyle = `rgba(150,120,100,${0.25 + 0.25 * rnd(i * 7)})`; ctx.beginPath(); ctx.arc(x, y, 3 + 4 * rnd(i * 5), 0, 7); ctx.fill();
+    }
+    for (const e of s.eventi || []) if (e.tipo === 'timbro' && t >= e.t) {
+      const k = eo((t - e.t) / 0.16), sc = lerp(2.4, 1, k), sh = (1 - cl((t - e.t) / 0.35)) * 10;
+      ctx.save(); ctx.translate(540 + sh * Math.sin(t * 90), 1020); ctx.rotate(-0.2); ctx.scale(sc, sc); ctx.globalAlpha = k;
+      ctx.font = FONT(110); const tw = ctx.measureText(e.testo).width;
+      ctx.strokeStyle = '#d61f3b'; ctx.lineWidth = 12; ctx.beginPath(); ctx.roundRect(-tw / 2 - 34, -86, tw + 68, 172, 20); ctx.stroke();
+      ctx.fillStyle = '#d61f3b'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(e.testo, 0, 6); ctx.restore();
+    }
+  }
+
+  // --- nessuno ti ha insegnato ad abbinare: capi sparsi e domande --------------------------------------------------
+  function domande(s, t) {
+    fondo(t);
+    const n = s.capi.length, u = t - s.t0, rosso = (s.eventi || []).find((e) => e.tipo === 'rosso' && t >= e.t);
+    const pos = s.capi.map((c, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [540 + 330 * Math.cos(a) + 12 * Math.sin(t * 1.4 + i), 960 + 440 * Math.sin(a) + 14 * Math.cos(t * 1.2 + i)]; });
+    ctx.save(); ctx.setLineDash([18, 16]); ctx.lineDashOffset = -t * 60; ctx.lineWidth = 6; ctx.lineCap = 'round';
+    const coppie = []; for (let i = 0; i < n; i++) coppie.push([i, (i + 2) % n], [i, (i + 3) % n]);
+    coppie.forEach(([a, b], j) => {
+      const k = eo((u - 0.15 - j * 0.06) / 0.35); if (k <= 0) return;
+      ctx.strokeStyle = rosso ? '#e0283b' : 'rgba(163,48,111,0.55)';
+      ctx.beginPath(); ctx.moveTo(pos[a][0], pos[a][1]); ctx.lineTo(lerp(pos[a][0], pos[b][0], k), lerp(pos[a][1], pos[b][1], k)); ctx.stroke();
+    });
+    ctx.restore();
+    s.capi.forEach((c, i) => { const sh = rosso ? 8 * Math.sin(t * 50 + i) : 0; capo(c, pos[i][0] + sh, pos[i][1], 270, 0.1 * Math.sin(i * 3 + t)); });
+    coppie.forEach(([a, b], j) => {
+      if (j % 2) return;
+      const k = eb((u - 0.4 - j * 0.1) / 0.3, 2.5); if (k <= 0) return;
+      const x = (pos[a][0] + pos[b][0]) / 2, y = (pos[a][1] + pos[b][1]) / 2;
+      ctx.save(); ctx.translate(x, y); ctx.scale(k, k); ctx.fillStyle = rosso ? '#e0283b' : ROSA; ctx.beginPath(); ctx.arc(0, 0, 44, 0, 7); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.font = FONT(60); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('?', 0, 4); ctx.restore();
+    });
+  }
+
+  // --- il look che si compone (card come nell'app) ------------------------------------------------------------------
+  const CARD = { x: 130, y: 470, w: 820, h: 960 };
+  function board(s, t) {
+    fondo(t);
+    const u = t - s.t0, E = s.eventi || [], ent = s.t0 <= 0 ? 1 : eb(u / 0.35, 1.2);
+    const spinge = 1 + 0.07 * eio(u / Math.max(1, s.t1 - s.t0));
+    ctx.save(); ctx.translate(540, CARD.y + CARD.h / 2); ctx.scale(lerp(0.9, 1, ent) * spinge, lerp(0.9, 1, ent) * spinge); ctx.translate(-540, -(CARD.y + CARD.h / 2));
+    ctx.save(); ctx.shadowColor = 'rgba(60,15,40,0.22)'; ctx.shadowBlur = 60; ctx.shadowOffsetY = 26; ctx.fillStyle = '#fff';
+    ctx.beginPath(); ctx.roundRect(CARD.x, CARD.y, CARD.w, CARD.h, 56); ctx.fill(); ctx.restore();
+    const P2 = (x, y) => [CARD.x + x * CARD.w, CARD.y + y * CARD.h];
+    for (const f of s.fissi || []) { const [x, y] = P2(f.x, f.y); capo(f.capo, x + 10 * Math.sin(t * 1.1), y + 14 * Math.sin(t * 1.7), f.s * (1 + 0.025 * Math.sin(t * 2.3)), (f.r || 0) + 0.05 * Math.sin(t * 1.3)); }
+    for (const e of E) if (e.tipo === 'capo' && t >= e.t) {
+      const k = cl((t - e.t) / ARR), [x, y] = P2(e.x, e.y), da = e.x < 0.5 ? -1 : 1;
+      const sx = 540 + da * 900, sy = y + 500;
+      const xx = lerp(sx, x, eo(k)), yy = lerp(sy, y, eo(k)) - 260 * 4 * k * (1 - k);
+      const bounce = k >= 1 ? 1 + 0.12 * Math.exp(-(t - e.t - ARR) * 9) * Math.sin((t - e.t - ARR) * 30) : 1;
+      ctx.save(); ctx.translate(xx, yy); ctx.scale(bounce, 2 - bounce); capo(e.capo, 0, 0, e.s, lerp(da * 1.2, e.r || 0, eo(k))); ctx.restore();
+      if (k >= 1) { const kk = (t - e.t - ARR) / 0.5; if (kk < 1) { ctx.save(); ctx.strokeStyle = `rgba(255,79,154,${1 - kk})`; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(x, y, e.s * 0.35 + 80 * eo(kk), 0, 7); ctx.stroke(); ctx.restore(); } }
+    }
+    // cuore come nell'app
+    const cuore = E.find((e) => e.tipo === 'cuore' && t >= e.t), hx = CARD.x + CARD.w - 80, hy = CARD.y + 80, hs = cuore ? eb((t - cuore.t) / 0.3, 3) : 1;
+    ctx.save(); ctx.translate(hx, hy); ctx.scale(hs * 1.6, hs * 1.6);
+    ctx.beginPath(); ctx.moveTo(0, 8); ctx.bezierCurveTo(-22, -6, -14, -24, 0, -12); ctx.bezierCurveTo(14, -24, 22, -6, 0, 8); ctx.closePath();
+    if (cuore) { ctx.fillStyle = MAGENTA; ctx.fill(); } else { ctx.strokeStyle = '#6d5a66'; ctx.lineWidth = 2.4; ctx.stroke(); }
+    ctx.restore();
+    // etichetta in basso, come le pillole dell'app
+    const et = E.filter((e) => e.tipo === 'etichetta' && t >= e.t).at(-1);
+    if (et) {
+      const a = eb((t - et.t) / 0.3); ctx.save(); ctx.translate(540, CARD.y + CARD.h - 70); ctx.scale(a, a);
+      ctx.font = FONT(46, 800); const tw = ctx.measureText(et.testo).width + 70; ctx.fillStyle = PLUM; ctx.beginPath(); ctx.roundRect(-tw / 2, -40, tw, 80, 40); ctx.fill();
+      ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(et.testo, 0, 3); ctx.restore();
+    }
+    // zzz: il capo da solo annoia
+    const z = E.find((e) => e.tipo === 'zzz' && t >= e.t);
+    if (z) for (let i = 0; i < 3; i++) { const k = ((t - z.t) * 0.7 + i / 3) % 1; ctx.save(); ctx.globalAlpha = Math.sin(k * Math.PI); ctx.font = FONT(60 + 30 * k); ctx.fillStyle = '#8a7f99'; ctx.fillText('z', 760 + 60 * k + 20 * Math.sin(k * 9), 760 - 260 * k); ctx.restore(); }
+    ctx.restore();
+  }
+
+  // --- la scansione del capo ----------------------------------------------------------------------------------------
+  function scan(s, t) {
+    const E = s.eventi || [], sc = E.find((e) => e.tipo === 'scatto'), vola = E.find((e) => e.tipo === 'vola' && t >= e.t), u = t - s.t0;
+    const dopo = sc && t >= sc.t ? eo((t - sc.t) / 0.35) : 0;
+    // lino del letto, che dopo lo scatto diventa il fondo pulito dell'app
+    ctx.fillStyle = '#d9c7b4'; ctx.fillRect(0, 0, W, H);
+    ctx.save(); ctx.globalAlpha = 0.08; ctx.strokeStyle = '#5a4030'; ctx.lineWidth = 3;
+    for (let y = -400; y < H + 400; y += 26) { ctx.beginPath(); ctx.moveTo(0, y); ctx.bezierCurveTo(360, y + 40 * Math.sin(y), 720, y - 40, W, y + 30); ctx.stroke(); }
+    ctx.restore();
+    if (dopo > 0) { ctx.fillStyle = `rgba(243,240,242,${dopo})`; ctx.fillRect(0, 0, W, H); }
+    const v = vola ? eio((t - vola.t) / 0.45) : 0;
+    capo(s.capo, lerp(540, 860, v), lerp(980, 380, v) - 30 * dopo, lerp(700, 120, v), lerp(-0.08, 0, dopo), 1 - v * 0.6, dopo > 0);
+    // mirino
+    const br = 1 + 0.015 * Math.sin(t * 5), bx = 540, by = 980, bw = 420 * br, bh = 450 * br, L = 90;
+    ctx.save(); ctx.globalAlpha = 1 - v; ctx.strokeStyle = ROSA; ctx.lineWidth = 12; ctx.lineCap = 'round';
+    for (const [sx, sy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) { const x = bx + sx * bw, y = by + sy * bh; ctx.beginPath(); ctx.moveTo(x, y - sy * -L * 0 - sy * L); ctx.lineTo(x, y); ctx.lineTo(x - sx * L, y); ctx.stroke(); }
+    if (!sc || t < sc.t) { const k = ((u * 0.9) % 1), y = by - bh + 2 * bh * eio(k); const g = ctx.createLinearGradient(0, y - 60, 0, y + 4); g.addColorStop(0, 'rgba(255,79,154,0)'); g.addColorStop(1, 'rgba(255,79,154,0.55)'); ctx.fillStyle = g; ctx.fillRect(bx - bw, y - 60, 2 * bw, 64); ctx.fillStyle = ROSA; ctx.fillRect(bx - bw, y, 2 * bw, 5); }
+    ctx.restore();
+    // pulsante di scatto
+    const pr = sc ? 1 - 0.15 * Math.exp(-Math.pow((t - sc.t) * 8, 2)) : 1;
+    ctx.save(); ctx.globalAlpha = 1 - dopo; ctx.translate(540, 1640); ctx.scale(pr, pr); ctx.strokeStyle = '#fff'; ctx.lineWidth = 10; ctx.beginPath(); ctx.arc(0, 0, 70, 0, 7); ctx.stroke(); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(0, 0, 54, 0, 7); ctx.fill(); ctx.restore();
+    // pillole dopo lo scatto
+    if (sc && t >= sc.t && !vola) (s.chips || []).forEach((c, i) => {
+      const a = eb((t - sc.t - 0.35 - i * 0.12) / 0.3, 2); if (a <= 0) return;
+      ctx.save(); ctx.translate(540 + (i - (s.chips.length - 1) / 2) * 260, 1520); ctx.scale(a, a);
+      ctx.font = FONT(46, 800); const tw = ctx.measureText(c).width + 70; ctx.fillStyle = i ? '#ffffff' : PLUM; ctx.strokeStyle = PLUM; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.roundRect(-tw / 2, -40, tw, 80, 40); ctx.fill(); ctx.stroke();
+      ctx.fillStyle = i ? PLUM : '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(c, 0, 3); ctx.restore();
+    });
+    if (sc) { const f = 1 - cl((t - sc.t) / 0.25); if (t >= sc.t && f > 0) { ctx.fillStyle = `rgba(255,255,255,${0.9 * f})`; ctx.fillRect(0, 0, W, H); } }
+  }
+
+  const DISEGNA = { foto, telefono: (s, t) => { fondo(t); telefono(s, t); }, armadio, cambio, etichetta, domande, board, scan };
+
+  return {
+    scene: tela.scene, camera: tela.camera, pronto,
+    update(t) {
+      tela.inizia();
+      const s = P.shots.find((x) => t >= x.t0 && t < x.t1) || P.shots.at(-1);
+      const u = t - s.t0;
+      ctx.save();
+      if (u < 0.3 && s !== P.shots[0]) { const k = eo(u / 0.3), z = lerp(1.08, 1, k); ctx.translate(W / 2, H / 2); ctx.scale(z, z); ctx.translate(-W / 2, -H / 2); }
+      DISEGNA[s.tipo](s, t);
+      ctx.restore();
+      if (u < 0.1 && s !== P.shots[0]) { ctx.fillStyle = `rgba(255,255,255,${0.45 * (1 - u / 0.1)})`; ctx.fillRect(0, 0, W, H); }
+      titolo(t);
+      tela.fine();
+    },
+  };
+});
+</script>
+</body></html>

@@ -220,9 +220,11 @@ def fai(a) -> int:
     rel = str(cartella.relative_to(ROOT))
     (cartella / "out").mkdir(exist_ok=True)
     with open(cartella / "out" / "build.log", "w") as log:
-        if "formato: pausa" in (cartella / "richiesta.yaml").read_text():     # il gioco da mettere in pausa
+        testo = (cartella / "richiesta.yaml").read_text()
+        speciale = "pausa" if "formato: pausa" in testo else "vetrina" if "formato: vetrina" in testo else None
+        if speciale:     # il gioco da mettere in pausa (2026-12-21) e i video fissati che presentano l'app (2026-12-21)
             print("build…", flush=True)
-            rc, righe = _lancia(["auto_ig.pausa", "crea", rel], log)
+            rc, righe = _lancia([f"auto_ig.{speciale}", "crea", rel], log)
             for x in righe:
                 if FILTRO.search(x):
                     print(x)

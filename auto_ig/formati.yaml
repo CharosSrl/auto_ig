@@ -197,6 +197,25 @@ formati:
           - "Niente voce né copione: scritte in richiesta.yaml → pausa (livello, titolo, evidenzia, sotto, vittoria, sotto_vittoria, no, si, bpm, colpi, seme); `reel nuovo … --formato pausa`, poi `reel fai`."
           - "Musica nostra (auto_ig/pausa.py): cassa SOLO sui colpi giusti, tutto attutito tranne il fotogramma giusto, loop pulito."
           - "Caption: la sfida, il trucco (cade sulla cassa), a che tentativo ci sei riuscito, una regola di stile vera."
+  # Antonio, 2026-12-21: "tre video che dovrò pinare… parlare solamente del prodotto, del problema che vai a risolvere"
+  # (1 il problema, 2 come funziona, 3 esempi pratici). Voce Corrado, foto vere + telefono animato, 20-30 s, scritte grandi.
+  vetrina:
+    nome: Vetrina (video fissati)
+    scopo: "Video da fissare in cima al profilo che presentano l'app Cintre: il problema, come funziona, esempi veri presi dall'app."
+    durata: [20, 30]
+    struttura:
+      - {ruolo: gancio,  guida: "Il problema (o l'occasione) di chi guarda, in seconda persona, con la scritta grande già al fotogramma 0."}
+      - {ruolo: corpo,   guida: "L'app che si usa davvero: telefono disegnato con gli screenshot veri (tocchi, zoom, luce sul punto), capi veri ritagliati che volano nel look."}
+      - {ruolo: chiusa,  guida: "Una frase sola sul beneficio, sopra una foto vera del telefono in mano."}
+    cta: ""
+    cta_azione: segui_like
+    hashtag: "#cintre #outfit #stile #guardaroba #comevestirsi"
+    rese:
+      2d:
+        scene: [vetrina2d]
+        ricetta:
+          - "Niente copione.json: battute, scritte e inquadrature in richiesta.yaml → vetrina (auto_ig/vetrina.py); `reel fai` chiama `auto_ig.vetrina crea`."
+          - "Asset: `python -m auto_ig.vetrina prepara <cartella>` incolla gli screenshot veri sugli schermi delle foto e ritaglia i capi."
   curiosita:
     nome: Curiosità
     scopo: "\"Lo sapevi?\" di moda: fatti storici o pratici veri e sorprendenti, in serie numerata."

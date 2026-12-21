@@ -122,7 +122,7 @@ def load(folder: Path) -> dict:
         errs += [f"copione: {e}" for e in c_err]
         data = copione.in_richiesta(c, data)
         data["_avvisi_copione"] = c_av
-    pausa = data.get("formato") == "pausa"          # il gioco da mettere in pausa (2026-12-21): niente voce né copione
+    pausa = data.get("formato") in ("pausa", "vetrina")   # gioco (2026-12-21) e video fissati: niente copione classico
     try:
         if not pausa and not voce.normalize_lines(data.get("copione")):
             errs.append("copione vuoto")
