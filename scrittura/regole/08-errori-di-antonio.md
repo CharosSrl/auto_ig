@@ -162,3 +162,15 @@ reel della felpa di cotone (33 s, prima storia lunga): forma "going viral", 76 %
 regalato alla vigilia apre senza parolaccia ("Regali alla tua ragazza un maglione M, e le arriva alle ginocchia."),
 per vedere se i primi 2 s tengono di più con il "tu" subito in testa. Nuovi in storia2d: set `vigilia` (salotto con
 "BUON NATALE!" e i regali sotto l'albero), oggetti `pacco`, `etichetta`, `maglioni`, vestito `enorme`.
+
+**2026-12-24: "cena dai suoi" sotto le attese, luci piatte e situazione poco vissuta.** "la scena pure a livello di luci non
+era molto curata, e poi quello che interessa agli adolescenti è più una questione mondana di situazioni che si possono
+trovare tutti i giorni, di vita comune, vissuta". Il reel del bar invece aveva luce soffusa, paillettes, bollicine, neon
+vivo e un tema che ha indignato: una ragazza ha commentato di mollare chi ti porta in un locale senza sedie quando ti
+sei vestita bene. Lezione: situazione già capitata a tutti + qualcuno con cui prendersela + luce d'atmosfera viva dal
+fotogramma 0. Il gancio "botta + due parole" da solo non basta.
+
+**2026-12-24: la regola di base è outfit sbagliato → outfit giusto.** Sull'idea del chiosco, che chiudeva dando la colpa a
+lui: "la protagonista si deve trovare sempre in una situazione in cui inizialmente è vestita male per quel posto e poi ci
+sarebbe stato un outfit più adatto a quel posto… poi ci andremo a inserire la call to action per installare l'app".
+Lezione: l'indignazione è un condimento, la storia resta l'outfit che non va bene per il posto e quello che andava bene.

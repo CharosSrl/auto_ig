@@ -134,6 +134,15 @@ def catalogo_2d() -> str:
             " · schema in auto_ig/video/scenes/storia2d.html")
 
 
+def findings() -> str:
+    """Il riassunto dei report con i numeri veri (Antonio, 2026-12-28: "deve essere consultata")."""
+    f = ROOT / "findings" / "LEGGIMI.md"
+    if not f.exists():
+        return ""
+    m = re.search(r"<!-- in breve -->\n(.*?)<!-- fine -->", f.read_text(), re.S)
+    return m.group(1).strip() if m else ""
+
+
 def nuovo(a) -> int:
     tema = " ".join(a.tema.split())
     giorno = a.data or (date.today() + timedelta(days=1)).isoformat()
@@ -154,6 +163,7 @@ def nuovo(a) -> int:
     (cartella / "copione.json").write_text(json.dumps(modello, ensure_ascii=False, indent=2) + "\n")
 
     rel = cartella.relative_to(ROOT)
+    print(f"— findings/LEGGIMI.md —\n{findings()}\n")
     print(f"tema: {tema}")
     print(f"cartella: {rel}  (scrivi {rel}/copione.json, poi `python -m auto_ig.reel fai {rel} --manda`)")
     if resa == "2d":                  # 2D illustrato (Antonio, 2026-12-18: via il Roblox)
@@ -198,6 +208,7 @@ def nuovo_pausa(tema: str, cartella: Path) -> int:
     righe = "\n".join(f"  {k}: {json.dumps(v, ensure_ascii=False)}" for k, v in PAUSA_BASE.items())
     (cartella / "richiesta.yaml").write_text(PAUSA.format(idea=tema, titolo=tema[:90].replace('"', "'"), pausa=righe))
     rel = cartella.relative_to(ROOT)
+    print(f"— findings/LEGGIMI.md —\n{findings()}\n")
     print(f"tema: {tema}")
     print(f"cartella: {rel}  (scrivi le scritte in {rel}/richiesta.yaml → pausa e la caption, "
           f"poi `python -m auto_ig.reel fai {rel} --manda`)")

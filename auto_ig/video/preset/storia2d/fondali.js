@@ -4,6 +4,12 @@
 //   davanti(ctx, nome, t)            pezzi che stanno DAVANTI alle persone (il tavolo della giuria)
 //   oggetto(ctx, o, t, disegnaPersona)  monitor, cartello, busta, paletta… (o = {tipo, x, y, s, ...})
 import { riempi, scarpaLato, brilla, fitte, PELLI } from './persona.js';
+import { festacasa, festamezza, telefono, lenticchie } from './festa.js';
+import { aula, aulasupplente, corridoio, banchi, macchinetta } from './scuola.js';
+import { pista } from './ghiaccio.js';
+import { istituti, officina, matrimonio, negozio } from './tecnico.js';
+import { licei, classico, scientifico, felpasola } from './licei.js';
+import { ufficio, ascensore, areacaffe, scrivanie } from './ufficio.js';
 
 export const MONDO = { w: 1400, h: 2200 };
 export const PAVIMENTO = 1640;
@@ -500,13 +506,14 @@ function strada(ctx, t) {
 
 // --- CAMERETTA: le sette di sera, ti prepari. Specchio lungo, letto, poster, finestra col tramonto viola, la
 // sveglia digitale e la scatola delle scarpe nuove aperta sul tappeto.
-function cameretta(ctx, t) {
+const camerettamattina = (ctx, t) => cameretta(ctx, t, true);   // stessa stanza alle sette di mattina
+function cameretta(ctx, t, mattina = false) {
   const { w, h } = MONDO, P0 = PAVIMENTO;
   ctx.fillStyle = grad(ctx, 0, P0, [[0, '#3f6f86'], [1, '#2c5468']]); ctx.fillRect(0, 0, w, P0);
   // finestra col tramonto
   riempi(ctx, r(900, 260, 420, 520, 12), '#f4ecdc', { ombra: 8, luce: 4, linea: 7 });
   ctx.save(); ctx.clip(r(920, 280, 380, 480));
-  ctx.fillStyle = grad(ctx, 280, 760, [[0, '#3a2a6e'], [0.6, '#c45a8a'], [1, '#ffb05a']]); ctx.fillRect(920, 280, 380, 480);
+  ctx.fillStyle = grad(ctx, 280, 760, mattina ? [[0, '#6a7fc8'], [0.6, '#ffb0a0'], [1, '#ffe6a0']] : [[0, '#3a2a6e'], [0.6, '#c45a8a'], [1, '#ffb05a']]); ctx.fillRect(920, 280, 380, 480);
   ctx.fillStyle = '#ffd27a'; ctx.beginPath(); ctx.arc(1180, 720, 50, 0, 7); ctx.fill();
   ctx.fillStyle = '#2a1e40'; for (let i = 0; i < 6; i++) ctx.fillRect(920 + i * 66, 640 - (i % 3) * 50, 56, 200);
   ctx.restore();
@@ -533,7 +540,7 @@ function cameretta(ctx, t) {
   riempi(ctx, r(480, P0 - 200, 160, 200, 8), '#a06a3e', { ombra: 6, luce: 4, linea: 6 });
   riempi(ctx, r(495, P0 - 290, 130, 86, 14), '#1a1c26', { ombra: 4, luce: 3, linea: 5 });
   ctx.save(); ctx.fillStyle = '#4fd2ff'; ctx.shadowColor = '#4fd2ff'; ctx.shadowBlur = 12; ctx.font = FONT(50); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-  ctx.fillText(Math.floor(t * 2) % 2 ? '19:00' : '19 00', 560, P0 - 246); ctx.restore();
+  ctx.fillText((mattina ? '07' : '19') + (Math.floor(t * 2) % 2 ? ':' : ' ') + (mattina ? '10' : '00'), 560, P0 - 246); ctx.restore();
   // lampada da scrivania accesa: luce calda
   ctx.save(); const gl = ctx.createRadialGradient(1180, 1000, 30, 1180, 1100, 700); gl.addColorStop(0, 'rgba(255,200,120,0.22)'); gl.addColorStop(1, 'rgba(255,200,120,0)');
   ctx.fillStyle = gl; ctx.fillRect(0, 0, w, h); ctx.restore();
@@ -607,11 +614,317 @@ function piede(ctx, o, t) {
 }
 
 
-export const FONDALI = { giuria, laboratorio, salotto, piazza, vigilia, strada, cameretta };
+// --- BAR: il cocktail bar del primo appuntamento, sera. Muro verde bottiglia, mensole di bottiglie illuminate da
+// dietro, insegna al neon rosa che sfarfalla, lampade a sospensione calde, lavagnetta del menu, mattoni a vista,
+// pavimento a scacchi. Davanti, con sc.bancone {x, w}: il bancone di legno (chi sta dietro si vede dalla vita in su);
+// con sc.tavolino {x}: il tavolino alto con due spritz.
+function bar(ctx, t) {
+  const { w, h } = MONDO, P0 = PAVIMENTO;
+  ctx.fillStyle = grad(ctx, 0, P0, [[0, '#0f2a26'], [1, '#1c3d36']]); ctx.fillRect(0, 0, w, P0);
+  // mattoni a vista sulla destra
+  ctx.save(); ctx.beginPath(); ctx.rect(980, 0, 420, P0); ctx.clip();
+  for (let yy = 0, r0 = 0; yy < P0; yy += 46, r0++) for (let xx = 980 - (r0 % 2) * 50; xx < w; xx += 100)
+    riempi(ctx, r(xx + 3, yy + 3, 94, 40, 6), ['#8a4a36', '#7a4030', '#93533c'][(xx + yy) % 3 === 0 ? 0 : (xx * 7 + yy) % 3], { ombra: 4, luce: 3, linea: 0 });
+  ctx.restore();
+  // mensole con le bottiglie, illuminate da dietro (striscia di luce ambra)
+  for (const [yy, k] of [[520, 0], [760, 1], [1000, 2]]) {
+    ctx.save(); const gl = ctx.createLinearGradient(0, yy - 200, 0, yy); gl.addColorStop(0, 'rgba(255,180,90,0)'); gl.addColorStop(1, 'rgba(255,180,90,0.45)');
+    ctx.fillStyle = gl; ctx.fillRect(80, yy - 200, 860, 200); ctx.restore();
+    for (let i = 0; i < 11; i++) {
+      const bx = 120 + i * 76 + (k % 2) * 30, alt = 130 + ((i * 37 + k * 11) % 5) * 14, larg = 26 + ((i + k) % 3) * 6;
+      const col = ['#2f7a4a', '#c8862c', '#7a1f2b', '#d9e6ec', '#3a2a5a', '#e9b949', '#1f4a6e'][(i * 3 + k) % 7];
+      const b = new Path2D(); b.moveTo(bx - larg, yy); b.lineTo(bx - larg, yy - alt * 0.62); b.quadraticCurveTo(bx - larg, yy - alt * 0.78, bx - 10, yy - alt * 0.84);
+      b.lineTo(bx - 10, yy - alt); b.lineTo(bx + 10, yy - alt); b.lineTo(bx + 10, yy - alt * 0.84); b.quadraticCurveTo(bx + larg, yy - alt * 0.78, bx + larg, yy - alt * 0.62); b.lineTo(bx + larg, yy); b.closePath();
+      ctx.save(); ctx.globalAlpha = 0.92; riempi(ctx, b, col, { ombra: 6, luce: 6, linea: 4 }); ctx.restore();
+      riempi(ctx, r(bx - larg + 6, yy - alt * 0.5, larg * 2 - 12, alt * 0.22, 3), '#f4ecdc', { ombra: 2, luce: 0, linea: 2 });
+      ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fillRect(bx - larg + 6, yy - alt * 0.6, 5, alt * 0.5);
+    }
+    riempi(ctx, r(70, yy, 880, 26, 6), '#6b4226', { ombra: 5, luce: 5, linea: 5 });
+  }
+  // insegna al neon in corsivo, rosa, che sfarfalla ogni tanto
+  const on = (Math.sin(t * 23) > -0.92 || Math.sin(t * 3.1) < 0.6) ? 1 : 0.35;
+  ctx.save(); ctx.globalAlpha = on; ctx.shadowColor = '#ff4fa0'; ctx.shadowBlur = 40; ctx.strokeStyle = '#ffd1e8'; ctx.lineWidth = 9;
+  ctx.font = 'italic 900 150px "DejaVu Serif", Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  ctx.strokeText('Spritz', 520, 200); ctx.shadowBlur = 20; ctx.strokeStyle = '#ff6fb4'; ctx.lineWidth = 4; ctx.strokeText('Spritz', 520, 200);
+  ctx.restore();
+  ctx.save(); ctx.globalAlpha = 0.18 * on; const gn = ctx.createRadialGradient(520, 200, 20, 520, 200, 520); gn.addColorStop(0, '#ff4fa0'); gn.addColorStop(1, 'rgba(255,79,160,0)');
+  ctx.fillStyle = gn; ctx.fillRect(0, 0, 1100, 800); ctx.restore();
+  // lavagnetta del menu sui mattoni
+  ctx.save(); ctx.translate(1190, 560); ctx.rotate(0.03);
+  riempi(ctx, r(-150, -190, 300, 380, 10), '#7a4b2a', { ombra: 6, luce: 5, linea: 6 });
+  riempi(ctx, r(-128, -168, 256, 336, 6), '#1e2a24', { ombra: 4, luce: 0, linea: 4 });
+  ctx.fillStyle = '#f4ecdc'; ctx.font = FONT(40); ctx.textAlign = 'center'; ctx.fillText('MENU', 0, -112);
+  ctx.font = FONT(30, 700); ctx.textAlign = 'left';
+  [['Spritz', '6'], ['Negroni', '8'], ['Birra', '5'], ['Patatine', '3']].forEach(([a, b], i) => { ctx.fillText(a, -108, -50 + i * 56); ctx.textAlign = 'right'; ctx.fillText(b + '€', 108, -50 + i * 56); ctx.textAlign = 'left'; });
+  ctx.restore();
+  // lampade a sospensione: cavo, cupola dorata, alone caldo
+  for (const lx of [300, 700, 1100]) {
+    ctx.strokeStyle = '#0a1412'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(lx, 0); ctx.lineTo(lx, 300); ctx.stroke();
+    const cup = new Path2D(); cup.moveTo(lx - 22, 300); cup.lineTo(lx + 22, 300); cup.quadraticCurveTo(lx + 80, 320, lx + 90, 370); cup.lineTo(lx - 90, 370); cup.quadraticCurveTo(lx - 80, 320, lx - 22, 300); cup.closePath();
+    riempi(ctx, cup, '#c9a54a', { ombra: 6, luce: 6, linea: 5 });
+    ctx.save(); ctx.fillStyle = '#fff2c4'; ctx.shadowColor = '#ffcf7a'; ctx.shadowBlur = 40; ctx.beginPath(); ctx.ellipse(lx, 372, 60, 14, 0, 0, 7); ctx.fill(); ctx.restore();
+    fascio(ctx, lx, 372, 560, 1100, 'rgba(255,214,150,A)', 0.13 + 0.02 * Math.sin(t * 2 + lx));
+  }
+  // pavimento a scacchi in prospettiva leggera
+  ctx.fillStyle = '#2a1e1a'; ctx.fillRect(0, P0, w, h - P0);
+  for (let row = 0; row < 8; row++) for (let col = -2; col < 16; col++) {
+    if ((row + col) % 2) continue;
+    const y0 = P0 + row * 70, y1 = y0 + 70, sx0 = 1 + row * 0.08, sx1 = 1 + (row + 1) * 0.08;
+    const X = (c, k) => w / 2 + (c * 100 - w / 2) * k;
+    ctx.fillStyle = '#e9dcc4'; ctx.beginPath(); ctx.moveTo(X(col, sx0), y0); ctx.lineTo(X(col + 1, sx0), y0); ctx.lineTo(X(col + 1, sx1), y1); ctx.lineTo(X(col, sx1), y1); ctx.closePath(); ctx.fill();
+  }
+  ctx.fillStyle = 'rgba(20,10,5,0.35)'; ctx.fillRect(0, P0, w, h - P0);
+  // battiscopa
+  riempi(ctx, r(-20, P0 - 40, w + 40, 44, 4), '#0b1a17', { ombra: 3, luce: 3, linea: 5 });
+  // luce calda generale
+  ctx.save(); ctx.globalAlpha = 0.12; ctx.fillStyle = '#ffb060'; ctx.fillRect(0, 0, w, h); ctx.restore();
+}
+function banconeBar(ctx, x, w = 900, t = 0) {
+  const y = PAVIMENTO - 440;
+  riempi(ctx, r(x - w / 2, y + 40, w, PAVIMENTO - y - 40 + 6, 8), '#5a3320', { ombra: 12, luce: 8, linea: 7 });
+  for (let i = 0; i < Math.floor(w / 110); i++) riempi(ctx, r(x - w / 2 + 30 + i * 110, y + 90, 80, PAVIMENTO - y - 140, 10), '#6b4226', { ombra: 6, luce: 6, linea: 4 });
+  riempi(ctx, r(x - w / 2 - 30, y, w + 60, 50, 12), '#2a1612', { ombra: 6, luce: 8, linea: 6 });
+  ctx.save(); ctx.strokeStyle = 'rgba(255,220,170,0.35)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(x - w / 2 - 10, y + 10); ctx.lineTo(x + w / 2 + 10, y + 10); ctx.stroke(); ctx.restore();
+  riempi(ctx, r(x - w / 2, PAVIMENTO - 60, w, 30, 6), '#c9a54a', { ombra: 4, luce: 4, linea: 5 });   // poggiapiedi d'ottone
+  // sul bancone: due spritz e una ciotola di patatine
+  spritz(ctx, x + w * 0.22, y, 1, t); spritz(ctx, x + w * 0.3, y, 1, t + 1);
+  const c = new Path2D(); c.ellipse(x - w * 0.25, y - 18, 70, 24, 0, 0, Math.PI); riempi(ctx, c, '#f4ecdc', { ombra: 4, luce: 3, linea: 4 });
+  for (let i = 0; i < 6; i++) { ctx.fillStyle = '#e9b949'; ctx.beginPath(); ctx.ellipse(x - w * 0.25 - 40 + i * 16, y - 22 - (i % 2) * 8, 14, 8, i, 0, 7); ctx.fill(); }
+}
+function spritz(ctx, x, y, s = 1, t = 0) {   // calice a balloon arancione con la fetta d'arancia e la cannuccia
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.strokeStyle = 'rgba(230,240,245,0.9)'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(0, -60); ctx.stroke();
+  ctx.beginPath(); ctx.ellipse(0, -2, 28, 6, 0, 0, 7); ctx.stroke();
+  const coppa = new Path2D(); coppa.moveTo(-40, -150); coppa.bezierCurveTo(-48, -90, -30, -60, 0, -60); coppa.bezierCurveTo(30, -60, 48, -90, 40, -150); coppa.closePath();
+  const liq = new Path2D(); liq.moveTo(-44, -120); liq.bezierCurveTo(-44, -84, -28, -62, 0, -62); liq.bezierCurveTo(28, -62, 44, -84, 44, -120); liq.closePath();
+  ctx.fillStyle = '#ff7a1f'; ctx.fill(liq);
+  ctx.fillStyle = 'rgba(255,255,255,0.18)'; ctx.fill(coppa); ctx.strokeStyle = 'rgba(230,240,245,0.95)'; ctx.lineWidth = 4; ctx.stroke(coppa);
+  ctx.fillStyle = 'rgba(255,255,255,0.7)'; ctx.fillRect(-30, -140, 6, 50);
+  for (let i = 0; i < 3; i++) { const u = (t * 0.8 + i / 3) % 1; ctx.fillStyle = 'rgba(255,240,200,0.8)'; ctx.beginPath(); ctx.arc(-10 + i * 10, -70 - u * 48, 3, 0, 7); ctx.fill(); }
+  ctx.fillStyle = '#ffb02e'; ctx.beginPath(); ctx.arc(30, -146, 22, Math.PI * 0.9, Math.PI * 1.9); ctx.fill(); ctx.strokeStyle = '#d96a10'; ctx.lineWidth = 3; ctx.stroke();
+  ctx.strokeStyle = '#2f7a4a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-8, -90); ctx.lineTo(-30, -190); ctx.stroke();
+  ctx.restore();
+}
+function sgabello(ctx, x) {   // sgabello alto da bar: seduta tonda imbottita, gambe di metallo, poggiapiedi
+  const y = PAVIMENTO - 470;
+  for (const l of [-1, 1]) { ctx.save(); ctx.strokeStyle = '#1a1412'; ctx.lineWidth = 16; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(x + l * 50, y + 30); ctx.lineTo(x + l * 90, PAVIMENTO - 6); ctx.stroke(); ctx.restore(); }
+  riempi(ctx, r(x - 86, PAVIMENTO - 190, 172, 16, 6), '#c9a54a', { ombra: 3, luce: 3, linea: 4 });
+  const sed = new Path2D(); sed.ellipse(x, y + 10, 110, 30, 0, 0, 7); riempi(ctx, sed, '#5a1a22', { ombra: 6, luce: 6, linea: 6 });
+  riempi(ctx, r(x - 110, y + 10, 220, 34, 12), '#3a1016', { ombra: 4, luce: 2, linea: 5 });
+  const sed2 = new Path2D(); sed2.ellipse(x, y + 8, 106, 26, 0, 0, 7); riempi(ctx, sed2, '#7a2430', { ombra: 5, luce: 7, linea: 5 });
+}
+function tavolinoAlto(ctx, x, t = 0) {
+  const y = PAVIMENTO - 560;
+  riempi(ctx, r(x - 16, y + 20, 32, PAVIMENTO - y - 30, 6), '#1a1412', { ombra: 4, luce: 3, linea: 5 });
+  const base = new Path2D(); base.ellipse(x, PAVIMENTO - 8, 110, 20, 0, 0, 7); riempi(ctx, base, '#1a1412', { ombra: 4, luce: 3, linea: 5 });
+  const top = new Path2D(); top.ellipse(x, y + 14, 190, 34, 0, 0, 7); riempi(ctx, top, '#7a4b2a', { ombra: 6, luce: 7, linea: 6 });
+  spritz(ctx, x - 70, y + 14, 0.9, t); spritz(ctx, x + 70, y + 14, 0.9, t + 0.5);
+  ctx.save(); ctx.fillStyle = '#fff2c4'; ctx.shadowColor = '#ffcf7a'; ctx.shadowBlur = 20; ctx.beginPath(); ctx.roundRect(x - 12, y - 30, 24, 40, 6); ctx.fill(); ctx.restore();   // candela
+}
+
+// --- SUPERMERCATO la sera della Vigilia: scaffali pieni, neon freddi, festoni e palline, cartello OGGI SI CHIUDE,
+// numero della cassa acceso. Davanti: sc.cassa {x, w} nastro con la spesa; sc.panettoni {x} pila di scatole.
+const COL_SPESA = ['#c8232c', '#e9b949', '#2f7a4a', '#2b62c9', '#e8772e', '#7a2440', '#f4ecdc', '#3f9ab0'];
+function supermercato(ctx, t) {
+  const { w, h } = MONDO, P0 = PAVIMENTO;
+  ctx.fillStyle = grad(ctx, 0, P0, [[0, '#d5e6e4'], [1, '#b4cfcd']]); ctx.fillRect(0, 0, w, P0);
+  // soffitto coi neon
+  ctx.fillStyle = '#8fb0ae'; ctx.fillRect(0, 0, w, 120);
+  for (const x of [120, 560, 1000]) {
+    ctx.save(); ctx.shadowColor = '#ffffff'; ctx.shadowBlur = 40; ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.roundRect(x, 70, 300, 24, 12); ctx.fill(); ctx.restore();
+    fascio(ctx, x + 150, 94, 620, 1300, 'rgba(255,255,255,A)', 0.2);
+  }
+  // scaffali: due corsie con un corridoio che si perde in mezzo
+  for (const [x0, L, seme] of [[-30, 610, 0], [820, 610, 5]]) {
+    riempi(ctx, r(x0, 560, L, P0 - 560, 10), '#5e7f86', { ombra: 10, luce: 5, linea: 7 });
+    for (let k = 0; k < 5; k++) {
+      const y = 750 + k * 205;
+      ctx.fillStyle = '#3c5960'; ctx.fillRect(x0 + 18, y - 178, L - 36, 178);
+      let x = x0 + 30, i = 0;
+      while (x < x0 + L - 70) {
+        const n = (i * 7 + k * 5 + seme) % 8, lw = 48 + ((i * 5 + k + seme) % 3) * 14, lh = 96 + ((i * 3 + k * 2 + seme) % 4) * 16, c = COL_SPESA[n], m = (i + k + seme) % 3;
+        const p = new Path2D();
+        if (m === 0) p.roundRect(x, y - lh, lw, lh, 6);
+        else if (m === 1) p.roundRect(x, y - lh * 0.72, lw, lh * 0.72, 16);
+        else { p.moveTo(x, y); p.lineTo(x, y - lh * 0.6); p.quadraticCurveTo(x + 4, y - lh * 0.8, x + lw * 0.35, y - lh * 0.86); p.lineTo(x + lw * 0.35, y - lh - 8); p.lineTo(x + lw * 0.65, y - lh - 8); p.lineTo(x + lw * 0.65, y - lh * 0.86); p.quadraticCurveTo(x + lw - 4, y - lh * 0.8, x + lw, y - lh * 0.6); p.lineTo(x + lw, y); p.closePath(); }
+        riempi(ctx, p, c, { ombra: 6, luce: 5, linea: 3.5 });
+        ctx.fillStyle = n === 6 ? '#c8232c' : 'rgba(255,248,232,0.9)'; ctx.beginPath(); ctx.roundRect(x + 7, y - lh * 0.48, lw - 14, lh * 0.24, 4); ctx.fill();
+        x += lw + 9; i++;
+      }
+      riempi(ctx, r(x0, y, L, 24, 4), '#e8f0ee', { ombra: 4, luce: 3, linea: 4.5 });
+      for (let j = 0; j < 5; j++) { ctx.fillStyle = j % 2 ? '#ffd23f' : '#ffffff'; ctx.fillRect(x0 + 50 + j * 115, y + 4, 46, 16); ctx.fillStyle = '#c8232c'; ctx.fillRect(x0 + 57 + j * 115, y + 9, 30, 6); }
+    }
+  }
+  ctx.fillStyle = 'rgba(205,226,224,0.26)'; ctx.fillRect(0, 560, w, P0 - 560);   // velo d'aria: gli scaffali restano dietro ai personaggi
+  // corridoio in fondo: frigo illuminato
+  riempi(ctx, r(580, 700, 240, P0 - 700, 6), '#dff3f7', { ombra: 8, luce: 0, linea: 6 });
+  for (let k = 0; k < 6; k++) { ctx.fillStyle = '#9cc4cd'; ctx.fillRect(596, 850 + k * 135, 208, 9); for (let i = 0; i < 5; i++) { ctx.fillStyle = ['#ffffff', '#cfe0f2', '#f6d58a'][(i + k) % 3]; ctx.beginPath(); ctx.roundRect(604 + i * 40, 850 + k * 135 - 66, 32, 66, 6); ctx.fill(); } }
+  ctx.fillStyle = '#5e8f9a'; ctx.fillRect(697, 706, 6, P0 - 712);
+  // cartello appeso
+  ctx.save(); ctx.translate(700, 120); ctx.rotate(Math.sin(t * 1.1) * 0.012);
+  ctx.strokeStyle = '#4a6a68'; ctx.lineWidth = 6; for (const x of [-240, 240]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 130); ctx.stroke(); }
+  riempi(ctx, r(-330, 120, 660, 220, 22), '#c8232c', { ombra: 10, luce: 7, linea: 7 });
+  ctx.fillStyle = '#fff6e4'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = FONT(76); ctx.fillText('VIGILIA', 0, 188); ctx.font = FONT(46); ctx.fillStyle = '#ffd23f'; ctx.fillText('OGGI SI CHIUDE PRESTO', 0, 272); ctx.restore();
+  // festone verde con luci e palline
+  ctx.save(); ctx.lineCap = 'round';
+  for (let s0 = 0; s0 < 4; s0++) {
+    const a = s0 * 350, f = (k) => [a + 350 * k, 430 + Math.sin(k * Math.PI) * 90];
+    for (let i = 0; i <= 44; i++) { const [x, y] = f(i / 44); ctx.strokeStyle = i % 2 ? '#2f7a4a' : '#1f5a38'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x - 12, y - 16 + (i % 3) * 4); ctx.lineTo(x + 10, y + 17); ctx.stroke(); }
+    for (let i = 1; i < 6; i++) { const [x, y] = f(i / 6), on = Math.sin(t * 5 + i * 2 + s0) > -0.2; const p = new Path2D(); p.arc(x, y + 24, i % 2 ? 19 : 11, 0, 7);
+      if (i % 2) riempi(ctx, p, ['#c8232c', '#e9b949', '#c8232c'][(i >> 1) % 3], { ombra: 5, luce: 5, linea: 4 });
+      else { ctx.save(); ctx.fillStyle = on ? '#fff3b0' : '#b99a4a'; if (on) { ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 24; } ctx.fill(p); ctx.restore(); } }
+  }
+  ctx.restore();
+  // pavimento lucido a piastrelle coi riflessi dei neon
+  ctx.fillStyle = grad(ctx, P0, h, [[0, '#e6e0d2'], [1, '#b9b3a4']]); ctx.fillRect(0, P0, w, h - P0);
+  ctx.strokeStyle = 'rgba(80,80,80,0.25)'; ctx.lineWidth = 4;
+  for (let i = -4; i <= 18; i++) { ctx.beginPath(); ctx.moveTo(i * 100, P0); ctx.lineTo(700 + (i * 100 - 700) * 1.7, h); ctx.stroke(); }
+  for (const y of [P0 + 60, P0 + 150, P0 + 280, P0 + 440]) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(255,255,255,0.3)'; for (const x of [270, 710, 1150]) { ctx.beginPath(); ctx.ellipse(x, P0 + 210, 130, 34, 0, 0, 7); ctx.fill(); }
+}
+function cassaSuper(ctx, x, w = 760, t = 0) {   // nastro della cassa con la spesa e il numero acceso
+  const y = PAVIMENTO - 330;
+  riempi(ctx, r(x + w / 2 - 74, y - 560, 20, 570, 6), '#5e7f86', { ombra: 4, luce: 3, linea: 5 });
+  ctx.save(); ctx.shadowColor = '#7dff9a'; ctx.shadowBlur = 26; riempi(ctx, r(x + w / 2 - 134, y - 690, 140, 140, 20), '#2f9a55', { ombra: 7, luce: 6, linea: 6 }); ctx.restore();
+  ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = FONT(28); ctx.fillText('CASSA', x + w / 2 - 64, y - 656); ctx.font = FONT(80); ctx.fillText('2', x + w / 2 - 64, y - 596);
+  // spesa: panettone, bottiglia, arance, pandoro
+  scatolaPanettone(ctx, x - w * 0.3, y + 6, 0.8, '#7a2440');
+  const b = new Path2D(); b.moveTo(x - 60, y + 6); b.lineTo(x - 60, y - 90); b.quadraticCurveTo(x - 58, y - 124, x - 40, y - 134); b.lineTo(x - 40, y - 186); b.lineTo(x - 16, y - 186); b.lineTo(x - 16, y - 134); b.quadraticCurveTo(x + 2, y - 124, x + 4, y - 90); b.lineTo(x + 4, y + 6); b.closePath();
+  riempi(ctx, b, '#1f5a38', { ombra: 6, luce: 6, linea: 5 }); riempi(ctx, r(x - 56, y - 82, 56, 48, 4), '#f4ecdc', { ombra: 3, luce: 0, linea: 3 }); riempi(ctx, r(x - 42, y - 194, 28, 40, 6), '#e9b949', { ombra: 3, luce: 3, linea: 4 });
+  for (const [dx, dy] of [[60, -22], [112, -22], [86, -62]]) { const a = new Path2D(); a.arc(x + dx, y + dy, 28, 0, 7); riempi(ctx, a, '#f08a24', { ombra: 6, luce: 6, linea: 4.5 }); }
+  riempi(ctx, r(x - w / 2, y, w, 44, 10), '#2a2f36', { ombra: 5, luce: 4, linea: 6 });
+  ctx.save(); ctx.clip(r(x - w / 2 + 6, y + 6, w - 12, 14)); ctx.strokeStyle = '#59636e'; ctx.lineWidth = 5; for (let i = -1; i < w / 50 + 1; i++) { const q = x - w / 2 + i * 50 + (t * 30) % 50; ctx.beginPath(); ctx.moveTo(q, y); ctx.lineTo(q + 12, y + 24); ctx.stroke(); } ctx.restore();
+  riempi(ctx, r(x - w / 2 + 14, y + 44, w - 28, 286, 6), '#e8f0ee', { ombra: 12, luce: 6, linea: 7 });
+  riempi(ctx, r(x - w / 2 + 14, y + 120, w - 28, 60, 0), '#c8232c', { ombra: 6, luce: 4, linea: 5 });
+}
+function scatolaPanettone(ctx, x, y, s, col) {   // scatola a trapezio col nastro in cima e il panettone stampato
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  const p = new Path2D(); p.moveTo(-84, 0); p.lineTo(-96, -150); p.lineTo(-52, -196); p.lineTo(52, -196); p.lineTo(96, -150); p.lineTo(84, 0); p.closePath();
+  riempi(ctx, p, col, { ombra: 10, luce: 8, linea: 6 });
+  ctx.save(); ctx.strokeStyle = '#e9b949'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(-95, -148); ctx.lineTo(95, -148); ctx.stroke();
+  ctx.lineWidth = 9; ctx.beginPath(); ctx.ellipse(-20, -210, 22, 12, 0.5, 0, 7); ctx.ellipse(20, -210, 22, 12, -0.5, 0, 7); ctx.stroke(); ctx.restore();
+  const o = new Path2D(); o.ellipse(0, -76, 60, 54, 0, 0, 7); riempi(ctx, o, '#fff0d0', { ombra: 4, luce: 0, linea: 4 });
+  riempi(ctx, r(-32, -76, 64, 36, 5), '#c98a3e', { ombra: 4, luce: 3, linea: 3.5 });
+  const c = new Path2D(); c.moveTo(-40, -74); c.bezierCurveTo(-46, -120, 46, -120, 40, -74); c.closePath(); riempi(ctx, c, '#8a4a22', { ombra: 4, luce: 4, linea: 3.5 });
+  ctx.fillStyle = '#ffd98a'; for (const [a, b] of [[-18, -88], [4, -98], [20, -84]]) { ctx.beginPath(); ctx.arc(a, b, 4, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+function panettoni(ctx, x) {   // pila a piramide, alta fino al petto: ci si nasconde dietro
+  const C = ['#7a2440', '#2b4f8a', '#c8232c', '#2f7a4a'];
+  [[4, 0], [3, 1], [2, 2]].forEach(([n, k]) => { for (let i = 0; i < n; i++) scatolaPanettone(ctx, x + (i - (n - 1) / 2) * 182, PAVIMENTO + 20 - k * 196, 0.96, C[(i + k) % 4]); });
+}
+
+// --- CENA DAI SUOI (2026-12-23) -------------------------------------------------------------------------
+// pianerottolo: muro verde, targhetta, zerbino, corona di Natale; la porta (al centro x 900) si apre nei primi 0,6 s
+// e dietro si vede l'ingresso caldo di casa. Chi apre sta a x 900, chi suona a x ~420.
+const PX = 900, PW = 470, PH = 1010;
+function pianerottolo(ctx, t) {
+  const { w, h } = MONDO, P0 = PAVIMENTO;
+  ctx.fillStyle = grad(ctx, 0, P0, [[0, '#2f5a5a'], [1, '#4f8580']]); ctx.fillRect(0, 0, w, P0);
+  riempi(ctx, r(-20, P0 - 420, w + 40, 420), '#e6d6b8', { ombra: 6, luce: 4, linea: 5 });
+  riempi(ctx, r(-20, P0 - 440, w + 40, 26, 6), '#b98f56', { ombra: 4, luce: 4, linea: 5 });
+  // ingresso di casa dietro la porta: carta da parati calda, quadro, lampada
+  ctx.save(); ctx.clip(r(PX - PW / 2, P0 - PH, PW, PH));
+  ctx.fillStyle = grad(ctx, P0 - PH, P0, [[0, '#ffd58a'], [1, '#e8965a']]); ctx.fillRect(PX - PW / 2, P0 - PH, PW, PH);
+  ctx.fillStyle = 'rgba(255,255,255,0.22)'; for (let i = 0; i < 6; i++) ctx.fillRect(PX - PW / 2 + 20 + i * 82, P0 - PH, 30, PH);
+  riempi(ctx, r(PX + 90, P0 - 900, 120, 150, 6), '#7a4b2a', { ombra: 4, luce: 4, linea: 5 }); riempi(ctx, r(PX + 104, P0 - 886, 92, 122, 4), '#9fc4d8', { ombra: 4, luce: 3, linea: 3 });
+  ctx.fillStyle = '#8a4a2a'; ctx.fillRect(PX - PW / 2, P0 - 30, PW, 30); ctx.restore();
+  // telaio
+  for (const f of [r(PX - PW / 2 - 44, P0 - PH - 44, 46, PH + 44, 4), r(PX + PW / 2 - 2, P0 - PH - 44, 46, PH + 44, 4), r(PX - PW / 2 - 60, P0 - PH - 60, PW + 120, 60, 6)]) riempi(ctx, f, '#6b3a24', { ombra: 6, luce: 6, linea: 6 });
+  // campanello e targhetta con la famiglia
+  riempi(ctx, r(560, P0 - 700, 76, 110, 12), '#d9a93a', { ombra: 5, luce: 5, linea: 5 }); const b = new Path2D(); b.arc(598, P0 - 630, 20, 0, 7); riempi(ctx, b, '#fff4e6', { ombra: 4, luce: 3, linea: 4 });
+  riempi(ctx, r(480, P0 - 830, 160, 74, 8), '#f4ecdc', { ombra: 4, luce: 3, linea: 5 }); ctx.fillStyle = '#4a1f18'; ctx.font = FONT(32); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('I SUOI', 560, P0 - 792);
+  // applique e finestra delle scale
+  riempi(ctx, r(120, 520, 240, 400, 120), '#f4ecdc', { ombra: 6, luce: 5, linea: 7 }); ctx.save(); ctx.clip(r(142, 542, 196, 356, 98)); ctx.fillStyle = grad(ctx, 540, 900, [[0, '#1c2350'], [1, '#4a4a90']]); ctx.fillRect(142, 542, 196, 356);
+  ctx.fillStyle = '#ffffff'; for (let i = 0; i < 22; i++) { ctx.beginPath(); ctx.arc(142 + (i * 53) % 196 + Math.sin(t + i) * 8, 542 + ((i * 71 + t * 60) % 356), 4 + i % 3, 0, 7); ctx.fill(); } ctx.restore();
+  fascio(ctx, PX, P0 - PH - 20, 900, 1100, 'rgba(255,214,150,A)', 0.26);
+  ctx.fillStyle = grad(ctx, P0, h, [[0, '#b9a890'], [1, '#75685a']]); ctx.fillRect(0, P0, w, h - P0);
+  ctx.strokeStyle = 'rgba(60,40,30,0.3)'; ctx.lineWidth = 5; for (let i = -6; i < 14; i++) { ctx.beginPath(); ctx.moveTo(700 + (i - 4) * 150, P0); ctx.lineTo(700 + (i - 4) * 260, h); ctx.stroke(); }
+  for (const yy of [P0 + 90, P0 + 230, P0 + 430]) { ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(w, yy); ctx.stroke(); }
+  const z = new Path2D(); z.moveTo(660, P0 + 24); z.lineTo(1140, P0 + 24); z.lineTo(1190, P0 + 124); z.lineTo(610, P0 + 124); z.closePath(); riempi(ctx, z, '#7a4a2c', { ombra: 6, luce: 5, linea: 6 });
+}
+function portaCasa(ctx, t) {   // l'anta: cardini a destra, si apre e resta di taglio
+  const u = Math.min(1, 0.25 + t / 0.7), k = 1 - (1 - u) ** 3, L = PW * (1 - 0.84 * k), x0 = PX + PW / 2 - L, y0 = PAVIMENTO - PH, s = 46 * k;
+  const p = new Path2D(); p.moveTo(x0, y0 - s); p.lineTo(x0 + L, y0); p.lineTo(x0 + L, PAVIMENTO); p.lineTo(x0, PAVIMENTO + s); p.closePath();
+  riempi(ctx, p, '#9b2f2f', { ombra: 10, luce: 8, linea: 7 });
+  ctx.save(); ctx.clip(p); ctx.strokeStyle = '#6a1c20'; ctx.lineWidth = 7; ctx.strokeRect(x0 + L * 0.16, y0 + 80, L * 0.68, 360); ctx.strokeRect(x0 + L * 0.16, y0 + 540, L * 0.68, 380); ctx.restore();
+  const m = new Path2D(); m.ellipse(x0 + L * 0.12, PAVIMENTO - 480, 16 * (1 - 0.5 * k), 18, 0, 0, 7); riempi(ctx, m, '#f2c84b', { ombra: 4, luce: 4, linea: 4 });
+}
+// pranzo: sala dei suoi, carta da parati a righe, credenza coi piatti, lampadario, foto di famiglia.
+// Davanti, con sc.tavola {x, w}: tavola apparecchiata con la pastasciutta (chi sta dietro si vede dalla vita in su).
+function pranzo(ctx, t) {
+  const { w, h } = MONDO, P0 = PAVIMENTO;
+  ctx.fillStyle = grad(ctx, 0, P0, [[0, '#2f5560'], [1, '#4b7d84']]); ctx.fillRect(0, 0, w, P0);
+  ctx.fillStyle = 'rgba(255,240,205,0.12)'; for (let x = 0; x < w; x += 110) ctx.fillRect(x, 0, 50, P0);
+  // foto di famiglia: la madre con lo stesso vestito a pois
+  for (const [x, y, ww, hh, c] of [[150, 520, 210, 260, '#e9b949'], [420, 600, 170, 170, '#f4ecdc'], [660, 500, 180, 230, '#c97a4a']]) {
+    riempi(ctx, r(x, y, ww, hh, 8), c, { ombra: 6, luce: 6, linea: 6 }); ctx.save(); ctx.clip(r(x + 20, y + 20, ww - 40, hh - 40, 4));
+    ctx.fillStyle = '#cfe3ee'; ctx.fillRect(x, y, ww, hh); ctx.fillStyle = '#d3202f'; ctx.beginPath(); ctx.ellipse(x + ww / 2, y + hh, ww * 0.3, hh * 0.38, 0, 0, 7); ctx.fill();
+    ctx.fillStyle = '#b98a5a'; ctx.beginPath(); ctx.arc(x + ww / 2, y + hh * 0.46, ww * 0.2, 0, 7); ctx.fill(); ctx.fillStyle = '#f3cba6'; ctx.beginPath(); ctx.arc(x + ww / 2, y + hh * 0.5, ww * 0.14, 0, 7); ctx.fill(); ctx.restore();
+  }
+  // credenza coi piatti e il vaso
+  riempi(ctx, r(930, 560, 420, P0 - 560, 14), '#7a4528', { ombra: 12, luce: 8, linea: 7 }); riempi(ctx, r(900, 530, 480, 44, 10), '#5a3020', { ombra: 6, luce: 6, linea: 6 });
+  riempi(ctx, r(966, 610, 348, 470, 8), '#3f2316', { ombra: 8, luce: 0, linea: 5 });
+  for (const yy of [830, 1064]) { riempi(ctx, r(960, yy, 360, 20, 4), '#9a5e38', { ombra: 4, luce: 4, linea: 4 });
+    for (let i = 0; i < 3; i++) { const c = new Path2D(); c.arc(1030 + i * 110, yy - 56, 50, 0, 7); riempi(ctx, c, '#f7efe0', { ombra: 6, luce: 4, linea: 5 }); ctx.strokeStyle = '#3a6ea8'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(1030 + i * 110, yy - 56, 33, 0, 7); ctx.stroke(); } }
+  for (const x of [962, 1150]) { riempi(ctx, r(x, 1130, 168, 450, 8), '#8a5232', { ombra: 8, luce: 6, linea: 5 }); ctx.fillStyle = '#f2c84b'; ctx.beginPath(); ctx.arc(x + (x < 1000 ? 144 : 24), 1340, 11, 0, 7); ctx.fill(); }
+  // lampadario a sospensione
+  ctx.strokeStyle = '#2a1612'; ctx.lineWidth = 7; ctx.beginPath(); ctx.moveTo(560, 0); ctx.lineTo(560, 230); ctx.stroke();
+  const lam = new Path2D(); lam.moveTo(510, 230); lam.lineTo(610, 230); lam.quadraticCurveTo(720, 270, 740, 380); lam.lineTo(380, 380); lam.quadraticCurveTo(400, 270, 510, 230); lam.closePath(); riempi(ctx, lam, '#e08a3a', { ombra: 9, luce: 9, linea: 6 });
+  fascio(ctx, 560, 380, 1200, 1250, 'rgba(255,220,150,A)', 0.27 + 0.02 * Math.sin(t * 2));
+  riempi(ctx, r(-20, P0 - 50, w + 40, 54, 4), '#f0e2c4', { ombra: 4, luce: 3, linea: 5 });
+  ctx.fillStyle = grad(ctx, P0, h, [[0, '#a5683e'], [1, '#5f3822']]); ctx.fillRect(0, P0, w, h - P0);
+  ctx.strokeStyle = 'rgba(50,20,10,0.3)'; ctx.lineWidth = 5; for (let y = P0 + 60; y < h; y += 80) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+}
+function tavola(ctx, x, w, t) {
+  const y = PAVIMENTO - 400;
+  for (const l of [-1, 1]) riempi(ctx, r(x + l * (w / 2 - 70) - 24, y + 80, 48, 400, 8), '#5a3020', { ombra: 6, luce: 5, linea: 6 });
+  const tv = new Path2D(); tv.moveTo(x - w / 2, y); tv.lineTo(x + w / 2, y); tv.lineTo(x + w / 2 + 26, y + 250);
+  for (let i = 0; i < 10; i++) tv.quadraticCurveTo(x + w / 2 + 26 - (i + 0.5) * (w + 52) / 10, y + 286, x + w / 2 + 26 - (i + 1) * (w + 52) / 10, y + 250);
+  tv.closePath(); riempi(ctx, tv, '#fbf4e6', { ombra: 12, luce: 5, linea: 6 });
+  ctx.save(); ctx.clip(tv); ctx.fillStyle = 'rgba(58,110,168,0.55)'; ctx.fillRect(x - w / 2 - 40, y + 196, w + 80, 16); ctx.fillRect(x - w / 2 - 40, y + 222, w + 80, 7); ctx.restore();
+  // zuppiera di spaghetti al centro, col fumo
+  ctx.save(); ctx.strokeStyle = 'rgba(255,255,255,0.5)'; ctx.lineWidth = 11; ctx.lineCap = 'round';
+  for (let i = 0; i < 3; i++) { const ox = x - 45 + i * 45, ph = t * 2 + i; ctx.beginPath(); ctx.moveTo(ox, y - 150); ctx.bezierCurveTo(ox + Math.sin(ph) * 22, y - 190, ox - Math.sin(ph) * 22, y - 220, ox + Math.sin(ph + 1) * 16, y - 255); ctx.stroke(); } ctx.restore();
+  const sp = new Path2D(); sp.moveTo(x - 120, y - 74); sp.bezierCurveTo(x - 100, y - 160, x + 100, y - 160, x + 120, y - 74); sp.closePath(); riempi(ctx, sp, '#f0c050', { ombra: 8, luce: 7, linea: 5 });
+  ctx.save(); ctx.clip(sp); ctx.strokeStyle = '#c98a24'; ctx.lineWidth = 5; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.arc(x - 90 + i * 23, y - 82 - (i % 3) * 12, 26, 0, 5); ctx.stroke(); } ctx.restore();
+  const su = new Path2D(); su.ellipse(x, y - 130, 58, 24, 0, 0, 7); riempi(ctx, su, '#c8232c', { ombra: 5, luce: 5, linea: 4 });
+  const zu = new Path2D(); zu.moveTo(x - 140, y - 80); zu.lineTo(x + 140, y - 80); zu.quadraticCurveTo(x + 120, y + 6, x + 50, y + 8); zu.lineTo(x - 50, y + 8); zu.quadraticCurveTo(x - 120, y + 6, x - 140, y - 80); zu.closePath(); riempi(ctx, zu, '#3a6ea8', { ombra: 9, luce: 8, linea: 6 });
+  for (const l of [-1, 1]) { const px = x + l * w * 0.34, c = new Path2D(); c.ellipse(px, y + 4, 92, 18, 0, 0, 7); riempi(ctx, c, '#ffffff', { ombra: 4, luce: 3, linea: 5 });
+    const g = new Path2D(); g.moveTo(px - l * 128 - 20, y - 86); g.lineTo(px - l * 128 + 20, y - 86); g.lineTo(px - l * 128 + 15, y + 4); g.lineTo(px - l * 128 - 15, y + 4); g.closePath(); ctx.save(); ctx.fillStyle = 'rgba(220,240,255,0.6)'; ctx.fill(g); ctx.strokeStyle = '#5a6a7a'; ctx.lineWidth = 4; ctx.stroke(g); ctx.restore(); }
+}
+// bagno dei suoi: piastrelle rosa, specchio tondo con le lampadine, lavandino, asciugamani, paperella
+function bagno(ctx, t) {
+  const { w, h } = MONDO, P0 = PAVIMENTO;
+  ctx.fillStyle = grad(ctx, 0, P0, [[0, '#7fc0c0'], [1, '#a9dcd6']]); ctx.fillRect(0, 0, w, P0);
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 5; for (let x = 0; x < w; x += 100) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, P0); ctx.stroke(); } for (let y = 40; y < P0; y += 100) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
+  riempi(ctx, r(850, 520, 420, 560, 210), '#f2c84b', { ombra: 8, luce: 7, linea: 7 }); ctx.save(); ctx.clip(r(878, 548, 364, 504, 182)); ctx.fillStyle = grad(ctx, 548, 1052, [[0, '#e6f5fa'], [1, '#a9cbd8']]); ctx.fillRect(878, 548, 364, 504);
+  ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.beginPath(); ctx.moveTo(900, 900); ctx.lineTo(1100, 560); ctx.lineTo(1170, 560); ctx.lineTo(960, 920); ctx.fill(); ctx.restore();
+  for (let i = 0; i < 5; i++) { ctx.save(); ctx.fillStyle = '#fff3c4'; ctx.shadowColor = '#ffd27a'; ctx.shadowBlur = 30; ctx.beginPath(); ctx.arc(880 + i * 90, 480, 24, 0, 7); ctx.fill(); ctx.restore(); }
+  riempi(ctx, r(1010, 1240, 100, 400, 20), '#f4f1ea', { ombra: 9, luce: 4, linea: 6 }); const l = new Path2D(); l.moveTo(830, 1160); l.lineTo(1290, 1160); l.quadraticCurveTo(1270, 1300, 1140, 1300); l.lineTo(980, 1300); l.quadraticCurveTo(850, 1300, 830, 1160); l.closePath(); riempi(ctx, l, '#ffffff', { ombra: 10, luce: 5, linea: 6 });
+  riempi(ctx, r(1046, 1080, 26, 84, 10), '#c9ced6', { ombra: 4, luce: 5, linea: 5 }); riempi(ctx, r(980, 1080, 90, 24, 12), '#c9ced6', { ombra: 4, luce: 5, linea: 5 });
+  const pa = new Path2D(); pa.ellipse(1200, 1136, 40, 26, 0, 0, 7); riempi(ctx, pa, '#ffd23f', { ombra: 5, luce: 5, linea: 5 }); const te = new Path2D(); te.arc(1176, 1100, 22, 0, 7); riempi(ctx, te, '#ffd23f', { ombra: 4, luce: 4, linea: 5 }); ctx.fillStyle = '#e8762a'; ctx.fillRect(1144, 1100, 16, 10);
+  // scaffale con i flaconi, asciugamani appesi
+  riempi(ctx, r(90, 720, 330, 24, 6), '#8a5a34', { ombra: 4, luce: 4, linea: 5 }); ['#e0476e', '#2f7a4a', '#f4ecdc', '#3a6ea8'].forEach((c, i) => { riempi(ctx, r(110 + i * 76, 610 - (i % 2) * 30, 52, 108 + (i % 2) * 30, 10), c, { ombra: 5, luce: 6, linea: 5 }); });
+  riempi(ctx, r(80, 860, 350, 18, 8), '#c9ced6', { ombra: 3, luce: 4, linea: 4 }); riempi(ctx, r(110, 868, 130, 330, 8), '#d3202f', { ombra: 8, luce: 6, linea: 6 }); riempi(ctx, r(262, 868, 130, 270, 8), '#f4ecdc', { ombra: 8, luce: 5, linea: 6 });
+  ctx.fillStyle = '#e9dcc4'; ctx.fillRect(0, P0, w, h - P0); for (let q = 0; q < 8; q++) for (let c = 0; c < 14; c++) if ((q + c) % 2) { ctx.fillStyle = '#5a9a98'; ctx.fillRect(c * 100, P0 + q * 70, 100, 70); }
+  const ta = new Path2D(); ta.ellipse(560, P0 + 96, 330, 62, 0, 0, 7); riempi(ctx, ta, '#f7f0e4', { ombra: 9, luce: 5, linea: 6 });
+  void t;
+}
+export const FONDALI = { istituti, officina, matrimonio, negozio, licei, classico, scientifico, ufficio, ascensore, areacaffe, pista, aula, aulasupplente, corridoio, festacasa, festamezza, pianerottolo, pranzo, bagno, giuria, laboratorio, salotto, piazza, vigilia, strada, cameretta, camerettamattina, bar, supermercato };
 export function fondale(ctx, nome, t) { (FONDALI[nome] || laboratorio)(ctx, t); }
 export function davanti(ctx, nome, t, sc = {}) {
+  if (nome === 'pianerottolo') portaCasa(ctx, t);
+  if (sc.banchi) banchi(ctx, sc.banchi);
+  if (sc.scrivanie) scrivanie(ctx, sc.scrivanie, t);
+  if (nome === 'pranzo' && sc.tavola) tavola(ctx, sc.tavola.x ?? 700, sc.tavola.w ?? 1000, t);
   if (nome === 'giuria' && sc.tavolo !== false) tavoloGiuria(ctx);
   if ((nome === 'salotto' || nome === 'vigilia') && sc.buffet) buffet(ctx, sc.buffet.x ?? 700, sc.buffet.w, t);
+  if (nome === 'bar' && sc.bancone) banconeBar(ctx, sc.bancone.x ?? 700, sc.bancone.w, t);
+  if (nome === 'bar' && sc.tavolino) tavolinoAlto(ctx, sc.tavolino.x ?? 700, t);
+  if (nome === 'bar' && sc.sgabelli) sc.sgabelli.forEach((x) => sgabello(ctx, x));
+  if (nome === 'supermercato' && sc.cassa) cassaSuper(ctx, sc.cassa.x ?? 700, sc.cassa.w, t);
+  if (nome === 'supermercato' && sc.panettoni) panettoni(ctx, sc.panettoni.x ?? 700);
   if (nome === 'laboratorio' && sc.scrivania) scrivania(ctx, sc.scrivania.x ?? 700, sc.scrivania.y ?? PAVIMENTO - 330, sc.scrivania.w);
 }
 
@@ -750,12 +1063,29 @@ function lente(ctx, o, t) {
   }
 }
 
-export const OGGETTI = { monitor, cartello, busta, fuochi, lente, pacco, etichetta, maglioni, scarpe, piede };
+export // polaroid con due persone in posa: {tipo:'polaroid', x, y, s, a: vesti (con chi), b: vesti, testo}
+function polaroid(ctx, o, t, P) {
+  const s = o.s || 1;
+  ctx.save(); ctx.translate(o.x, o.y); ctx.scale(s, s); ctx.rotate(-0.04 + Math.sin(t * 2) * 0.008);
+  riempi(ctx, r(-330, -390, 660, 780, 10), '#fffaf0', { ombra: 10, luce: 4, linea: 7 });
+  ctx.save(); ctx.clip(r(-290, -350, 580, 570, 4)); ctx.fillStyle = grad(ctx, -350, 220, [[0, '#ffd58a'], [1, '#e8965a']]); ctx.fillRect(-290, -350, 580, 570);
+  P(ctx, -138, 640, 0.92, o.a, { t: 0.5, posa: 'fermo', espr: 'deluso' }); P(ctx, 138, 640, 0.92, o.b, { t: 0.5, posa: 'fermo', espr: 'felice' });
+  const k = Math.max(0, 1 - t / 0.5); if (k > 0) { ctx.fillStyle = `rgba(255,255,255,${k})`; ctx.fillRect(-290, -350, 580, 570); } ctx.restore();
+  ctx.strokeStyle = '#4a1f18'; ctx.lineWidth = 5; ctx.strokeRect(-290, -350, 580, 570);
+  ctx.fillStyle = '#7a2440'; ctx.font = 'italic 900 76px "DejaVu Serif", Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.testo || 'Le gemelle', 0, 306);
+  ctx.restore();
+}
+const OGGETTI = { felpasola, macchinetta, telefono, lenticchie, polaroid, monitor, cartello, busta, fuochi, lente, pacco, etichetta, maglioni, scarpe, piede };
 export function oggetto(ctx, o, t, P) { const f = OGGETTI[o.tipo]; if (f) f(ctx, o, t, P); }
 // scatola dell'oggetto nel mondo (per la camera dettaglio)
 export function scatolaOggetto(o) {
   const s = o.s || 1;
+  if (o.tipo === 'felpasola') return { x: o.x, y: o.y - 330 * s, w: 480 * s, h: 700 * s };
+  if (o.tipo === 'macchinetta') return { x: o.x, y: o.y - 540 * s, w: 520 * s, h: 1090 * s };
+  if (o.tipo === 'telefono') return { x: o.x, y: o.y, w: 620 * s, h: 1060 * s };
+  if (o.tipo === 'lenticchie') return { x: o.x, y: o.y - 220 * s, w: 620 * s, h: 500 * s };
   if (o.tipo === 'monitor') return { x: o.x, y: o.y, w: 680 * s, h: 560 * s };
+  if (o.tipo === 'polaroid') return { x: o.x, y: o.y, w: 680 * s, h: 800 * s };
   if (o.tipo === 'busta') return { x: o.x, y: o.y - 20 * s, w: 380 * s, h: 320 * s };
   if (o.tipo === 'lente') return { x: o.x + 30 * s, y: o.y + 40 * s, w: 760 * s, h: 900 * s };
   if (o.tipo === 'pacco') return { x: o.x + 60 * s, y: o.y - 200 * s, w: 620 * s, h: 560 * s };

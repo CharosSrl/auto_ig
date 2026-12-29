@@ -136,7 +136,15 @@ def manda(cartella: Path, post=requests.post) -> dict:
     cap = _call("sendMessage", {"chat_id": chat, "text": testo_caption(caption), "parse_mode": "HTML",
                                 "reply_parameters": json.dumps({"message_id": msg["message_id"]}),
                                 "reply_markup": json.dumps(tastiera(caption))}, token=token, post=post)
-    return {"video": msg["message_id"], "caption": cap["message_id"]}
+    ris = {"video": msg["message_id"], "caption": cap["message_id"]}
+    commento = str((data.get("pubblicazione") or {}).get("commento") or "").strip()
+    if commento:                      # la frase da fissare in alto nei commenti (Antonio, 2026-12-28)
+        dati = {"chat_id": chat, "text": f"📌 Commento da fissare:\n\n<pre>{html.escape(commento)}</pre>", "parse_mode": "HTML",
+                "reply_parameters": json.dumps({"message_id": msg["message_id"]})}
+        if len(commento) <= MAX_COPIA:
+            dati["reply_markup"] = json.dumps({"inline_keyboard": [[{"text": "📋 Copia commento", "copy_text": {"text": commento}}]]})
+        ris["commento"] = _call("sendMessage", dati, token=token, post=post)["message_id"]
+    return ris
 
 
 def manda_audio(files: list[Path], testo: str = "", post=requests.post) -> list[int]:

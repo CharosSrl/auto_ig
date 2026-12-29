@@ -21,6 +21,31 @@ Altri dati utili:
 - Salvataggi e follow sono a zero su tutti e quattro i reel.
 - Il pubblico ha la stessa età in tutti e quattro: 13-17 anni ≈ 25%, sotto i 25 anni ≈ 60%.
 
+## Insights degli ultimi 10 reel (26 dicembre 2026, report di Muse/Meta mandato da Antonio)
+
+Rilevati il 26/12 alle 02:16, con età diverse. Skip = chi salta nei primi 3 secondi. Shares e curva di visione non disponibili.
+
+| Reel | Uscita | Durata | Views | Skip | Visione media | Like | Salvataggi | Repost | Follow |
+|---|---|---|---|---|---|---|---|---|---|
+| Scuola nuova | 24/12 20:58 | 35 s | **16.589** | 25,3% | 24 s (69%) | 493 | 33 | 11 | 3 |
+| Primo appuntamento al bar | 22/12 21:12 | 35 s | **12.089** | 23,1% | 25 s (71%) | 127 | 8 | 0 | 4 |
+| Cena dai suoi | 23/12 20:13 | 40 s | 3.240 | 27,3% | 23 s (57%) | 79 | 5 | 0 | 1 |
+| Festa di Capodanno | 24/12 11:31 | 39 s | 3.205 | 29,0% | 21 s (54%) | 63 | 1 | 1 | 1 |
+| Metti in pausa | 22/12 11:57 | 8 s | 1.895 | 58,6% | 6 s (75%) | 24 | 0 | 0 | 0 |
+| Pista di pattinaggio (uscita da 12 ore) | 25/12 14:24 | 39 s | 1.625 | 34,0% | 16 s (41%) | 24 | 1 | 0 | 0 |
+| Ex in fila, pigiama | 23/12 14:50 | 36 s | 1.582 | 28,6% | 18 s (50%) | 25 | 0 | 0 | 0 |
+| Tre vetrine sull'app | 21/12 22:50 | 23-26 s | 164-250 | 58-95% | 3-7 s | 2-4 | 1 | 0 | 0 |
+
+- **Dato:** nelle 6 storie, meno skip e più visione vanno insieme a più views. Pochi casi: segnale, non prova.
+- **Dato:** 36 follower, 9 follow e 6 commenti in tutto; il "mandalo a…" non produce commenti.
+- **Ipotesi di Muse:** vince lo scambio d'identità. Non regge da sola: al bar non c'è, in "cena dai suoi" c'è (il padre
+  la scambia per la moglie) e si è fermata a 3.240.
+- **Ipotesi di Claude, da provare:** i due forti hanno lo stesso gancio, "entri in un posto vestita troppo elegante e
+  TUTTI reagiscono insieme" (si girano / si alzano in piedi). Nessuno degli altri ce l'ha.
+- **Confusi col resto:** i due forti durano 35 s e sono usciti verso le 21.
+- **Obiettivi interni:** skip sotto il 26%, visione media sopra il 65%, letti a 24 e 48 ore.
+- **Nota mandata da Antonio insieme al report:** "Raggi di luce provenienti da una qualsiasi fonte luminosa funziona".
+
 ## Le regole
 
 1. **Vince il tempo di visione.** Il quiz sui jeans non è piaciuto di più: i like per view sono uguali agli altri.

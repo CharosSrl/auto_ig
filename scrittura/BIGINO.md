@@ -8,7 +8,8 @@ cambia qualcosa qui sotto, si aggiorna anche questo bigino.
 
 ## Il giro (tutto il meccanico lo fa `auto_ig/reel.py`)
 
-0. **Prima si chiede ad Antonio** (2026-12-19): resa 2D/3D, formato, filone e look, con `AskUserQuestion`; solo quello che la richiesta non dice già.
+0. **Leggi "In breve" in `findings/LEGGIMI.md`** (Antonio 2026-12-28): i numeri veri dei nostri reel; tema e formato partono da lì.
+   **Poi si chiede ad Antonio** (2026-12-19): resa 2D/3D, formato, filone e look, con `AskUserQuestion`; solo quello che la richiesta non dice già.
 1. Scegli il tema (se Antonio non lo dà) sullo scopo "impara a vestirti", diverso dagli ultimi reel, poi
    `python -m auto_ig.reel nuovo "<tema>"` → cartella con lo scheletro, catalogo 3D, set degli ultimi reel.
    Opzioni: `--formato quiz` (solo se Antonio lo chiede), `--data`. Il listone delle idee non c'è più (2026-12-09).
@@ -37,6 +38,11 @@ divertente, però questo è il messaggio di fondo."
 - Filoni: scena inventata di **brutta figura** perché vestito male (lavoro, colloquio, appuntamento, matrimonio,
   funerale, palestra); **caso reale** di gente vestita male e figuraccia (fonte vera); **curiosità sugli abbinamenti**
   (colori, proporzioni, cosa va con cosa e perché).
+- **Regola di base della storia** (Antonio 2026-12-24: "la protagonista si deve trovare sempre in una situazione in cui
+  inizialmente è vestita male per quel posto e poi ci sarebbe stato un outfit più adatto"): 1) lei arriva con l'outfit
+  sbagliato per QUEL posto; 2) l'outfit le crea guai concreti; 3) si vede addosso a lei l'outfit giusto per lo stesso posto,
+  capo per capo. Chi si comporta male (lui, l'amica) aggiunge indignazione, ma non sostituisce mai l'errore di outfit.
+  È il ponte verso l'app: Antonio inserirà più avanti una CTA per installarla. Finché non dice di metterla, niente CTA.
 - La morale che chiude divide e insegna: chi guarda capisce che vestirsi bene si impara e si chiede se lui lo sa fare.
 - Niente CTA, niente nome dell'app nel video: il ponte verso Cintre è il tema.
 - Le idee "tu" su scienza e soldi (sotto) valgono solo se portano a questo messaggio.
@@ -137,6 +143,14 @@ che passa tutti e quattro i punti:
 - Filone `errore-tu`: può aprire con la domanda d'accusa "Stai ancora…?" (vedi "I due filoni"). Altrimenti
   apre **sulla scena nel momento peggiore o più strano**: l'effetto senza la causa ("È caduta davanti a un camion,
   il camion le passa sopra, e lei si rialza senza un graffio"). Mai un riassunto, mai "perché / ecco come / il motivo".
+- **Urgenza + situazione in due parole** (Antonio 2026-12-23: "in 2 parole ha detto cosa vedranno in tutto il video"; non per
+  forza "cazzo": anche "aiuto" o parole "takete", dai suoni secchi t/k/p): botta ("Panico", "Aiuto", una parolaccia) +
+  situazione che tutti conoscono ("cena dai suoi", "primo appuntamento") + guaio. La botta cambia a ogni reel.
+- **Vita vissuta + qualcuno con cui prendersela** (Antonio 2026-12-24, dopo il flop di "cena dai suoi": agli adolescenti
+  interessano "situazioni che si possono trovare tutti i giorni, di vita comune, vissuta"): la situazione deve essere già
+  capitata a chi guarda o a un'amica (uscita, appuntamento, serata, scuola), mai una coincidenza da barzelletta (la suocera
+  con lo stesso vestito). E uno dei due si comporta male, così chi guarda si schiera: sul reel del bar una ragazza ha
+  commentato indignata contro lui che l'ha portata in un posto senza sedie. Test: "di chi è la colpa?" ha due risposte.
 - Una frase d'un fiato, ≤ 14 parole (meglio 12), le prime 2-3 parole sono già il colpo, mai un anno per primo.
   Concreto: chi, dove, un oggetto che i ragazzi hanno. Il "tu" è sempre una persona nella scena, mai l'azienda.
 - **Niente doppio senso, per ora** (Antonio 2026-12-08: "per il momento leva il doppio senso all'inizio perché a
@@ -184,6 +198,10 @@ che passa tutti e quattro i punti:
 `pronuncia`, `autocontrollo` ({letto_ad_alta_voce: true, lo_racconterei_a_un_amico: quale oggetto quotidiano
 richiama, storia_in_fila}).
 Battuta: `{ruolo, tono, voce, capisce, schermo (≤ 7 parole), evidenzia, fatto, scheda: {scena3d: {...}}}`.
+**Commento da fissare** (Antonio 2026-12-28, in ogni reel): campo `commento`, una frase piccolissima scritta come un
+adolescente (minuscolo, zero tono da pubblicità) che nomina l'app **Cintre Virtual Wardrobe** e si lega al video, sempre
+diversa. Es.: "io mi vesto con l'app cintre virtual wardrobe e almeno non esco uguale agli altri 😭". `telegram manda` lo
+manda da solo in un messaggio a parte. Si pubblica dal profilo della pagina. Resta fuori dal video: lì niente CTA.
 Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" con i dettagli, la CTA con il motivo
 ("ogni giorno una curiosità di moda"), 3-5 hashtag con #cintre.
 
@@ -220,6 +238,10 @@ Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" co
 - **Il dettaglio cerchiato** che si illumina (`fai: cerchia`), con una camera `dettaglio` sulla lavagna.
 - **Reazioni corali**: 2-3 persone diverse in primo piano con `espr: lacrime | seria | schifata | sorpresa`.
 - **L'ultima battuta torna nel set del gancio** (loop). Gli avvisi "scena povera" vanno sistemati.
+- **Luce d'atmosfera nel 2D** (Antonio 2026-12-24: il bar piaceva per "la scena un po' soffusa, lo sbrilluccichio, le
+  bollicine, il neon che si spegne e si accende"; pianerottolo, sala e bagno dei suoi erano piatti): ogni set ha fondo scuro o
+  soffuso, una luce colorata protagonista che vive (neon, lucine, candela, fari), un alone caldo sui personaggi, qualcosa che
+  luccica (paillettes, bicchieri) e un piccolo movimento continuo. La luce si vede già nel fotogramma 0. Mai pareti a tinta piatta.
 - **Sottotitoli in basso** (71-82 %): la scena usa tutta la fascia 13-70 %, niente metà schermo vuota.
 
 ## Il presentatore: la Felpa — TOLTA per sempre dal 2026-12-15 (Antonio: "rimuoviamo anche il robot… per sempre")

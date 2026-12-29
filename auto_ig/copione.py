@@ -506,6 +506,12 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
                         re.search(rf"(?<![\w']){re.escape(v)}\s*[.!?…;]", vl):
                     errs.append(f"battuta {i}: '{v}' lasciato a metà: {v} cosa? Completa la frase "
                                 "(15-frasi-chiare, regola 4)")
+    # commento da fissare in alto (Antonio, 2026-12-28): una frase piccolissima, da adolescente, che nomina l'app
+    com = (c.get("commento") or "").strip()
+    if not com:
+        av.append("manca 'commento': la frase da fissare in alto, scritta come un adolescente, con l'app Cintre")
+    elif len(com) > 120 or "cintre" not in com.lower():
+        av.append("commento da fissare: massimo 120 caratteri e deve nominare Cintre")
     # caption (06)
     if not c["caption"].strip():
         errs.append("caption vuota (06-cta-e-caption)")
@@ -549,6 +555,8 @@ def in_richiesta(c: dict, data: dict) -> dict:
     d["copione"] = righe
     d["cta"] = c.get("cta") or d.get("cta", "")
     pub = dict(d.get("pubblicazione") or {})
+    if c.get("commento"):
+        pub["commento"] = c["commento"]
     if c.get("caption"):
         pub["caption"] = c["caption"]
     d["pubblicazione"] = pub
@@ -619,6 +627,7 @@ MODELLO = {
                 {"ruolo": "risposta", "voce": "", "capisce": "", "schermo": "", "fatto": 0, "scheda": {"tipo": "confronto"}}],
     "cta": "",
     "caption": "",
+    "commento": "",
     "pronuncia": {},
     "autocontrollo": {"letto_ad_alta_voce": False, "lo_racconterei_a_un_amico": "",
                       "storia_in_fila": "la storia in ordine, 2-4 frasi semplici, senza trucchi (15-frasi-chiare)"},

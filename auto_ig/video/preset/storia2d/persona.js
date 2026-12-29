@@ -9,6 +9,8 @@
 //              cravatta, economica (sembra più economica: colore spento e taglio largo, ma pulita e intera,
 //              come nello studio di Princeton), sciupata (in più pallini, pieghe e collo sformato),
 //              sotto: 'jeans'|'chino'|'tuta', colSotto, scarpe: 'sneaker'|'derby'|'elegante', colScarpe, occhiali,
+//              cappotto: colore (lungo, sopra a tutto), aperto: true, sciarpa: colore, pigiama: true (righe sul capo e sui pantaloni),
+//              tutalavoro: true (con camicia e chino dello stesso colore), unto (0-1), papillon: colore, tasche: true, strappi: true (jeans), macchiefinte: true (tecnico.js),
 //              nuove (scarpe appena comprate: brillano), scalzo (solo calzini, colCalze), inMano: 'scarpe' (le scarpe
 //              appese alla mano destra), dolore (0-1: fitte rosse ai piedi) }
 //     stato = { posa, espr, t (secondi, per respiro e battito), passo (fase camminata), sguardo: [dx, dy] }
@@ -17,7 +19,10 @@
 //        zoppica (un piede alzato, braccia larghe per stare in equilibrio, il corpo che dondola)
 // Effetti in def: sudato (0-1: gocce e macchie scure sulla maglia), trema (0-1: brividi), fiato (nuvolette di vapore)
 // Espressioni: neutra, felice, sorpresa, imbarazzo, sicuro, deluso, schifata, seria, dubbio
+import { pattino, telefonoCheFilma } from './ghiaccio.js';
+import { tutaLavoro, bandeGambe, unto, untoViso, papillon, tascheLavoro, strappiGambe } from './tecnico.js';
 import { toni } from '../stile2d.js';
+import { lei } from './lei.js';
 
 export const PELLI = ['#f6d3b8', '#eab894', '#d39a6f', '#a96f48', '#6e4429'];
 const LUCE = { x: -1, y: -1 };
@@ -38,7 +43,7 @@ export const lineaDi = (c) => (toni(c) || { linea: '#1d1020' }).linea;
 export const ombraDi = (c) => (toni(c) || { ombra: c }).ombra;
 
 // capsula da a a b con raggi r1, r2 (braccia, gambe)
-function capsula(a, b, r1, r2 = r1) {
+export function capsula(a, b, r1, r2 = r1) {
   const p = new Path2D(), ang = Math.atan2(b[1] - a[1], b[0] - a[0]);
   p.arc(a[0], a[1], r1, ang + Math.PI / 2, ang - Math.PI / 2);
   p.arc(b[0], b[1], r2, ang - Math.PI / 2, ang + Math.PI / 2);
@@ -53,6 +58,7 @@ const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 // Le spalle sono a (±118, -690). Le mani "dentro" (conserte) passano davanti al busto.
 const SPALLA = 118, Y_SPALLA = -688;
 const POSE = {
+  reggi:     { s: { g: [-150, -500], m: [-92, -478] }, d: { g: [150, -500], m: [92, -478] }, davanti: true },   // regge un vassoio con due mani
   fermo:     { s: { g: [-150, -520], m: [-158, -372] }, d: { g: [150, -520], m: [158, -372] } },
   cammina:   { s: { g: [-150, -522], m: [-150, -376] }, d: { g: [150, -522], m: [150, -376] } },
   indica:    { s: { g: [-150, -520], m: [-160, -374] }, d: { g: [258, -640], m: [400, -700], dito: true } },
@@ -70,7 +76,7 @@ const POSE = {
 };
 export const NOMI_POSE = Object.keys(POSE);
 
-function braccia(posa, k, posa2) {
+export function braccia(posa, k, posa2) {
   const A = POSE[posa] || POSE.fermo, B = posa2 ? (POSE[posa2] || POSE.fermo) : null;
   if (!B) return A;
   const mix = (a, b) => ({ ...(k < 0.5 ? a : b), g: lerpP(a.g, b.g, k), m: lerpP(a.m, b.m, k) });
@@ -119,6 +125,7 @@ function gamba(lato, sotto, col, k, passo, alza = 0) {
 
 function scarpa(ctx, x, y, lato, tipo, col, def = {}, t = 0) {
   if (def.scalzo) return calzino(ctx, x, y, lato, def.colCalze || '#2b2f3a', def.dolore || 0, t);
+  if (tipo === 'pattini') return pattino(ctx, x, y - 8, lato, '#3a3a52');
   if (tipo === 'elegante') return elegante(ctx, x, y, lato, col, def.nuove, t, def.dolore || 0);
   const p = new Path2D();
   // vista di 3/4 da davanti: punta che va un po' in fuori
@@ -314,6 +321,7 @@ function pantaloni(ctx, def, k, passo, alza = 0, t = 0) {
   const gs = gamba(-1, def.sotto, col, k, passo), gd = gamba(1, def.sotto, col, k, passo, alza);
   for (const g of [gs, gd]) {
     riempi(ctx, g.p, col, { ombra: 10, luce: 7, linea: 6 });
+    if (def.pigiama) righePigiama(ctx, g.p);
     if (def.sotto === 'jeans') {    // cucitura laterale gialla
       ctx.save(); ctx.clip(g.p); ctx.setLineDash([10, 9]); ctx.strokeStyle = 'rgba(233,180,76,0.7)'; ctx.lineWidth = 3.5;
       ctx.beginPath(); ctx.moveTo(g.piede[0] + (g.piede[0] > 0 ? 34 : -34), g.piede[1] - 4); ctx.lineTo(g.piede[0] + (g.piede[0] > 0 ? 40 : -40), -400); ctx.stroke(); ctx.restore();
@@ -497,7 +505,7 @@ function colletto(ctx, def, col, y0) {
 }
 
 // --- testa ---------------------------------------------------------------------------------------------
-const ESPR = {
+export const ESPR = {
   neutra:    { ciglia: [0, 0], bocca: 'linea', lid: 0, occhi: 1 },
   felice:    { ciglia: [-6, -6], bocca: 'sorriso', lid: 0.1, occhi: 1 },
   sorpresa:  { ciglia: [-22, -22], bocca: 'o', lid: -0.15, occhi: 1.18 },
@@ -596,7 +604,7 @@ function testa(ctx, def, st, sp) {
   capelliDavanti(ctx, def.capelli || 'corto', capCol, cx, cy, R);
 }
 
-function bocca(ctx, x, y, tipo, pelle) {
+export function bocca(ctx, x, y, tipo, pelle) {
   const L = '#3a1418';
   ctx.save(); ctx.lineCap = 'round'; ctx.lineJoin = 'round'; ctx.strokeStyle = L; ctx.lineWidth = 7;
   if (tipo === 'sorriso' || tipo === 'o') {
@@ -650,8 +658,42 @@ function capelliDavanti(ctx, tipo, col, cx, cy, R) {
   ctx.beginPath(); ctx.arc(cx - 10, cy - 10, R + 4, Math.PI * 1.18, Math.PI * 1.42); ctx.stroke(); ctx.restore();
 }
 
+// cappotto lungo sopra i vestiti (def.cappotto = colore, def.aperto = si vede cosa c'è sotto), sciarpa, righe del pigiama
+function cappottoDietro(ctx, col, sp) {
+  const p = new Path2D(); p.moveTo(-120, Y_SPALLA + sp); p.lineTo(120, Y_SPALLA + sp); p.lineTo(158, -150); p.lineTo(-158, -150); p.closePath();
+  riempi(ctx, p, ombraDi(col), { ombra: 6, luce: 0, linea: 6 });
+}
+function cappotto(ctx, def, sp) {
+  const col = def.cappotto, y0 = Y_SPALLA + sp, ap = def.aperto ? 1 : 0;
+  for (const l of [1, -1]) {
+    const in0 = l * 44, inV = ap ? l * 62 : l * 30, inB = ap ? l * 84 : l * -8, p = new Path2D();
+    p.moveTo(in0, y0 - 34); p.bezierCurveTo(l * 90, y0 - 32, l * 136, y0 - 22, l * 142, y0 + 22);
+    p.bezierCurveTo(l * 148, y0 + 120, l * 128, -500, l * 132, -400); p.quadraticCurveTo(l * 150, -280, l * 166, -140);
+    p.quadraticCurveTo(l * 90, -126, inB, -132); p.lineTo(ap ? l * 70 : l * -6, -470); p.lineTo(inV, y0 + 60); p.closePath();
+    riempi(ctx, p, col, { ombra: 13, luce: 10, linea: 6 });
+    const r = new Path2D(); r.moveTo(l * 42, y0 - 36); r.lineTo(l * 104, y0 + 6); r.lineTo(l * 84, y0 + 44); r.lineTo(l * 108, y0 + 58); r.lineTo(ap ? l * 72 : l * 4, -480); r.lineTo(inV, y0 + 60); r.closePath();
+    riempi(ctx, r, col, { ombra: 6, luce: 10, linea: 5 });
+    ctx.save(); ctx.strokeStyle = lineaDi(col); ctx.lineWidth = 6; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(l * 92, -392); ctx.lineTo(l * 126, -350); ctx.stroke(); ctx.restore();
+  }
+  if (!ap) for (const y of [-450, -370]) for (const x of [-34, 24]) { const b = new Path2D(); b.arc(x, y, 11, 0, 7); riempi(ctx, b, '#2a1a1e', { ombra: 3, luce: 3, linea: 3 }); }
+}
+function sciarpa(ctx, col, sp, t) {
+  const y0 = Y_SPALLA + sp, w = Math.sin(t * 1.8) * 6, c = new Path2D();
+  c.moveTo(22, y0); c.lineTo(84, y0 - 4); c.quadraticCurveTo(96 + w, y0 + 110, 88 + w, y0 + 236); c.lineTo(28 + w, y0 + 240); c.quadraticCurveTo(36, y0 + 110, 22, y0); c.closePath();
+  riempi(ctx, c, col, { ombra: 9, luce: 7, linea: 5.5 });
+  ctx.save(); ctx.clip(c); ctx.fillStyle = 'rgba(255,240,210,0.75)'; for (const y of [150, 176]) ctx.fillRect(0, y0 + y, 130, 11); ctx.restore();
+  ctx.save(); ctx.strokeStyle = lineaDi(col); ctx.lineWidth = 5; for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(34 + i * 12 + w, y0 + 238); ctx.lineTo(34 + i * 12 + w * 1.5, y0 + 262); ctx.stroke(); } ctx.restore();
+  const g = new Path2D(); g.moveTo(-98, y0 - 40); g.quadraticCurveTo(0, y0 + 10, 98, y0 - 40); g.quadraticCurveTo(112, y0 + 6, 88, y0 + 26); g.quadraticCurveTo(0, y0 + 72, -88, y0 + 26); g.quadraticCurveTo(-112, y0 + 6, -98, y0 - 40); g.closePath();
+  riempi(ctx, g, col, { ombra: 10, luce: 8, linea: 6 });
+  ctx.save(); ctx.strokeStyle = ombraDi(col); ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(-82, y0 - 6); ctx.quadraticCurveTo(0, y0 + 40, 82, y0 - 6); ctx.stroke(); ctx.restore();
+}
+function righePigiama(ctx, p, passo = 30) {   // righe larghe e orsetti-pallino: si capisce che è un pigiama
+  ctx.save(); ctx.clip(p); ctx.fillStyle = 'rgba(255,255,255,0.75)'; for (let x = -210; x < 210; x += passo) ctx.fillRect(x, -760, 10, 740); ctx.restore();
+}
+
 // --- la persona intera ------------------------------------------------------------------------------
 export function persona(ctx, x, y, s, def = {}, st = {}) {
+  if (def.corpo === 'lei') return lei(ctx, x, y, s, def, st);   // la protagonista fissa (lei.js)
   const t = st.t || 0, posa = st.posa || 'fermo';
   const camm = posa === 'cammina' ? 1 : 0, passo = st.passo ?? t * 7;
   const balla = posa === 'balla' && !st.posa2;
@@ -676,19 +718,32 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   const sopra = def.sopra || 'tshirt';
   let col = def.colSopra || { maglione: '#2f5d4a', felpa: '#6f7480', tshirt: '#d8453b', camicia: '#f3f4f7', giacca: '#2c3550', polo: '#2f6f5e' }[sopra];
   if (def.sciupata || def.economica) col = spento(col, 0.3);
+  const manica = def.cappotto ? 'giacca' : sopra, colM = def.cappotto || col;
   // braccia dietro al busto (pose normali: le braccia stanno ai lati, disegnate prima del busto se non "davanti")
   const dietro = (lato) => !(B.davanti || (lato > 0 && B.davantiD));
+  if (def.cappotto) cappottoDietro(ctx, def.cappotto, sp);
   pantaloni(ctx, def, camm, passo, zop ? 0.55 + 0.2 * Math.sin(t * 4.5) : 0, t);
   if (B.d.paletta) paletta(ctx, B.d.m, st.voto, st.k ?? 1);
-  for (const l of [-1, 1]) if (dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, sopra, col, pelle, sp, def.sciupata, def.enorme || 0);
+  for (const l of [-1, 1]) if (dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, manica, colM, pelle, sp, def.sciupata, def.enorme || 0);
   capelliDietro(ctx, def, sp);
   const M = maglia(ctx, def, sp);
+  if (def.pigiama) righePigiama(ctx, M.B.p);
+  if (def.tutalavoro) { bandeGambe(ctx); tutaLavoro(ctx, M.B, M.col, t); }
+  if (def.tasche) tascheLavoro(ctx, M.col);
+  if (def.strappi) strappiGambe(ctx, pelle);
+  if (def.macchiefinte) unto(ctx, M.B, 1);
+  if (def.unto) unto(ctx, M.B, def.unto);
   if (def.sudato) macchieSudore(ctx, M.B, def.sudato);
   colletto(ctx, def, M.col, M.B.y0);
+  if (def.cappotto) cappotto(ctx, def, sp);
   testa(ctx, def, st, sp);
+  if (def.unto) { ctx.save(); ctx.translate(0, sp * 0.6); untoViso(ctx); ctx.restore(); }
+  if (def.papillon) papillon(ctx, M.B.y0, def.papillon);
+  if (def.sciarpa) sciarpa(ctx, def.sciarpa, sp, t);
   if (def.sudato) gocce(ctx, t, def.sudato);
   if (def.fiato) fiato(ctx, t);
-  for (const l of [-1, 1]) if (!dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, sopra, col, pelle, sp, def.sciupata, def.enorme || 0);
+  for (const l of [-1, 1]) if (!dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, manica, colM, pelle, sp, def.sciupata, def.enorme || 0);
+  if (def.inMano === 'telefono') telefonoCheFilma(ctx, B.d.m, t);
   if (def.inMano === 'scarpe') {   // le due scarpe appese per il tallone alla mano destra, che dondolano
     const m = B.d.m, sw = Math.sin(t * 3.2) * 0.12;
     scarpaLato(ctx, m[0] - 26, m[1] + 6, 0.85, { col: def.colScarpe || '#24202b', rot: 0.35 + sw, t });
@@ -714,14 +769,14 @@ function gocce(ctx, t, k) {   // gocce di sudore che scendono dalla fronte
   }
   ctx.restore();
 }
-function fiato(ctx, t) {      // nuvolette di vapore dalla bocca: fa un freddo cane
+export function fiato(ctx, t) {      // nuvolette di vapore dalla bocca: fa un freddo cane
   ctx.save();
   for (let i = 0; i < 3; i++) {
     const u = (t * 0.7 + i / 3) % 1;
     ctx.globalAlpha = 0.85 * Math.sin(u * Math.PI);
     ctx.fillStyle = '#eef6ff';
     const x = 70 + u * 170, y = -790 - u * 70, r0 = 18 + u * 46;
-    ctx.beginPath(); ctx.arc(x, y, r0, 0, 7); ctx.arc(x + r0 * 0.8, y - r0 * 0.3, r0 * 0.7, 0, 7); ctx.arc(x - r0 * 0.6, y - r0 * 0.4, r0 * 0.6, 0, 7); ctx.fill();
+    ctx.beginPath(); for (const [dx, dy, k] of [[0, 0, 1], [0.8, -0.3, 0.7], [-0.6, -0.4, 0.6]]) { ctx.moveTo(x + r0 * (dx + k), y + r0 * dy); ctx.arc(x + r0 * dx, y + r0 * dy, r0 * k, 0, 7); } ctx.fill();
   }
   ctx.restore();
 }

@@ -2,6 +2,12 @@
 
 Claude prepara le bozze dei contenuti. Antonio li approva e li mette in coda dalla UI: Claude non mette mai in coda.
 
+## Findings: i report di Antonio (Antonio, 2026-12-28: "li devi salvare in una cartella di findings che deve essere consultata")
+
+Ogni PDF, schermata o dato sull'andamento dei video che Antonio manda, da Instagram o TikTok ("ovviamente anche questi sono
+findings", 2026-12-28), si salva in `findings/`, si aggiunge all'elenco di `findings/LEGGIMI.md` e si aggiorna la
+sezione "In breve", che **si legge prima di ogni video** e prima di proporre temi o formati (`reel nuovo` la stampa).
+
 ## Prima di OGNI video (obbligatorio, in quest'ordine)
 
 **Prima di tutto si chiede ad Antonio come lo vuole** (Antonio, 2026-12-19: "ogni volta che ti chiedo di fare un nuovo
@@ -72,6 +78,15 @@ oggetti monitor, cartello, busta; `ricette.js`). Stesse regole del 3D: regia sul
 niente titoli né card. `reel nuovo "…"` crea già un reel 2D (`--resa 3d` per i blocchi). Laboratorio:
 `python -m auto_ig.video.lab storia2d "foglio=persone|pose|facce" out.png`; un fondale nuovo si disegna con la skill
 `illustrazione-2d` e si guarda prima del reel. Primo reel: `richieste/2026-12-19-giudicano-dai-vestiti-lampo-2d`.
+
+## La protagonista fissa: "lei" (Antonio, 2026-12-21: "dal prossimo video sarà lei la protagonista")
+
+In ogni reel 2D la protagonista è sempre la stessa ragazza: bruna, capelli lunghi mossi, look street-chic (canotta corta
+a costine, jeans a vita alta a gamba larga, blazer oversize, sneaker, borsetta, orecchini a cerchio). È bella per viso,
+capelli e vestiti, mai per dettagli sessuali (pubblico 13-25 anni; Antonio: "va bene… anche l'occhio vuole la sua parte").
+Codice: `preset/storia2d/lei.js` (`persona()` la disegna con `corpo: 'lei'`), ricetta `lei`, laboratorio
+`python -m auto_ig.video.lab storia2d foglio=lei`. Capi: `sopra` crop | abito | maglia, `giacca`, `sotto` jeans | gonna,
+`scarpe` sneaker | tacchi. Primo reel: `richieste/2026-12-22-primo-appuntamento-bar-lei-col-2d` (set `bar`).
 
 ## Scalpore, brainrot, parolacce (Antonio, 2026-11-24: "migliorare l'hook in modo clamoroso")
 

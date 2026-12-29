@@ -35,6 +35,7 @@
         "scheda": {"type": "object", "description": "come oggi in richiesta.yaml (tipo, grafica, foto, opzioni…); tipo dedotto dal ruolo se manca"}}}},
     "cta": {"type": "string", "description": "≤ 7 parole"},
     "caption": {"type": "string"},
+    "commento": {"type": "string"},
     "pronuncia": {"type": "object", "additionalProperties": {"type": "string"}},
     "censura": {"type": "array", "items": {"type": "string"}},
     "autocontrollo": {"type": "object", "required": ["letto_ad_alta_voce", "lo_racconterei_a_un_amico", "storia_in_fila"],
