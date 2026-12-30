@@ -16,7 +16,10 @@
 //           giacca: colore (blazer oversize aperto sopra) | null,
 //           sotto: 'jeans' (vita alta, gamba larga) | 'gonna' (midi a pieghe), colSotto,
 //           scarpe: 'sneaker' | 'tacchi' | 'calzini' (a righe, colCalze), lungo (abito senza tacchi: la stoffa avanza), macchiata, colScarpe, borsa: colore | null (a tracolla), orecchini: true }
+//           marche: true (corone e LUX su maglia e jeans, catena, una borsa per mano: ricchi.js)
 //   st  = come persona(): { posa, espr, t, passo, sguardo, verso, posa2, k }
+import { cappottoLei } from './sudnord.js';
+import { trama, troppeBorse } from './ricchi.js';
 import { manate } from './tecnico.js';
 import { riempi, capsula, braccia, ESPR, PELLI, lineaDi, ombraDi, fiato } from './persona.js';
 import { toni } from '../stile2d.js';
@@ -62,7 +65,7 @@ export function lei(ctx, x, y, s, def = {}, st = {}) {
   busto(ctx, def, pelle, sp, anca, t);
   if (def.manate) { ctx.save(); ctx.translate(0, sp); manate(ctx); ctx.restore(); }
   if (def.cintura) cintura(ctx, def, anca);
-  if (def.piumino) piumino(ctx, def.piumino, YS + sp); else if (def.giacca) giacca(ctx, def, sp);
+  if (def.piumino) piumino(ctx, def.piumino, YS + sp); else if (def.cappotto) cappottoLei(ctx, def.cappotto, YS + sp); else if (def.giacca) giacca(ctx, def, sp);
   if (def.borsa) borsa(ctx, def, sp);
   if (def.di_spalle) nuca(ctx, def, sp, t); else testa(ctx, def, st, pelle, sp, t);
   if (def.sciarpa) sciarpa(ctx, def.sciarpa, YS + sp, t);
@@ -70,6 +73,7 @@ export function lei(ctx, x, y, s, def = {}, st = {}) {
   if (def.bagnata) goccia(ctx, t, [[-120, -250, 0], [-40, -240, 0.4], [60, -240, 0.7], [128, -255, 0.2], [-150, -400, 0.55]]);
   if (def.fiato) fiato(ctx, t);
   for (const l of [-1, 1]) if (!dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, def, pelle, sp);
+  if (def.marche) troppeBorse(ctx, B, t);
   if (def.vassoio) vassoio(ctx, B, t);
   ctx.restore();
 }
@@ -430,7 +434,7 @@ function busto(ctx, def, pelle, sp, anca, t) {
   } else if (sopra === 'maglia') {
     const col = def.colSopra || '#1e1b24';
     const p = sagomaBusto(sp, anca, VITA + 30);
-    riempi(ctx, p, col, { ombra: 9, luce: 6, linea: 5.5 });
+    riempi(ctx, p, col, { ombra: 9, luce: 6, linea: 5.5 }); if (def.marche) trama(ctx, p);
     ctx.save(); ctx.strokeStyle = toni(col).ombra; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-40, y0 - 26); ctx.quadraticCurveTo(0, y0 - 2, 40, y0 - 26); ctx.stroke(); ctx.restore();
   } else if (sopra === 'abito') {
     // corpetto dell'abito lungo: scollo a barchetta, spalline sottili, paillettes che brillano
@@ -497,9 +501,12 @@ function borsa(ctx, def, sp) {   // borsetta a tracolla: la cinghia passa sul pe
 
 // --- braccia: sottili, gomito morbido, mano piccola con le unghie ---------------------------------------
 function braccio(ctx, lato, b, def, pelle, sp) {
-  const s0 = [lato * (SP - 4 + (def.giacca || def.piumino ? 26 : 0)), YS + 18 + sp];
+  const s0 = [lato * (SP - 4 + (def.giacca || def.piumino || def.cappotto ? 26 : 0)), YS + 18 + sp];
   const polso = lerpP(b.g, b.m, 0.84);
   if (def.piumino) manicaPiumino(ctx, s0, b.g, b.m, def.piumino);
+  else if (def.cappotto) {   // manica lunga del cappotto
+    riempi(ctx, capsula(b.g, polso, 30, 28), def.cappotto, { ombra: 8, luce: 7, linea: 5.5 }); riempi(ctx, capsula(s0, b.g, 36, 31), def.cappotto, { ombra: 8, luce: 7, linea: 5.5 });
+  }
   else if (def.giacca) {
     const col = def.giacca;
     riempi(ctx, capsula(b.g, lerpP(b.g, b.m, 0.66), 30, 27), col, { ombra: 8, luce: 6, linea: 5.5 });
@@ -588,6 +595,8 @@ function gambe(ctx, def, camm, passo, anca, t) {
     p.closePath();
     riempi(ctx, p, col, { ombra: 11, luce: 7, linea: 6 });
     if (sotto === 'pigiama') { stelline(ctx, p); continue; }
+    if (def.marche) { trama(ctx, p); continue; }
+    if (sotto === 'tuta') { ctx.save(); ctx.clip(p); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 9; for (const d of [0, 18]) { ctx.beginPath(); ctx.moveTo(ha[0] + l * (40 - d), ha[1] - 30); ctx.quadraticCurveTo(ginx + l * (48 - d), giny, fx + l * (56 - d), fy - 16); ctx.stroke(); } ctx.restore(); continue; }
     // cucitura e piega del ginocchio
     ctx.save(); ctx.clip(p); ctx.setLineDash([9, 8]); ctx.strokeStyle = 'rgba(233,180,76,0.75)'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(ha[0] + l * 40, ha[1]); ctx.quadraticCurveTo(ginx + l * 44, giny, fx + l * 50, fy - 20); ctx.stroke();
@@ -603,6 +612,7 @@ function gambe(ctx, def, camm, passo, anca, t) {
   riempi(ctx, c, col, { ombra: 9, luce: 7, linea: 6 });
   if (sotto === 'pigiama') { stelline(ctx, c); return; }
   const T = toni(col);
+  if (sotto === 'tuta') { ctx.save(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 6; ctx.lineCap = 'round'; for (const l of [-1, 1]) { ctx.beginPath(); ctx.moveTo(l * 4, VITA + 20); ctx.quadraticCurveTo(l * 22, VITA + 50, l * 14, VITA + 84); ctx.stroke(); } ctx.restore(); return; }
   ctx.save(); ctx.strokeStyle = T.linea; ctx.lineWidth = 4.5;
   ctx.beginPath(); ctx.moveTo(-74 + anca * 0.3, VITA + 34); ctx.quadraticCurveTo(anca * 0.3, VITA + 44, 74 + anca * 0.3, VITA + 34); ctx.stroke();
   ctx.beginPath(); ctx.moveTo(6 + anca * 0.4, VITA + 40); ctx.lineTo(4 + anca * 0.5, -392); ctx.stroke();

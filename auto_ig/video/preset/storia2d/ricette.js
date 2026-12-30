@@ -26,6 +26,18 @@ export const RICETTE = {
   // reel della pista di pattinaggio (2026-12-26): lui che filma, la bambina che la rialza
   tipo:         { capelli: 'ciuffo', colCapelli: '#3a2416', pelle: 1, sopra: 'felpa', colSopra: '#2f8a6a', sotto: 'jeans', colSotto: '#2c3a5c', scarpe: 'pattini', inMano: 'telefono', seme: 70 },
   bambina:      { capelli: 'coda', colCapelli: '#d8a04a', pelle: 0, sopra: 'maglione', colSopra: '#ff6fa8', sotto: 'tuta', colSotto: '#5a4a9a', scarpe: 'pattini', seme: 71 },
+  // reel ricchi contro poveri (2026-12-31): maglione bucato carissimo contro vestito buono del mercato
+  ricco1:       { capelli: 'ciuffo', colCapelli: '#6b3a1c', pelle: 2, sopra: 'maglione', colSopra: '#b9a68c', buchi: true, sotto: 'jeans', colSotto: '#7f93b8', scarpe: 'sneaker', seme: 120 },
+  ricca2:       { capelli: 'lunghi', colCapelli: '#1a1210', pelle: 1, sopra: 'maglione', colSopra: '#7d8fa8', buchi: true, sotto: 'chino', colSotto: '#d8c8a8', scarpe: 'sneaker', occhiali: true, seme: 121 },
+  povero1:      { capelli: 'corto', colCapelli: '#2a1810', pelle: 1, sopra: 'giacca', colSopra: '#2f8a6a', sotto2: '#ffffff', papillon: '#e0344a', sotto: 'chino', colSotto: '#2a3a4e', scarpe: 'elegante', colScarpe: '#8a4a24', seme: 122 },
+  povera2:      { corpo: 'lei', taglio: 'caschetto', colCapelli: '#a8582a', occhi: '#3a6a4a', labbra: '#d3202f', pelle: 2, sopra: 'abito', colSopra: '#4a5ae0', giacca: null, borsa: null, scarpe: 'tacchi', orecchini: true, seme: 123 },
+  padrona:      { capelli: 'coda', colCapelli: '#e4dfe0', pelle: 0, sopra: 'maglione', colSopra: '#d8b8a0', buchi: true, sotto: 'chino', colSotto: '#5a4a5e', scarpe: 'sneaker', occhiali: '#3a2a5a', seme: 124 },
+  // reel nord contro sud (2026-12-30): piumino nero contro vestito buono
+  nord1:        { capelli: 'corto', colCapelli: '#2a1810', pelle: 1, sopra: 'felpa', colSopra: '#6f7480', piumino: '#34343f', sotto: 'jeans', colSotto: '#4a5878', scarpe: 'sneaker', occhiali: true, seme: 110 },
+  nord2:        { capelli: 'coda', colCapelli: '#8a4a24', pelle: 2, sopra: 'felpa', colSopra: '#6f7480', piumino: '#34343f', sotto: 'jeans', colSotto: '#4a5878', scarpe: 'sneaker', seme: 111 },
+  sud1:         { capelli: 'ciuffo', colCapelli: '#4a2a18', pelle: 1, sopra: 'giacca', colSopra: '#2f5ab0', sotto2: '#ffffff', cravatta: '#e0344a', sotto: 'chino', colSotto: '#f0e2c4', scarpe: 'elegante', colScarpe: '#8a4a24', barba: '#2a1a12', seme: 112 },
+  sud2:         { corpo: 'lei', taglio: 'caschetto', colCapelli: '#a8582a', occhi: '#3a6a4a', labbra: '#d3202f', pelle: 0, sopra: 'abito', colSopra: '#d3264a', giacca: null, borsa: null, scarpe: 'tacchi', orecchini: true, seme: 113 },
+  nonnasud:     { capelli: 'coda', colCapelli: '#e4dfe0', pelle: 1, sopra: 'giacca', colSopra: '#7a3a8a', sotto2: '#fff0d8', sotto: 'chino', colSotto: '#4a2a5a', scarpe: 'elegante', occhiali: '#3a2a5a', sciarpa: '#ffb02e', seme: 114 },
   // reel tecnico contro liceo (2026-12-29): i due del tecnico in tuta da lavoro, i tre del liceo vestiti identici
   tecnico1:     { capelli: 'corto', colCapelli: '#1c120c', pelle: 1, sopra: 'camicia', colSopra: '#2f62c0', sotto: 'chino', colSotto: '#2f62c0', tutalavoro: true, unto: 1, scarpe: 'derby', colScarpe: '#8a5a34', barba: '#2a1a12', seme: 94 },
   tecnico2:     { capelli: 'coda', colCapelli: '#c2562a', pelle: 0, sopra: 'camicia', colSopra: '#2f62c0', sotto: 'chino', colSotto: '#2f62c0', tutalavoro: true, unto: 0.5, scarpe: 'derby', colScarpe: '#8a5a34', seme: 95 },

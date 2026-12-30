@@ -11,6 +11,7 @@
 //              sotto: 'jeans'|'chino'|'tuta', colSotto, scarpe: 'sneaker'|'derby'|'elegante', colScarpe, occhiali,
 //              cappotto: colore (lungo, sopra a tutto), aperto: true, sciarpa: colore, pigiama: true (righe sul capo e sui pantaloni),
 //              tutalavoro: true (con camicia e chino dello stesso colore), unto (0-1), papillon: colore, tasche: true, strappi: true (jeans), macchiefinte: true (tecnico.js),
+//              piumino: colore (lungo e gonfio), inMano: 'sacchetto' (spazzatura) (sudnord.js), buchi: true (maglione già bucato, ricchi.js),
 //              nuove (scarpe appena comprate: brillano), scalzo (solo calzini, colCalze), inMano: 'scarpe' (le scarpe
 //              appese alla mano destra), dolore (0-1: fitte rosse ai piedi) }
 //     stato = { posa, espr, t (secondi, per respiro e battito), passo (fase camminata), sguardo: [dx, dy] }
@@ -21,6 +22,8 @@
 // Espressioni: neutra, felice, sorpresa, imbarazzo, sicuro, deluso, schifata, seria, dubbio
 import { pattino, telefonoCheFilma } from './ghiaccio.js';
 import { tutaLavoro, bandeGambe, unto, untoViso, papillon, tascheLavoro, strappiGambe } from './tecnico.js';
+import { piuminoLungo, manicaLunga, sacchetto } from './sudnord.js';
+import { buchi } from './ricchi.js';
 import { toni } from '../stile2d.js';
 import { lei } from './lei.js';
 
@@ -405,6 +408,7 @@ function maglia(ctx, def, sp) {
     ctx.restore();
   }
   if (sopra === 'maglione') maglione(ctx, def, B, col, T);
+  if (def.buchi) buchi(ctx);
   if (def.cravatta && sopra === 'camicia') cravatta(ctx, B.y0, def.cravatta);
   return { col, B };
 }
@@ -724,7 +728,7 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   if (def.cappotto) cappottoDietro(ctx, def.cappotto, sp);
   pantaloni(ctx, def, camm, passo, zop ? 0.55 + 0.2 * Math.sin(t * 4.5) : 0, t);
   if (B.d.paletta) paletta(ctx, B.d.m, st.voto, st.k ?? 1);
-  for (const l of [-1, 1]) if (dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, manica, colM, pelle, sp, def.sciupata, def.enorme || 0);
+  for (const l of [-1, 1]) if (dietro(l)) { braccio(ctx, l, l < 0 ? B.s : B.d, manica, colM, pelle, sp, def.sciupata, def.enorme || 0); if (def.piumino) manicaLunga(ctx, l, l < 0 ? B.s : B.d, def.piumino, sp); }
   capelliDietro(ctx, def, sp);
   const M = maglia(ctx, def, sp);
   if (def.pigiama) righePigiama(ctx, M.B.p);
@@ -736,13 +740,15 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   if (def.sudato) macchieSudore(ctx, M.B, def.sudato);
   colletto(ctx, def, M.col, M.B.y0);
   if (def.cappotto) cappotto(ctx, def, sp);
+  if (def.piumino) piuminoLungo(ctx, def.piumino, Y_SPALLA + sp);
   testa(ctx, def, st, sp);
   if (def.unto) { ctx.save(); ctx.translate(0, sp * 0.6); untoViso(ctx); ctx.restore(); }
   if (def.papillon) papillon(ctx, M.B.y0, def.papillon);
   if (def.sciarpa) sciarpa(ctx, def.sciarpa, sp, t);
   if (def.sudato) gocce(ctx, t, def.sudato);
   if (def.fiato) fiato(ctx, t);
-  for (const l of [-1, 1]) if (!dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, manica, colM, pelle, sp, def.sciupata, def.enorme || 0);
+  for (const l of [-1, 1]) if (!dietro(l)) { braccio(ctx, l, l < 0 ? B.s : B.d, manica, colM, pelle, sp, def.sciupata, def.enorme || 0); if (def.piumino) manicaLunga(ctx, l, l < 0 ? B.s : B.d, def.piumino, sp); }
+  if (def.inMano === 'sacchetto') sacchetto(ctx, B.d.m, t);
   if (def.inMano === 'telefono') telefonoCheFilma(ctx, B.d.m, t);
   if (def.inMano === 'scarpe') {   // le due scarpe appese per il tallone alla mano destra, che dondolano
     const m = B.d.m, sw = Math.sin(t * 3.2) * 0.12;

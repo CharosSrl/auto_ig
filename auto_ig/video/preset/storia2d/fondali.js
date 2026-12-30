@@ -8,6 +8,8 @@ import { festacasa, festamezza, telefono, lenticchie } from './festa.js';
 import { aula, aulasupplente, corridoio, banchi, macchinetta } from './scuola.js';
 import { pista } from './ghiaccio.js';
 import { istituti, officina, matrimonio, negozio } from './tecnico.js';
+import { italia, milano, vicolo, corso } from './sudnord.js';
+import { ricchipoveri, boutique, mercato, villa } from './ricchi.js';
 import { licei, classico, scientifico, felpasola } from './licei.js';
 import { ufficio, ascensore, areacaffe, scrivanie } from './ufficio.js';
 
@@ -911,7 +913,7 @@ function bagno(ctx, t) {
   const ta = new Path2D(); ta.ellipse(560, P0 + 96, 330, 62, 0, 0, 7); riempi(ctx, ta, '#f7f0e4', { ombra: 9, luce: 5, linea: 6 });
   void t;
 }
-export const FONDALI = { istituti, officina, matrimonio, negozio, licei, classico, scientifico, ufficio, ascensore, areacaffe, pista, aula, aulasupplente, corridoio, festacasa, festamezza, pianerottolo, pranzo, bagno, giuria, laboratorio, salotto, piazza, vigilia, strada, cameretta, camerettamattina, bar, supermercato };
+export const FONDALI = { ricchipoveri, boutique, mercato, villa, italia, milano, vicolo, corso, istituti, officina, matrimonio, negozio, licei, classico, scientifico, ufficio, ascensore, areacaffe, pista, aula, aulasupplente, corridoio, festacasa, festamezza, pianerottolo, pranzo, bagno, giuria, laboratorio, salotto, piazza, vigilia, strada, cameretta, camerettamattina, bar, supermercato };
 export function fondale(ctx, nome, t) { (FONDALI[nome] || laboratorio)(ctx, t); }
 export function davanti(ctx, nome, t, sc = {}) {
   if (nome === 'pianerottolo') portaCasa(ctx, t);

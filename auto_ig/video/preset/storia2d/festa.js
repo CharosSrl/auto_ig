@@ -6,6 +6,8 @@ import { riempi } from './persona.js';
 import { luciScuola } from './scuola.js';
 import { luciPista } from './ghiaccio.js';
 import { luciTecnico } from './tecnico.js';
+import { luciSud, LUCISUD } from './sudnord.js';
+import { luciRicchi, LUCIRICCHI } from './ricchi.js';
 import { luciLicei } from './licei.js';
 import { luciUfficio } from './ufficio.js';
 const W = 1400, H = 2200, P0 = 1640;
@@ -98,6 +100,8 @@ export const festamezza = (ctx, t) => festacasa(ctx, t, true);
 // luci che passano SOPRA le persone: penombra viola, neon da destra, lampada calda, bolli della palla a specchi
 export function luci(ctx, nome, t) {
   const festa = nome === 'festacasa' || nome === 'festamezza';
+  if (LUCIRICCHI[nome]) { luciRicchi(ctx, nome, t); return; }
+  if (LUCISUD[nome]) { luciSud(ctx, nome, t); return; }
   if (nome === 'istituti' || nome === 'officina' || nome === 'matrimonio' || nome === 'negozio') { luciTecnico(ctx, nome, t); return; }
   if (nome === 'licei' || nome === 'classico' || nome === 'scientifico') { luciLicei(ctx, nome, t); return; }
   if (nome === 'ufficio' || nome === 'ascensore' || nome === 'areacaffe') { luciUfficio(ctx, nome, t); return; }
