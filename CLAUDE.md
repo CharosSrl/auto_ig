@@ -199,7 +199,8 @@ persona al presente; dalla parte 2 niente riassunto: card del voto vinto, ma la 
 
 "Gli X si vestono meglio degli Y": due fazioni, un verdetto, tutte e due prese in giro sui vestiti, l'abbinamento giusto
 addosso a lei, chiusura "Invialo a…" (ammessa solo qui) e commento da fissare. **Niente pubblicità
-dell'app nel video, per sempre** (Antonio, 2027-01-02: "rimuovi per sempre la cta nei video vs"): l'app sta solo nel commento. È un **formato a parte** (`formato: vs`,
+dell'app nel video, per sempre** (Antonio, 2027-01-02: "rimuovi per sempre la cta nei video vs"): l'app sta solo nel commento.
+**Nel gancio si dice sempre "il finale non te lo aspetterai"** (Antonio, 2027-01-02), e il finale deve sorprendere davvero. È un **formato a parte** (`formato: vs`,
 `filone: vs`, `vs: {a, b, vince}`): `reel nuovo "<X> contro <Y>" --formato vs`. La scaletta non si cambia se non lo chiede
 Antonio; cambiano coppia, vincitore, posti e gag. Le parti fisse le blocca `copione controlla`. Regole: `scrittura/BIGINO.md`,
 "Il formato vs". Primo: `richieste/2026-12-28-classico-contro-scientifico-chi-veste-2d`.

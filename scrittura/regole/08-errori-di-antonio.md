@@ -189,3 +189,6 @@ Vale per la voce (formato appuntamento) e per il commento da fissare.
 **2027-01-02: niente CTA nei vs, per sempre.** "rimuovi per sempre la cta nei video vs". La clip "Video sponsorizzato dall'app
 Cintre" dopo il gancio, provata in un solo reel (single contro fidanzati), è tolta: dopo il verdetto si entra subito nella
 storia. Restano la chiusura "Invialo a…" e il commento da fissare con l'app.
+
+**2027-01-02: nell'intro dei vs "il finale non te lo aspetterai".** "per le prossime volte nell'intro dici 'il finale non te lo
+aspetterai'". Va nel gancio, dopo il verdetto. La promessa va mantenuta: il finale ribalta qualcosa, se no chi resta si sente preso in giro.

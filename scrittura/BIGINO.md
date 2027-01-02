@@ -96,8 +96,9 @@ Due fazioni e un verdetto su chi si veste meglio. Il primo ("classico contro sci
 pagina: chi guarda commenta per difendere chi è. `python -m auto_ig.reel nuovo "<X> contro <Y>" --formato vs` crea il copione
 con la scaletta e stampa le coppie già fatte. Copione: `formato: vs`, `filone: vs`, `vs: {a, b, vince}`. Solo 2D, 30-40 s, 7-8 battute.
 **Fisso, il build si ferma se manca:**
-1. **Gancio = verdetto secco** che nomina le due fazioni e prende posizione, mai una domanda ("I poveri si vestono meglio
-   dei ricchi, e i ricchi lo sanno benissimo.").
+1. **Gancio = verdetto secco** che nomina le due fazioni e prende posizione, mai una domanda, **poi la frase fissa "il finale
+   non te lo aspetterai"** (Antonio, 2027-01-02): "I poveri si vestono meglio dei ricchi, e il finale non te lo aspetterai."
+   Massimo 14 parole in tutto. Il finale deve sorprendere davvero: un ribaltamento che si vede prima di "Invialo a…", mai annunciato.
 2. **Le prendono tutte e due**: prima chi perde, poi "invece" chi vince, esagerato pure lui.
 3. **Rehook a metà** che ribalta ("Solo che…") o porta lei nel posto con l'outfit sbagliato.
 4. **Chiusura "Invialo a…"** + la fazione presa in giro + "e vediamo se…". Ammessa solo qui; nessun'altra CTA.

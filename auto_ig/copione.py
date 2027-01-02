@@ -111,6 +111,9 @@ def controlla_vs(c: dict) -> list[str]:
             errs.append(f"formato vs: '{k}' non viene mai preso in giro nel corpo. Le prendono tutte e due, anche chi vince")
     if g.strip().endswith("?"):
         errs.append("formato vs: il gancio è un verdetto secco che prende posizione, mai una domanda")
+    # Antonio, 2027-01-02: "per le prossime volte nell'intro dici 'il finale non te lo aspetterai'"
+    if "il finale non te lo aspetterai" not in " ".join(re.findall(r"[\w']+", g.lower())):
+        errs.append("formato vs: nel gancio, dopo il verdetto, si dice 'il finale non te lo aspetterai'")
     if not re.match(r"invialo a\w*\b", fine.lower()):
         errs.append("formato vs: l'ultima battuta comincia con 'Invialo a…' (solo qui è ammesso)")
     # niente clip dell'app (Antonio, 2027-01-02: "rimuovi per sempre la cta nei video vs"): l'app sta solo nel commento
@@ -698,13 +701,13 @@ MODELLO = {
 
 # Formato vs: la scaletta dei quattro reel del 28-31 dicembre 2026 ('guida' resta nel copione, la voce non la legge)
 SCALETTA_VS = (
-    ("gancio", "arrabbiata", "verdetto secco con le due fazioni: 'I poveri si vestono meglio dei ricchi, e i ricchi lo sanno benissimo.'"),
+    ("gancio", "arrabbiata", "verdetto secco con le due fazioni + la frase fissa: 'I poveri si vestono meglio dei ricchi, e il finale non te lo aspetterai.'"),
     ("attesa", "infastidita", "il pregiudizio sui vestiti di chi perde"),
     ("attesa", "sarcastica", "'invece' chi vince: il suo modo di vestirsi, esagerato pure quello"),
     ("rehook", "infastidita", "la svolta ('Solo che…' o 'Poi una ragazza…'): la presa in giro si ribalta, o lei arriva vestita sbagliata"),
     ("attesa", "sarcastica", "la figuraccia o la gag più forte, con la reazione degli altri"),
     ("attesa", "infastidita", "l'abbinamento giusto, capo per capo, addosso a lei"),
-    ("risposta", "felice", "'Invialo a…' + la fazione presa in giro + 'e vediamo se…'"),
+    ("risposta", "felice", "un finale che sorprende davvero (il gancio l'ha promesso), poi 'Invialo a…' + la fazione presa in giro + 'e vediamo se…'"),
 )
 
 

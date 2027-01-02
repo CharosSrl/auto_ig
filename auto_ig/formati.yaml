@@ -207,11 +207,11 @@ formati:
     scopo: "Due fazioni, un verdetto su chi si veste meglio: tutte e due prese in giro sui vestiti, poi l'abbinamento giusto."
     durata: [30, 40]
     struttura:
-      - {ruolo: gancio,   guida: "Verdetto secco che nomina le due fazioni: 'I poveri si vestono meglio dei ricchi, e i ricchi lo sanno benissimo.' Mai una domanda."}
+      - {ruolo: gancio,   guida: "Verdetto secco che nomina le due fazioni: 'I poveri si vestono meglio dei ricchi, e il finale non te lo aspetterai.' (frase fissa) Mai una domanda."}
       - {ruolo: attesa,   guida: "Il pregiudizio sui vestiti di chi perde, poi 'invece' quello su chi vince: le prendono tutte e due."}
       - {ruolo: rehook,   guida: "La svolta a metà: la presa in giro si ribalta ('Solo che…') o lei arriva vestita sbagliata."}
       - {ruolo: attesa,   guida: "La gag più forte con la reazione degli altri, poi l'abbinamento giusto capo per capo addosso a lei."}
-      - {ruolo: risposta, guida: "'Invialo a…' + la fazione presa in giro + 'e vediamo se…'."}
+      - {ruolo: risposta, guida: "Un finale che sorprende davvero, poi 'Invialo a…' + la fazione presa in giro + 'e vediamo se…'."}
     cta: ""
     cta_azione: segui_like
     hashtag: "#cintre #outfit #stile #scuola"

@@ -293,7 +293,7 @@ class RitmoTest(unittest.TestCase):
     def test_formato_vs(self):
         # Antonio, 2026-12-31: "questo format funziona… lo devi scolpire nella roccia (quello dei vs)"
         c = copione.modello_vs()
-        voci = ["I poveri si vestono meglio dei ricchi, e i ricchi lo sanno benissimo.",
+        voci = ["I poveri si vestono meglio dei ricchi, e il finale non te lo aspetterai.",
                 "I ricchi pagano un maglione bucato.",
                 "I poveri invece vanno al mercato.", "Poi una ragazza si copre di marche.", "Una signora la guarda male.",
                 "Le bastava una maglia nera.", "Invialo a quello che fa il ricco, e vediamo se ti offre la cena."]
@@ -319,6 +319,7 @@ class RitmoTest(unittest.TestCase):
         d = json.loads(json.dumps(c))
         d["battute"][1]["scheda"] = {"scena2d": {"camere": [{"tipo": "quadro", "quadro": "sponsor"}]}}
         self.assertIn("niente pubblicità", " | ".join(copione.controlla_vs(d)))
+        self.assertIn("il finale non te lo aspetterai", errori(b0="I poveri si vestono meglio dei ricchi, e si vede."))
         self.assertIn("mai una domanda", errori(b0="Si vestono meglio i poveri o i ricchi?"))
         self.assertIn("Invialo a", errori(b6="Vestirsi bene si impara."))
         self.assertIn("manca 'commento'", errori(commento=""))
