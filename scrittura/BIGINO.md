@@ -54,7 +54,7 @@ divertente, però questo è il messaggio di fondo."
 ## I due filoni, alternati per l'A/B test (Antonio 2026-12-10)
 "I video dovrebbero andare molto più sul personale, del tipo: Stai ancora sbagliando a fare questo?" e "anche l'idea
 dei famosi va bene… possiamo alternare, per fare pure A/B testing di ciò che va meglio." Si alternano reel per reel:
-il prossimo è sempre dell'altro filone rispetto all'ultimo (la `serie` dal 2026-12-15 è un terzo filone a parte, vedi sotto). Nel copione va `filone`: `errore-tu`, `famosi` o `serie`, così
+il prossimo è sempre dell'altro filone rispetto all'ultimo (`serie`, `vs` e `appuntamento` sono filoni a parte, fuori dall'alternanza, vedi sotto). Nel copione va `filone`: `errore-tu`, `famosi`, `serie`, `vs` o `appuntamento`, così
 quando arrivano i numeri si confrontano i due.
 - **A, `errore-tu`: "Stai ancora sbagliando?"** Il protagonista è chi guarda, preso in castagna su un errore nel
   vestirsi che probabilmente fa adesso. Il gancio lo accusa in seconda persona ("Stai ancora chiudendo l'ultimo bottone
@@ -90,6 +90,43 @@ scelta che ha vinto e lì si impara la regola. Studio di come aprono e chiudono:
   `{"tipo": "scelta", "lettera": "A", "testo": "…", "parola": "…", "y": 0.47, "vinta": 0.7 | "persa": 0.7}`, e le
   scelte si vedono anche dentro la scena (gli avatar vestiti A e B).
 - Caption: "Parte N di …", le due scelte in chiaro e "scegli tu nei commenti: la parte dopo segue la scelta che vince".
+
+## Il formato vs: le fazioni (Antonio 2026-12-31: "questo format funziona… lo devi scolpire nella roccia")
+Due fazioni e un verdetto su chi si veste meglio. Il primo ("classico contro scientifico") è il reel più visto della
+pagina: chi guarda commenta per difendere chi è. `python -m auto_ig.reel nuovo "<X> contro <Y>" --formato vs` crea il copione
+con la scaletta e stampa le coppie già fatte. Copione: `formato: vs`, `filone: vs`, `vs: {a, b, vince}`. Solo 2D, 30-40 s, 7-8 battute.
+**Fisso, il build si ferma se manca:**
+1. **Gancio = verdetto secco** che nomina le due fazioni e prende posizione, mai una domanda ("I poveri si vestono meglio
+   dei ricchi, e i ricchi lo sanno benissimo.").
+2. **Battuta 2 = la clip dell'app, circa 3 s** (Antonio, 2027-01-02: "subito dopo l'introduzione… prima di cominciare con lo
+   sviluppo", per sempre): "Video sponsorizzato dall'app Cintre, che…" + una battuta che punge le due fazioni, massimo 10 parole ("che abbina meglio di loro" = 3,6 s veri; con 13 parole erano 5).
+   Camera `{tipo: quadro, quadro: sponsor, a: <ricetta>, b: <ricetta>, capi: [2 capi veri], eventi: vola, offesi}`; i due
+   capi che escono dal telefono tornano nell'abbinamento giusto. L'app si nomina solo lì.
+3. **Le prendono tutte e due**: prima chi perde, poi "invece" chi vince, esagerato pure lui.
+4. **Rehook a metà** che ribalta ("Solo che…") o porta lei nel posto con l'outfit sbagliato.
+5. **Chiusura "Invialo a…"** + la fazione presa in giro + "e vediamo se…". Ammessa solo qui; nessun'altra CTA.
+6. **Commento da fissare** con l'app Cintre.
+**Fisso, lo controlla Claude:** l'abbinamento giusto capo per capo addosso a lei prima della chiusura; fotogramma 0 con
+le due fazioni di fronte e lei in mezzo; si scherza solo sui vestiti, mai su corpo, pelle, soldi che mancano o
+intelligenza; corpo stretto (nel primo reel si guardavano 17 s su 39).
+**Cambia ogni volta:** la coppia (identità che chi guarda sente sua), chi vince, i posti, le gag, l'abbinamento. Chi vince e
+la coppia si chiedono ad Antonio se non li dice. Idee dai commenti: linguistico, nautico (la divisa).
+
+## Il formato appuntamento: "Primo appuntamento su Tinder" (Antonio 2026-12-31)
+Lei è sempre la protagonista; Leo, il match, è sempre lo stesso ragazzo bellissimo e propone sempre un posto assurdo; lei si
+incazza perché non sa cosa mettersi. `reel nuovo "primo appuntamento <posto>" --formato appuntamento` dà la scaletta. 32-40 s, 2D.
+1. **Gancio** "Sei arrapata su Tinder…" (Antonio 2026-12-31, al posto di "Primo appuntamento su Tinder…", che non è andato bene): 1 s lei in primissimo piano, occhi lucidi, telefono davanti alla camera; poi le foto di Leo.
+2. **Leo scrive il posto assurdo** (chat uguale a WhatsApp), lei esplode.
+3. **Due outfit sbagliati**, ognuno va storto proprio in quel posto, e si vede succedere.
+4. **L'app, circa 3 s**: la voce dice "l'app Cintre" (mai "Cintre Virtual Wardrobe": Antonio, 2027-01-01) **una volta sola** (scelta di Antonio, solo in questo formato),
+   screenshot veri, i capi veri escono dallo schermo e le finiscono addosso.
+5. **L'appuntamento**: lei sbava, lui ha gli occhi a cuore. **Finale** assurdo e romantico legato al posto, poi
+   "Invialo a qualcuno che…" (Antonio 2026-12-31: "farebbe di tutto per un po' di sesso"). La malizia sta solo nella voce.
+**Effetto film solo nella prima scena** (`occhi`; Antonio 2026-12-31: "leva l'effetto film dalle altre scene"): tutte le altre stanno in
+`preset/storia2d/scenevive.js`, personaggi dentro posti veri pieni di dettagli, con luce, particellari e almeno tre cose che si muovono
+(mai un faccione su raggi o cielo liscio, niente vignetta). Un posto nuovo = una scena nuova lì dentro. Volti in `volti.js`. Leo è bello per viso, fisico e vestiti, mai scene sessuali.
+Niente logo del sito di incontri. Cambiano posto, outfit, finale. Fatti: paracadute, cena su un vulcano (`vulcano.js`: pelliccia finta che
+prende fuoco, infradito che si sciolgono, surf sulla lava). Idee: il funerale di suo zio, la gabbia con gli squali.
 
 ## Il gioco "metti in pausa" (Antonio 2026-12-21: "aggiungi il format che ti ho mandato su telegram")
 Formato a parte, senza voce né copione: un loop di 6-12 s in cui un capo oscilla e cade giusto sul personaggio per
@@ -199,8 +236,8 @@ che passa tutti e quattro i punti:
 richiama, storia_in_fila}).
 Battuta: `{ruolo, tono, voce, capisce, schermo (≤ 7 parole), evidenzia, fatto, scheda: {scena3d: {...}}}`.
 **Commento da fissare** (Antonio 2026-12-28, in ogni reel): campo `commento`, una frase piccolissima scritta come un
-adolescente (minuscolo, zero tono da pubblicità) che nomina l'app **Cintre Virtual Wardrobe** e si lega al video, sempre
-diversa. Es.: "io mi vesto con l'app cintre virtual wardrobe e almeno non esco uguale agli altri 😭". `telegram manda` lo
+adolescente (minuscolo, zero tono da pubblicità) che nomina l'app **"l'app Cintre"** (Antonio, 2027-01-01: non più "Cintre Virtual Wardrobe", "pure nei commenti") e si lega al video, sempre
+diversa. Es.: "io mi vesto con l'app cintre e almeno non esco uguale agli altri 😭". `telegram manda` lo
 manda da solo in un messaggio a parte. Si pubblica dal profilo della pagina. Resta fuori dal video: lì niente CTA.
 Caption: prima riga = gancio (≤ 125 caratteri, 1-2 emoji), "📌 La storia" con i dettagli, la CTA con il motivo
 ("ogni giorno una curiosità di moda"), 3-5 hashtag con #cintre.

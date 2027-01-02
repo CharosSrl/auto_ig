@@ -174,3 +174,14 @@ fotogramma 0. Il gancio "botta + due parole" da solo non basta.
 lui: "la protagonista si deve trovare sempre in una situazione in cui inizialmente è vestita male per quel posto e poi ci
 sarebbe stato un outfit più adatto a quel posto… poi ci andremo a inserire la call to action per installare l'app".
 Lezione: l'indignazione è un condimento, la storia resta l'outfit che non va bene per il posto e quello che andava bene.
+
+**2026-12-31: il primo "Primo appuntamento su Tinder" non è andato bene.** "comincia con 'Sei arrapata su Tinder' e finisci
+il video con 'Invialo a qualcuno che farebbe di tutto per un po' di sesso'". Attacco e chiusura li ha dettati lui, solo per
+il formato appuntamento: la malizia sta nelle parole, le immagini restano pulite.
+
+**2026-12-31: effetto film solo nella prima scena.** "leva l'effetto film dalle altre scene che non sia la prima. nelle altre va
+benissimo tutto quello che ci siamo detti su sfondi dettagliati, effetti di luce e particellari, oggetti in movimento che rendono la
+scena viva". Lezione: il primo piano da cinema vale per il gancio; dopo, personaggi dentro un posto vero e vivo.
+
+**2027-01-01: l'app si chiama "l'app Cintre".** "Invece di 'Cintre virtual wardrobe' dici 'L'app Cintre'… pure nei commenti".
+Vale per la voce (formato appuntamento) e per il commento da fissare.

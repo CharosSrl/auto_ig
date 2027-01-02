@@ -13,7 +13,7 @@ sezione "In breve", che **si legge prima di ogni video** e prima di proporre tem
 **Prima di tutto si chiede ad Antonio come lo vuole** (Antonio, 2026-12-19: "ogni volta che ti chiedo di fare un nuovo
 video mi devi sempre chiedere la tipologia 3D 2D, i vari format che abbiamo, tutte queste specifiche, pure look…
 devo poter scegliere"). Con `AskUserQuestion`, prima di `reel nuovo`, si chiede quello che la sua richiesta non dice già:
-resa (2D illustrato `storia2d` o 3D a blocchi), formato (storia, curiosità, quiz, serie a puntate, gioco "metti in pausa"), filone (`errore-tu`
+resa (2D illustrato `storia2d` o 3D a blocchi), formato (vs, primo appuntamento su Tinder, storia, curiosità, quiz, serie a puntate, gioco "metti in pausa"), filone (`errore-tu`
 o `famosi`) e look (stile e set/ambiente). Si mette per primo, con "(Consigliato)", quello che suggeriscono le regole.
 Le scelte di base scritte qui sotto valgono solo come consiglio, mai al posto della domanda.
 
@@ -194,6 +194,25 @@ lavagnetta) e con le card A/B sopra il video (grafica `scelta`, Antonio 2026-12-
 funzionale"). **Dal 2026-12-16 la serie dura 30-75 s** ("la puoi fare più lunga… puoi andare più tranquillo"), in seconda
 persona al presente; dalla parte 2 niente riassunto: card del voto vinto, ma la voce apre sulla botta nuova che capisce anche un estraneo (mai "Ha vinto la B": flop del 2026-12-17)
 (studio `scrittura/studi/2026-12-16-serie-ab-come-aprono.md`). Prima serie: `richieste/2026-12-16-serie-cena-dai-genitori-lei-3d`.
+
+## Il formato vs, le fazioni: scolpito nella roccia (Antonio, 2026-12-31: "questo format funziona… lo devi scolpire nella roccia")
+
+"Gli X si vestono meglio degli Y": due fazioni, un verdetto, tutte e due prese in giro sui vestiti, l'abbinamento giusto
+addosso a lei, chiusura "Invialo a…" (ammessa solo qui) e commento da fissare. **Dal 2027-01-02, per sempre:** la battuta 2, subito dopo il
+gancio, è la clip dell'app di circa 3 s ("Video sponsorizzato dall'app Cintre, che…", quadro `sponsor`). È un **formato a parte** (`formato: vs`,
+`filone: vs`, `vs: {a, b, vince}`): `reel nuovo "<X> contro <Y>" --formato vs`. La scaletta non si cambia se non lo chiede
+Antonio; cambiano coppia, vincitore, posti e gag. Le parti fisse le blocca `copione controlla`. Regole: `scrittura/BIGINO.md`,
+"Il formato vs". Primo: `richieste/2026-12-28-classico-contro-scientifico-chi-veste-2d`.
+
+## Il formato appuntamento, "Primo appuntamento su Tinder" (Antonio, 2026-12-31: "la ragazza è sempre la protagonista e il suo match gli propone sempre dei posti assurdi")
+
+Formato a parte (`formato: appuntamento`, `reel nuovo "primo appuntamento <posto>" --formato appuntamento`), solo 2D, 32-40 s:
+occhi lucidi e telefono (1 s) → foto di Leo → posto assurdo in chat → lei furiosa → due outfit che vanno storti → l'app per
+circa 3 s → l'appuntamento (lei sbava, lui occhi a cuore) → finale assurdo. Leo è un personaggio fisso, moro mediterraneo.
+**Effetto film solo nella prima scena** (Antonio, 2026-12-31); le altre sono scene 2D vive: sfondi dettagliati, luci, particellari,
+oggetti in movimento (`preset/storia2d/scenevive.js`). Apre "Sei arrapata su Tinder…", chiude "Invialo a qualcuno che…".
+Solo qui e nella clip dei vs la voce nomina l'app: "l'app Cintre", una volta (Antonio, 2027-01-01: mai più "Cintre Virtual Wardrobe", neanche nel commento da fissare). Regole: `scrittura/BIGINO.md`, "Il formato appuntamento";
+primo: `richieste/2027-01-01-primo-appuntamento-paracadute-2d`.
 
 ## Il gioco "metti in pausa": un formato a parte (Antonio, 2026-12-21: "aggiungi il format che ti ho mandato su telegram")
 

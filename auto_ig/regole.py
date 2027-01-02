@@ -23,7 +23,7 @@ from pathlib import Path
 
 from . import censura
 
-FORMATI_REEL = ("quiz", "curiosita", "serie")   # serie a puntate dal 2026-12-15
+FORMATI_REEL = ("quiz", "curiosita", "serie", "vs", "appuntamento")   # serie a puntate dal 2026-12-15, vs dal 2026-12-31
 MAX_SECONDI = 25.0
 # Antonio, 2026-12-01: "con lui [ElevenLabs] dovrai creare tutti i text to speech". Dal 2026-12-04 una sola
 # configurazione ("sempre e solo questa"): voce Corrado Noventa, eleven_v3, stability 0, similarity 0,8, style 0,6,
@@ -45,7 +45,7 @@ def formato_chiesto(richiesta: str) -> str | None:
     """Il formato nominato da Antonio nella richiesta (parole sue), se ne nomina uno solo."""
     t = (richiesta or "").lower()
     trovati = {f for f, rx in (("curiosita", r"curiosit[àa]"), ("quiz", r"\bquiz"), ("storia", r"\bstori[ae]\b"),
-                                         ("serie", r"\bserie\b|\bpuntat[ae]\b"))
+                                         ("serie", r"\bserie\b|\bpuntat[ae]\b"), ("vs", r"\bvs\b|\bfazion[ei]\b"))
                if re.search(rx, t)}
     return trovati.pop() if len(trovati) == 1 else None
 
@@ -95,7 +95,7 @@ def errori(data: dict) -> list[str]:
 
 
 MAX_SECONDI_LUNGA = 45.0     # storia con durata: lunga nel copione (Antonio, 2026-12-19)
-MAX_SECONDI_FORMATO = {"serie": 75.0, "storia": 45.0, "curiosita": 45.0}   # storia lunga di base dal 2026-12-20   # Antonio, 2026-12-16: la serie "la puoi fare più lunga… più tranquillo"
+MAX_SECONDI_FORMATO = {"serie": 75.0, "storia": 45.0, "curiosita": 45.0, "vs": 45.0, "appuntamento": 45.0}   # storia lunga di base dal 2026-12-20   # Antonio, 2026-12-16: la serie "la puoi fare più lunga… più tranquillo"
 
 
 def errore_durata(data: dict, secondi: float) -> str | None:
@@ -141,7 +141,7 @@ def avvisi(data: dict, folder: Path) -> list[str]:
             prima.append(d)
         if len(prima) == 3:
             break
-    if len(prima) == 3 and all(x.get("formato") == data.get("formato") for x in prima):
+    if data.get("formato") not in ("vs", "appuntamento") and len(prima) == 3 and all(x.get("formato") == data.get("formato") for x in prima):
         out.append(f"ultimi 4 reel tutti '{data.get('formato')}': proponi ad Antonio un formato diverso")
     # VARIETÀ (Antonio, 2026-11-20: "le cose con i liquidi sono scontate… variegare il più possibile i contenuti")
     g = tipo_gancio(data)

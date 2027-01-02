@@ -1,0 +1,9 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#445}</style><canvas id="c" width="2000" height="1400"></canvas>
+<script type="module">
+import { volto_lei, volto_lui } from '../preset/storia2d/volti.js';
+const ctx = document.getElementById('c').getContext('2d'); const g = ctx.createLinearGradient(0,0,2000,1400); g.addColorStop(0,'#f3c9a0'); g.addColorStop(1,'#6a78b0'); ctx.fillStyle=g; ctx.fillRect(0,0,2000,1400);
+const L=[[volto_lei,{espr:'sogno',lucidi:true,riflesso:true,luceSotto:'#9fd0ff',guarda:[0,.4]}],[volto_lei,{espr:'urlo',rosso:.7}],[volto_lei,{espr:'furia',rosso:.4}],[volto_lei,{espr:'bava',bava:1,maglia:{tipo:'collo',col:'#1f9a4a',ombra:'#0f6a30'},vento:.6}],
+[volto_lui,{veste:'camicia'}],[volto_lui,{veste:'canotta',espr:'sorriso'}],[volto_lui,{veste:'tshirt',espr:'sorriso'}],[volto_lui,{veste:'camicia',espr:'cotto',cuori:true,vento:1,imbrago:true}]];
+L.forEach(([f,o],i)=>{ctx.save();ctx.beginPath();ctx.rect((i%4)*500,(i>>2)*700,500,700);ctx.clip();ctx.translate((i%4)*500+250,(i>>2)*700+270);ctx.scale(i>3?.56:.66,i>3?.56:.66);f(ctx,{t:1.2,fisso:true,...o});ctx.restore();});
+document.title='pronto';
+</script>

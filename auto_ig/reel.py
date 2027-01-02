@@ -15,6 +15,10 @@ Il programma fa tutto il lavoro meccanico; Claude verifica la fonte e scrive sol
     python -m auto_ig.reel nuovo "<tema>" --formato pausa
         il gioco da mettere in pausa al fotogramma giusto (Antonio, 2026-12-21): niente copione, le scritte stanno
         in richiesta.yaml → pausa; `fai` chiama auto_ig.pausa (musica, video, foglio) e poi Telegram.
+    python -m auto_ig.reel nuovo "<X> contro <Y>" --formato vs
+        le fazioni (Antonio, 2026-12-31: "scolpire nella roccia"): copione già con la scaletta, stampa le coppie già fatte.
+    python -m auto_ig.reel nuovo "primo appuntamento <posto assurdo>" --formato appuntamento
+        il format di Tinder con Leo (Antonio, 2026-12-31): scaletta pronta, quadri in preset/storia2d/cinema.js.
     python -m auto_ig.reel scarta <cartella>
         la fonte non regge: cancella la cartella (solo se il video non è ancora stato fatto).
 """
@@ -31,7 +35,7 @@ import unicodedata
 from datetime import date, timedelta
 from pathlib import Path
 
-from .copione import MODELLO
+from .copione import MODELLO, modello_appuntamento, modello_vs
 
 ROOT = Path(__file__).resolve().parent.parent
 RICHIESTE = ROOT / "richieste"
@@ -143,10 +147,17 @@ def findings() -> str:
     return m.group(1).strip() if m else ""
 
 
+def vs_fatti() -> list[str]:
+    """Le coppie già usate nel formato vs: non si ripetono."""
+    return [d.name[11:] for d in sorted(RICHIESTE.glob("*-contro-*")) if (d / "copione.json").exists()]
+
+
 def nuovo(a) -> int:
     tema = " ".join(a.tema.split())
     giorno = a.data or (date.today() + timedelta(days=1)).isoformat()
     resa = a.resa
+    if a.formato == "vs" and (resa != "2d" or "contro" not in tema.lower().split()):
+        raise SystemExit('formato vs: solo 2D, e il tema si scrive "<X> contro <Y>"')
     cartella = RICHIESTE / f"{giorno}-{_slug(tema)}-{resa}"
     if cartella.exists():
         raise SystemExit(f"esiste già: {cartella.relative_to(ROOT)}")
@@ -157,13 +168,16 @@ def nuovo(a) -> int:
     (cartella / "richiesta.yaml").write_text(RICHIESTA.format(
         idea=tema, formato=formato, titolo=tema[:90].replace('"', "'"),
         resa=resa, scena="storia2d" if resa == "2d" else "blocchi3d"))
-    modello = json.loads(json.dumps(MODELLO))
+    fatti_vs = [x for x in vs_fatti() if x != cartella.name[11:]] if formato == "vs" else []
+    modello = modello_vs() if formato == "vs" else modello_appuntamento() if formato == "appuntamento" else json.loads(json.dumps(MODELLO))
     modello["formato"] = formato
     modello["idea"] = tema
     (cartella / "copione.json").write_text(json.dumps(modello, ensure_ascii=False, indent=2) + "\n")
 
     rel = cartella.relative_to(ROOT)
     print(f"— findings/LEGGIMI.md —\n{findings()}\n")
+    if formato == "vs":
+        print("— formato vs: regole in scrittura/BIGINO.md, 'Il formato vs' —\ncoppie già fatte: " + (", ".join(fatti_vs) or "nessuna"))
     print(f"tema: {tema}")
     print(f"cartella: {rel}  (scrivi {rel}/copione.json, poi `python -m auto_ig.reel fai {rel} --manda`)")
     if resa == "2d":                  # 2D illustrato (Antonio, 2026-12-18: via il Roblox)
@@ -289,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     n = sub.add_parser("nuovo")
     n.add_argument("tema", help="di cosa parla il reel, sempre sullo scopo 'impara a vestirti'")
     n.add_argument("--data", help="data di uscita, default domani")
-    n.add_argument("--formato", default="curiosita", help="solo se Antonio lo chiede (quiz, curiosita, serie, pausa…)")
+    n.add_argument("--formato", default="curiosita", help="solo se Antonio lo chiede (vs, appuntamento, quiz, curiosita, serie, pausa…)")
     n.add_argument("--resa", default="2d", choices=["2d", "3d"],
                    help="2d = storia2d illustrata (base dal 2026-12-18: il Roblox non piace più); 3d = blocchi3d")
     f = sub.add_parser("fai"); f.add_argument("cartella")

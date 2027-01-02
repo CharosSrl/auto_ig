@@ -177,6 +177,52 @@ formati:
         ricetta:
           - "Copione: formato serie, filone serie, serie: {titolo, parte, scelte: {A, B}}, dalla parte 2 votato. Il bivio è l'unica chiusura con domanda ammessa."
           - "Vignette sopra il video solo se funzionali (Antonio 2026-12-16): la card del voto {tipo: scelta, lettera, testo, vinta, persa} sì; le altre scritte dentro la scena."
+  # Antonio, 2026-12-31: "facciamo un nuovo format: primo appuntamento su tinder… il suo match gli propone sempre dei posti
+  # assurdi e lei si incazza proprio tantissimo perché non sa mai cosa mettersi".
+  appuntamento:
+    nome: Primo appuntamento su Tinder
+    scopo: "Lei e Leo, il match bellissimo che propone sempre un posto assurdo: lei non sa cosa mettersi, l'app risolve, finale assurdo."
+    durata: [32, 40]
+    struttura:
+      - {ruolo: gancio,   guida: "'Sei arrapata su Tinder…': 1 s lei in primissimo piano con gli occhi lucidi e il telefono davanti alla camera, poi circa 2-3 s di foto di Leo che scorre."}
+      - {ruolo: attesa,   guida: "Leo scrive il posto assurdo in chat; lei esplode di rabbia perché non sa cosa mettersi."}
+      - {ruolo: rehook,   guida: "Prova gli outfit e ognuno va storto in quel posto, fatto vedere come se succedesse."}
+      - {ruolo: attesa,   guida: "Circa 3 s di app: la voce dice 'l'app Cintre', screenshot veri, i capi escono dallo schermo e le finiscono addosso."}
+      - {ruolo: attesa,   guida: "L'appuntamento: lei sbava, lui ha gli occhi a cuore."}
+      - {ruolo: risposta, guida: "Fanno qualcosa di assurdo e romantico legato al posto."}
+    cta: ""
+    cta_azione: segui_like
+    hashtag: "#cintre #outfit #primoappuntamento #tinder"
+    rese:
+      2d:
+        scene: [storia2d]
+        ricetta:
+          - "Copione: formato appuntamento, filone appuntamento, appuntamento: {posto, finale}; `reel nuovo … --formato appuntamento`."
+          - "Quadri a tutto schermo (preset/storia2d/cinema.js per occhi, scenevive.js per gli altri) dentro `camere`: {tipo: quadro, quadro: occhi|foto|chat|reazione|furia|armadio|vento|tacchi|app|trasforma|aereo|lui|bava|cuori|bacio|paracadute, eventi: [{parola, fai, suono}]}. Laboratorio: cinema.html, volti.html."
+          - "Leo è sempre lo stesso (volti.js, volto_lui): moro mediterraneo, 27 anni, occhi verdi, barba di tre giorni. Bello per viso, fisico e vestiti, mai scene sessuali."
+  # Antonio, 2026-12-31: "questo format funziona… lo devi scolpire nella roccia (quello dei vs)". Nato il 2026-12-26 come
+  # "Gli X si vestono meglio degli Y"; il primo reel è il più visto della pagina (findings/LEGGIMI.md).
+  vs:
+    nome: Vs (fazioni)
+    scopo: "Due fazioni, un verdetto su chi si veste meglio: tutte e due prese in giro sui vestiti, poi l'abbinamento giusto."
+    durata: [30, 40]
+    struttura:
+      - {ruolo: gancio,   guida: "Verdetto secco che nomina le due fazioni: 'I poveri si vestono meglio dei ricchi, e i ricchi lo sanno benissimo.' Mai una domanda."}
+      - {ruolo: attesa,   guida: "Clip dell'app, circa 3 s: 'Video sponsorizzato dall'app Cintre, che…' (quadro sponsor: palco, telefono vero, le due fazioni offese)."}
+      - {ruolo: attesa,   guida: "Il pregiudizio sui vestiti di chi perde, poi 'invece' quello su chi vince: le prendono tutte e due."}
+      - {ruolo: rehook,   guida: "La svolta a metà: la presa in giro si ribalta ('Solo che…') o lei arriva vestita sbagliata."}
+      - {ruolo: attesa,   guida: "La gag più forte con la reazione degli altri, poi l'abbinamento giusto capo per capo addosso a lei."}
+      - {ruolo: risposta, guida: "'Invialo a…' + la fazione presa in giro + 'e vediamo se…'."}
+    cta: ""
+    cta_azione: segui_like
+    hashtag: "#cintre #outfit #stile #scuola"
+    rese:
+      2d:
+        scene: [storia2d]
+        ricetta:
+          - "Copione: formato vs, filone vs, vs: {a, b, vince}; `reel nuovo \"<X> contro <Y>\" --formato vs` mette già la scaletta."
+          - "Fotogramma 0: le due fazioni una di fronte all'altra, con lei in mezzo; ogni fazione ha il suo posto e i suoi vestiti."
+          - "Commento da fissare obbligatorio, con l'app Cintre."
   # Antonio, 2026-12-21: "aggiungi il format che ti ho mandato su telegram" (reel da 2,2 milioni di like: un jack
   # oscilla ed entra nella presa per UN fotogramma sulla cassa; studio scrittura/studi/2026-12-21-formato-pausa.md).
   pausa:

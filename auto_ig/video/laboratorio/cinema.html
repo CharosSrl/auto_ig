@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#223}</style><canvas id="c" width="2160" height="1920"></canvas>
+<script type="module">
+// (nome! = vicino: true; testa=1; v={vesti in JSON}) ?q=foto,lui&c=1.2&ev=scorri:0.6,match:1.4 → fino a 8 quadri in un foglio
+import { quadro, carica, QUADRI, CAPI } from '../preset/storia2d/cinema.js';
+await carica(); const P = new URLSearchParams(location.search), nomi = (P.get('q') || Object.keys(QUADRI).join(',')).split(','), c = +(P.get('c') || 1.2);
+const eventi = (P.get('ev') || 'scorri:0.2,messaggio:0.1,messaggio:0.5,gonna:0.3,buca:0.5,tocca:0.2,vola:0.4,indossa:0.7,bava:0.1,cuori:0,apri:0.3').split(',').map((x) => { const [fai, al] = x.split(':'); return { fai, al: +al }; });
+const cv = document.getElementById('c'), n = nomi.length, col = Math.min(n, 5), S = 0.4; cv.width = col * 1080 * S; cv.height = Math.ceil(n / col) * 1920 * S; const ctx = cv.getContext('2d');
+nomi.forEach((q, i) => { const [nome, cc] = q.split('@'); ctx.save(); ctx.translate((i % col) * 1080 * S, Math.floor(i / col) * 1920 * S); ctx.scale(S, S); ctx.beginPath(); ctx.rect(0, 0, 1080, 1920); ctx.clip(); quadro(ctx, { quadro: nome.replace('!', ''), vicino: nome.endsWith('!'), testa: P.has('testa'), eventi, a: 'single1', b: 'fid1', messaggi: [{ testo: 'Primo appuntamento? 😏' }, { testo: 'Ci lanciamo\ncol paracadute 🪂' }], vesti: P.has('v') ? JSON.parse(P.get('v')) : { sopra: 'abito', colSopra: '#9c1c38', giacca: null, borsa: null } }, 5 + +(cc || c), +(cc || c), 0); ctx.restore(); });
+document.title = 'pronto';
+</script>

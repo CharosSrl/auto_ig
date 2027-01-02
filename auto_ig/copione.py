@@ -65,8 +65,8 @@ def _schema(c: dict, r: dict) -> list[str]:
             errs.append(f"manca '{k}' (scrittura/copione.schema.json)")
         elif not isinstance(c[k], tipo):
             errs.append(f"'{k}' deve essere {tipo.__name__}")
-    if c.get("formato") not in (None, "curiosita", "quiz", "storia", "serie"):
-        errs.append("formato: curiosita | quiz | storia | serie")
+    if c.get("formato") not in (None, "curiosita", "quiz", "storia", "serie", "vs", "appuntamento"):
+        errs.append("formato: curiosita | quiz | storia | serie | vs | appuntamento")
     if c.get("formato") == "serie" and c.get("serie") is None:
         errs.append("formato serie: manca 'serie' {titolo, parte, scelte: {A, B}} (Antonio 2026-12-15)")
     for i, b in enumerate(c.get("battute") or [], 1):
@@ -90,6 +90,66 @@ def _serie(c: dict) -> bool:
     alto con due scelte A/B da votare nei commenti, la parte dopo segue il voto."""
     s = c.get("serie")
     return isinstance(s, dict) and isinstance(s.get("scelte"), dict)
+
+
+def controlla_vs(c: dict) -> list[str]:
+    """Errori del formato "vs" (Antonio, 2026-12-31: "questo format funziona… lo devi scolpire nella roccia").
+    La scaletta sta in formati.yaml → vs; qui le parti che non si toccano."""
+    v = c.get("vs")
+    if not (isinstance(v, dict) and all(str(v.get(k) or "").strip() for k in ("a", "b"))
+            and v.get("vince") in (v.get("a"), v.get("b")) and v["a"] != v["b"]):
+        return ["formato vs: serve 'vs' {a, b, vince}: le due fazioni con la parola detta dalla voce (es. ricchi, poveri) "
+                "e quella che vince, uguale ad a o b (BIGINO, 'Il formato vs')"]
+    def detta(w, t):
+        return re.search(rf"(?<![\w']){re.escape(str(w).lower())}(?![\w'])", t.lower())
+    errs, bt = [], c["battute"]
+    g, corpo, fine = bt[0]["voce"], " ".join(b["voce"] for b in bt[1:-1]), bt[-1]["voce"].strip()
+    for k in (v["a"], v["b"]):
+        if not detta(k, g):
+            errs.append(f"formato vs: il gancio non nomina '{k}'. Il verdetto dice tutte e due le fazioni")
+        if not detta(k, corpo):
+            errs.append(f"formato vs: '{k}' non viene mai preso in giro nel corpo. Le prendono tutte e due, anche chi vince")
+    if g.strip().endswith("?"):
+        errs.append("formato vs: il gancio è un verdetto secco che prende posizione, mai una domanda")
+    if not re.match(r"invialo a\w*\b", fine.lower()):
+        errs.append("formato vs: l'ultima battuta comincia con 'Invialo a…' (solo qui è ammesso)")
+    # la clip dell'app subito dopo l'introduzione (Antonio, 2027-01-02: "sempre breve di 3 secondi prima di cominciare")
+    clip = bt[1]["voce"].lower() if len(bt) > 1 else ""
+    if "l'app cintre" not in clip or "sponsorizzato" not in clip:
+        errs.append("formato vs: la battuta 2 è la clip dell'app, circa 3 s: 'Video sponsorizzato dall'app Cintre, che…'")
+    elif len(clip.split()) > 10:
+        errs.append(f"formato vs: la clip dell'app dura circa 3 s, al massimo 10 parole (ora {len(clip.split())})")
+    if sum("cintre" in b["voce"].lower() for b in bt) > 1:
+        errs.append("formato vs: l'app si nomina una volta sola, nella clip dopo il gancio")
+    if "cintre" not in str(c.get("commento") or "").lower():
+        errs.append("formato vs: manca 'commento', la frase da fissare che nomina l'app Cintre")
+    return errs
+
+
+def controlla_appuntamento(c: dict) -> list[str]:
+    """Errori del formato "appuntamento" (Antonio, 2026-12-31: primo appuntamento su Tinder con Leo, il posto assurdo,
+    lei che non sa cosa mettersi, l'app, la scena assurda finale). Scaletta in formati.yaml → appuntamento."""
+    a, bt = c.get("appuntamento"), c["battute"]
+    errs = []
+    if not (isinstance(a, dict) and str(a.get("posto") or "").strip() and str(a.get("finale") or "").strip()):
+        errs.append("formato appuntamento: serve 'appuntamento' {posto, finale}: il posto assurdo che propone lui e la cosa "
+                    "assurda che fanno alla fine")
+    g = bt[0]["voce"].lower()
+    if "tinder" not in " ".join(g.split()[:5]):  # "Sei arrapata su Tinder…" (Antonio, 2026-12-31) o "Primo appuntamento su Tinder…"
+        errs.append("formato appuntamento: il gancio nomina Tinder nelle prime 5 parole (la situazione subito)")
+    n = sum("l'app cintre" in b["voce"].lower() for b in bt)
+    if n != 1:
+        errs.append(f"formato appuntamento: \"l'app Cintre\" si dice una volta sola, nella scena dell'app (ora {n})")
+    elif "l'app cintre" in " ".join(b["voce"] for b in bt[:len(bt) // 2]).lower():
+        errs.append("formato appuntamento: l'app arriva nella seconda metà, dopo gli outfit sbagliati, se no sembra pubblicità")
+    usati = {str(n.get("quadro")) for b in bt for n in _nodi(b.get("scheda") or {}) if n.get("tipo") == "quadro"}
+    for q, cosa in (("occhi", "lei con gli occhi lucidi e il telefono"), ("foto", "le foto di Leo che lei scorre"),
+                    ("app", "l'app vera")):
+        if q not in usati:
+            errs.append(f"formato appuntamento: manca il quadro '{q}' ({cosa})")
+    if "cintre" not in str(c.get("commento") or "").lower():
+        errs.append("formato appuntamento: manca 'commento', la frase da fissare che nomina l'app Cintre")
+    return errs
 
 
 def _nodi(x):
@@ -169,6 +229,11 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
     if errs:
         return errs, []
     av = []
+    vs = c["formato"] == "vs"
+    if vs and c["battute"]:
+        errs += controlla_vs(c)
+    if c["formato"] == "appuntamento" and c["battute"]:
+        errs += controlla_appuntamento(c)
     # scalpore (10-scalpore, Antonio 2026-11-24): "senza scalpore la gente non si ferma a vedere i video"
     if not str(c.get("scalpore") or "").strip():
         (errs if cta_fissa else av).append("manca 'scalpore': in una frase, perché il gancio divide o sciocca (10-scalpore)")
@@ -206,7 +271,7 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
                   "colpo (soggetto + fatto strano); l'anno va dopo o a schermo (02-gancio, Antonio 2026-11-23)")
     concrete = set(r.get("oggetti_concreti", [])) | set(r.get("numeri_in_lettere", []))
     nome_proprio = re.search(r"(?<![.?!:])\s[A-ZÀ-Ý][\w'’-]+", g["voce"])   # maiuscola non a inizio frase
-    if not (re.search(r"\d", g["voce"]) or nome_proprio or any(w in concrete or w.endswith("mila")
+    if c["formato"] != "vs" and not (re.search(r"\d", g["voce"]) or nome_proprio or any(w in concrete or w.endswith("mila")
                                                                 for w in parole(g["voce"]))):
         av.append("gancio senza appiglio concreto (numero, anno, nome, marchio, luogo, capo da indossare): concreto "
                   "sulla scena, muto sull'esito (09-attenzione)")
@@ -243,13 +308,14 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
             errs.append(f"parola forte '{pf['parola']}' non scritta a schermo nel gancio ('schermo')")
     from . import censura
     scossa = set(r.get("scalpore_parole", []))
-    if not (censura.compila().search(g["voce"]) or any(w in scossa for w in parole(g["voce"]))
+    # nel vs la scossa è il verdetto e il "tu" è la fazione di chi guarda: i due avvisi non servono
+    if not vs and not (censura.compila().search(g["voce"]) or any(w in scossa for w in parole(g["voce"]))
             or re.search(r"\d+\s*(%|mila|milioni|euro|€)", g["voce"])):
         av.append("gancio senza scossa: niente parolaccia, accusa, assurdo o numero choc nelle prime parole. "
                   "Senza scalpore la gente non si ferma (10-scalpore, Antonio 2026-11-24)")
     tu = set(r.get("attacco_parole", []))
     # filone `famosi` (Antonio 2026-12-10, A/B con `errore-tu`): il protagonista è la star, il "tu" non serve
-    if tu and c.get("filone") != "famosi" and not any(w in tu for w in parole(g["voce"])):
+    if tu and c.get("filone") != "famosi" and not vs and not any(w in tu for w in parole(g["voce"])):
         av.append("gancio non parla a chi guarda: serve la seconda persona su una sua abitudine ('Cosa cazzo succede "
                   "se metti…', 'Perché cazzo fai ancora…') (11-attacco-a-te, Antonio 2026-11-25)")
     # gancio che non spoilera (14-gancio-ansia; Antonio 2026-12-03: "un hook che non ti riassume tutto all'inizio…
@@ -632,6 +698,51 @@ MODELLO = {
     "autocontrollo": {"letto_ad_alta_voce": False, "lo_racconterei_a_un_amico": "",
                       "storia_in_fila": "la storia in ordine, 2-4 frasi semplici, senza trucchi (15-frasi-chiare)"},
 }
+
+
+# Formato vs: la scaletta dei quattro reel del 28-31 dicembre 2026 ('guida' resta nel copione, la voce non la legge)
+SCALETTA_VS = (
+    ("gancio", "arrabbiata", "verdetto secco con le due fazioni: 'I poveri si vestono meglio dei ricchi, e i ricchi lo sanno benissimo.'"),
+    ("attesa", "sarcastica", "la clip dell'app, circa 3 s: 'Video sponsorizzato dall'app Cintre, che…' (quadro sponsor, sola in questa battuta)"),
+    ("attesa", "infastidita", "il pregiudizio sui vestiti di chi perde"),
+    ("attesa", "sarcastica", "'invece' chi vince: il suo modo di vestirsi, esagerato pure quello"),
+    ("rehook", "infastidita", "la svolta ('Solo che…' o 'Poi una ragazza…'): la presa in giro si ribalta, o lei arriva vestita sbagliata"),
+    ("attesa", "sarcastica", "la figuraccia o la gag più forte, con la reazione degli altri"),
+    ("attesa", "infastidita", "l'abbinamento giusto, capo per capo, addosso a lei"),
+    ("risposta", "felice", "'Invialo a…' + la fazione presa in giro + 'e vediamo se…'"),
+)
+
+
+def modello_vs() -> dict:
+    m = copy.deepcopy(MODELLO)
+    m.update({"formato": "vs", "filone": "vs", "durata": "lunga", "vs": {"a": "", "b": "", "vince": ""}})
+    m["battute"] = [{"ruolo": r, "tono": t, "guida": g, "voce": "", "capisce": "", "schermo": "",
+                     **({} if r == "rehook" else {"fatto": 0}), "scheda": {"scena2d": {}}} for r, t, g in SCALETTA_VS]
+    m["ganci_valutati"] = [{"testo": "", "scelto": i == 0, "perche": ""} for i in range(GANCI_CHECKLIST)]
+    return m
+
+
+# Formato appuntamento: la scaletta di Antonio (2026-12-31)
+SCALETTA_APP = (
+    ("gancio", "arrabbiata", "'Sei arrapata su Tinder, e…': 1 s quadro occhi, poi quadro foto (Leo) fino al match"),
+    ("attesa", "infastidita", "Leo scrive il posto assurdo: quadro chat"),
+    ("attesa", "sarcastica", "lei si incazza: non sa cosa mettersi (quadro furia)"),
+    ("rehook", "infastidita", "primo outfit sbagliato e cosa succede in QUEL posto"),
+    ("attesa", "sarcastica", "secondo outfit sbagliato, ancora peggio"),
+    ("attesa", "infastidita", "circa 3 s: 'Allora apri l\'app Cintre, e…' (quadri app e trasforma)"),
+    ("attesa", "sarcastica", "arriva vestita giusta, capo per capo, vede Leo e sbava"),
+    ("attesa", "infastidita", "Leo innamorato perso, occhi a cuore (quadro cuori)"),
+    ("risposta", "felice", "la cosa assurda che fanno insieme, legata al posto, poi 'Invialo a qualcuno che…'"),
+)
+
+
+def modello_appuntamento() -> dict:
+    m = copy.deepcopy(MODELLO)
+    m.update({"formato": "appuntamento", "filone": "appuntamento", "durata": "lunga", "appuntamento": {"posto": "", "finale": ""}})
+    m["battute"] = [{"ruolo": r, "tono": t, "guida": g, "voce": "", "capisce": "", "schermo": "",
+                     **({} if r == "rehook" else {"fatto": 0}), "scheda": {"scena2d": {}}} for r, t, g in SCALETTA_APP]
+    m["ganci_valutati"] = [{"testo": "", "scelto": i == 0, "perche": ""} for i in range(GANCI_CHECKLIST)]
+    return m
 
 
 def main(argv: list[str] | None = None) -> int:

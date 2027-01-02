@@ -15,15 +15,17 @@
 //           taglio: 'caschetto' (capelli corti e gonfi, la suocera), occhiali, perle: true; di_spalle: true = vista da dietro
 //           giacca: colore (blazer oversize aperto sopra) | null,
 //           sotto: 'jeans' (vita alta, gamba larga) | 'gonna' (midi a pieghe), colSotto,
-//           scarpe: 'sneaker' | 'tacchi' | 'calzini' (a righe, colCalze), lungo (abito senza tacchi: la stoffa avanza), macchiata, colScarpe, borsa: colore | null (a tracolla), orecchini: true }
+//           pelliccia: colore (pelliccia finta enorme), scarpe: 'sneaker' | 'tacchi' | 'infradito' | 'calzini' (a righe, colCalze), lungo (abito senza tacchi: la stoffa avanza), macchiata, colScarpe, borsa: colore | null (a tracolla), orecchini: true }
 //           marche: true (corone e LUX su maglia e jeans, catena, una borsa per mano: ricchi.js)
 //   st  = come persona(): { posa, espr, t, passo, sguardo, verso, posa2, k }
 import { cappottoLei } from './sudnord.js';
 import { trama, troppeBorse } from './ricchi.js';
+import { mezzocuore } from './single.js';
 import { manate } from './tecnico.js';
 import { riempi, capsula, braccia, ESPR, PELLI, lineaDi, ombraDi, fiato } from './persona.js';
 import { toni } from '../stile2d.js';
 import { vassoio } from './ufficio.js';
+import { pellicciaLei, manicaPelo, infradito } from './pelliccia.js';
 import { pattino, piumino, manicaPiumino, sciarpa, berretto, goccia } from './ghiaccio.js';
 
 const lerp = (a, b, k) => a + (b - a) * k;
@@ -65,7 +67,7 @@ export function lei(ctx, x, y, s, def = {}, st = {}) {
   busto(ctx, def, pelle, sp, anca, t);
   if (def.manate) { ctx.save(); ctx.translate(0, sp); manate(ctx); ctx.restore(); }
   if (def.cintura) cintura(ctx, def, anca);
-  if (def.piumino) piumino(ctx, def.piumino, YS + sp); else if (def.cappotto) cappottoLei(ctx, def.cappotto, YS + sp); else if (def.giacca) giacca(ctx, def, sp);
+  if (def.pelliccia) pellicciaLei(ctx, def.pelliccia, YS + sp, t); else if (def.piumino) piumino(ctx, def.piumino, YS + sp); else if (def.cappotto) cappottoLei(ctx, def.cappotto, YS + sp); else if (def.giacca) giacca(ctx, def, sp);
   if (def.borsa) borsa(ctx, def, sp);
   if (def.di_spalle) nuca(ctx, def, sp, t); else testa(ctx, def, st, pelle, sp, t);
   if (def.sciarpa) sciarpa(ctx, def.sciarpa, YS + sp, t);
@@ -434,7 +436,7 @@ function busto(ctx, def, pelle, sp, anca, t) {
   } else if (sopra === 'maglia') {
     const col = def.colSopra || '#1e1b24';
     const p = sagomaBusto(sp, anca, VITA + 30);
-    riempi(ctx, p, col, { ombra: 9, luce: 6, linea: 5.5 }); if (def.marche) trama(ctx, p);
+    riempi(ctx, p, col, { ombra: 9, luce: 6, linea: 5.5 }); if (def.marche) trama(ctx, p); if (def.mezzocuore) mezzocuore(ctx, def.mezzocuore, -624, 42);
     ctx.save(); ctx.strokeStyle = toni(col).ombra; ctx.lineWidth = 8; ctx.beginPath(); ctx.moveTo(-40, y0 - 26); ctx.quadraticCurveTo(0, y0 - 2, 40, y0 - 26); ctx.stroke(); ctx.restore();
   } else if (sopra === 'abito') {
     // corpetto dell'abito lungo: scollo a barchetta, spalline sottili, paillettes che brillano
@@ -503,7 +505,8 @@ function borsa(ctx, def, sp) {   // borsetta a tracolla: la cinghia passa sul pe
 function braccio(ctx, lato, b, def, pelle, sp) {
   const s0 = [lato * (SP - 4 + (def.giacca || def.piumino || def.cappotto ? 26 : 0)), YS + 18 + sp];
   const polso = lerpP(b.g, b.m, 0.84);
-  if (def.piumino) manicaPiumino(ctx, s0, b.g, b.m, def.piumino);
+  if (def.pelliccia) manicaPelo(ctx, s0, b.g, polso, def.pelliccia);
+  else if (def.piumino) manicaPiumino(ctx, s0, b.g, b.m, def.piumino);
   else if (def.cappotto) {   // manica lunga del cappotto
     riempi(ctx, capsula(b.g, polso, 30, 28), def.cappotto, { ombra: 8, luce: 7, linea: 5.5 }); riempi(ctx, capsula(s0, b.g, 36, 31), def.cappotto, { ombra: 8, luce: 7, linea: 5.5 });
   }
@@ -654,6 +657,7 @@ function gonnaLunga(ctx, def, t, camm, passo) {
 // scarpe viste di 3/4: sneaker bianche chunky o décolleté col tacco a spillo
 function scarpa(ctx, x, y, lato, def, t) {
   const tipo = def.scarpe || 'sneaker', dx = lato * 8;
+  if (tipo === 'infradito') { infradito(ctx, x, y + 6, lato, def.colPelle || PELLI[def.pelle ?? 1], def.colScarpe); return; }
   if (tipo === 'pattini') { pattino(ctx, x, y + 12, lato); return; }
   if (tipo === 'tacchi') {
     const col = def.colScarpe || '#1a1418';

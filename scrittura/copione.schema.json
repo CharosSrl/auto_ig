@@ -7,9 +7,11 @@
   "properties": {
     "idea": {"type": "string", "description": "la storia in una riga: perché fa dire 'ma che cazzo?!'"},
     "scalpore": {"type": "string", "description": "obbligatorio dal 2026-11-24: in una frase, perché il gancio divide o sciocca (regole/10-scalpore.md)"},
-    "formato": {"enum": ["curiosita", "quiz", "storia", "serie"]},
+    "formato": {"enum": ["curiosita", "quiz", "storia", "serie", "vs", "appuntamento"]},
+    "appuntamento": {"type": "object", "description": "formato appuntamento (Antonio 2026-12-31): il posto assurdo che propone Leo e la cosa assurda del finale", "properties": {"posto": {"type": "string"}, "finale": {"type": "string"}}},
+    "vs": {"type": "object", "description": "formato vs (Antonio 2026-12-31): le due fazioni con la parola detta dalla voce e quella che vince, uguale ad a o b", "properties": {"a": {"type": "string"}, "b": {"type": "string"}, "vince": {"type": "string"}}},
     "serie": {"type": "object", "description": "serie a puntate col voto (Antonio 2026-12-15): la parte chiude sul bivio, chi guarda vota A o B nei commenti, la parte dopo segue il voto", "properties": {"titolo": {"type": "string"}, "parte": {"type": "integer"}, "scelte": {"type": "object", "properties": {"A": {"type": "string"}, "B": {"type": "string"}}}, "votato": {"type": "string"}}},
-    "filone": {"enum": ["errore-tu", "famosi", "serie"], "description": "dal 2026-12-10, alternato reel per reel per l'A/B test: errore-tu = 'Stai ancora sbagliando?', famosi = outfit di un famoso (BIGINO, 'I due filoni')"},
+    "filone": {"enum": ["errore-tu", "famosi", "serie", "vs", "appuntamento"], "description": "dal 2026-12-10, alternato reel per reel per l'A/B test: errore-tu = 'Stai ancora sbagliando?', famosi = outfit di un famoso (BIGINO, 'I due filoni')"},
     "durata": {"enum": ["lunga"], "description": "Antonio 2026-12-19: la storia \"può durare anche di più\": fino a 45 s e 10 battute (regole.json, lunga)"},
     "richiesta_antonio": {"type": "string", "description": "le parole di Antonio"},
     "segreto": {"type": "object", "description": "dal 2026-12-03 (regole/14-gancio-ansia.md): quello che il gancio tace e le parole che lo svelano, vietate prima della risposta",

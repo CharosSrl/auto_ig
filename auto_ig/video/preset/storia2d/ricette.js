@@ -26,6 +26,11 @@ export const RICETTE = {
   // reel della pista di pattinaggio (2026-12-26): lui che filma, la bambina che la rialza
   tipo:         { capelli: 'ciuffo', colCapelli: '#3a2416', pelle: 1, sopra: 'felpa', colSopra: '#2f8a6a', sotto: 'jeans', colSotto: '#2c3a5c', scarpe: 'pattini', inMano: 'telefono', seme: 70 },
   bambina:      { capelli: 'coda', colCapelli: '#d8a04a', pelle: 0, sopra: 'maglione', colSopra: '#ff6fa8', sotto: 'tuta', colSotto: '#5a4a9a', scarpe: 'pattini', seme: 71 },
+  // reel single contro fidanzati (2027-01-03): i single sempre in tiro, i fidanzati con la tuta di coppia
+  single1:      { capelli: 'ciuffo', colCapelli: '#1c120c', pelle: 2, sopra: 'giacca', colSopra: '#8a1f3e', sotto2: '#1e1b24', sotto: 'chino', colSotto: '#1e1b24', scarpe: 'elegante', colScarpe: '#1e1b24', barba: '#1c120c', seme: 130 },
+  single2:      { corpo: 'lei', taglio: 'caschetto', colCapelli: '#e0b25a', occhi: '#3a6a8a', labbra: '#d3202f', pelle: 0, sopra: 'abito', colSopra: '#0f7a78', giacca: null, borsa: null, scarpe: 'tacchi', orecchini: true, seme: 131 },
+  fid1:         { capelli: 'corto', colCapelli: '#7a4422', pelle: 1, sopra: 'felpa', colSopra: '#ff7fae', sotto: 'tuta', colSotto: '#ff7fae', mezzocuore: 's', scarpe: 'sneaker', seme: 132 },
+  fid2:         { capelli: 'coda', colCapelli: '#b8502a', pelle: 0, sopra: 'felpa', colSopra: '#ff7fae', sotto: 'tuta', colSotto: '#ff7fae', mezzocuore: 'd', scarpe: 'sneaker', seme: 133 },
   // reel ricchi contro poveri (2026-12-31): maglione bucato carissimo contro vestito buono del mercato
   ricco1:       { capelli: 'ciuffo', colCapelli: '#6b3a1c', pelle: 2, sopra: 'maglione', colSopra: '#b9a68c', buchi: true, sotto: 'jeans', colSotto: '#7f93b8', scarpe: 'sneaker', seme: 120 },
   ricca2:       { capelli: 'lunghi', colCapelli: '#1a1210', pelle: 1, sopra: 'maglione', colSopra: '#7d8fa8', buchi: true, sotto: 'chino', colSotto: '#d8c8a8', scarpe: 'sneaker', occhiali: true, seme: 121 },

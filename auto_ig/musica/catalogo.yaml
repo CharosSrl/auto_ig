@@ -14,6 +14,8 @@ formati:            # formato del reel → tipo di video
   curiosita: informativo
   serie: informativo   # 2026-12-15, serie a puntate col voto A/B
   storia: profondo
+  appuntamento: profondo   # 2026-12-31
+  vs: profondo      # 2026-12-31, fazioni: come i quattro reel già usciti
 
 tipi:
   informativo:      # spiegare un fatto (le curiosità)

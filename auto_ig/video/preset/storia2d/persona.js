@@ -24,6 +24,7 @@ import { pattino, telefonoCheFilma } from './ghiaccio.js';
 import { tutaLavoro, bandeGambe, unto, untoViso, papillon, tascheLavoro, strappiGambe } from './tecnico.js';
 import { piuminoLungo, manicaLunga, sacchetto } from './sudnord.js';
 import { buchi } from './ricchi.js';
+import { mezzocuore, latte } from './single.js';
 import { toni } from '../stile2d.js';
 import { lei } from './lei.js';
 
@@ -409,6 +410,7 @@ function maglia(ctx, def, sp) {
   }
   if (sopra === 'maglione') maglione(ctx, def, B, col, T);
   if (def.buchi) buchi(ctx);
+  if (def.mezzocuore) mezzocuore(ctx, def.mezzocuore);
   if (def.cravatta && sopra === 'camicia') cravatta(ctx, B.y0, def.cravatta);
   return { col, B };
 }
@@ -518,6 +520,8 @@ export const ESPR = {
   deluso:    { ciglia: [6, 6, 'triste'], bocca: 'giu', lid: 0.42, occhi: 0.95 },
   schifata:  { ciglia: [10, -6], bocca: 'storta', lid: 0.45, occhi: 0.9, naso: true },
   seria:     { ciglia: [10, 10, 'giu'], bocca: 'linea', lid: 0.3, occhi: 0.95 },
+  furiosa:   { ciglia: [16, 16, 'giu'], bocca: 'o', lid: 0, occhi: 1.12, rosso: 1, naso: true },
+  sbava:     { ciglia: [-10, -10], bocca: 'o', lid: 0, occhi: 1.25, rosso: 1 },
   dubbio:    { ciglia: [10, -16], bocca: 'storta', lid: 0.3, occhi: 1 },
 };
 export const NOMI_ESPR = Object.keys(ESPR);
@@ -748,6 +752,7 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   if (def.sudato) gocce(ctx, t, def.sudato);
   if (def.fiato) fiato(ctx, t);
   for (const l of [-1, 1]) if (!dietro(l)) { braccio(ctx, l, l < 0 ? B.s : B.d, manica, colM, pelle, sp, def.sciupata, def.enorme || 0); if (def.piumino) manicaLunga(ctx, l, l < 0 ? B.s : B.d, def.piumino, sp); }
+  if (def.inMano === 'latte') latte(ctx, B.d.m, t);
   if (def.inMano === 'sacchetto') sacchetto(ctx, B.d.m, t);
   if (def.inMano === 'telefono') telefonoCheFilma(ctx, B.d.m, t);
   if (def.inMano === 'scarpe') {   // le due scarpe appese per il tallone alla mano destra, che dondolano

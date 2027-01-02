@@ -15,7 +15,8 @@
 //                pacco: col, nastro, colManica, aperto | azione apri · etichetta: testo, sotto, colMaglia · maglioni: a/b {col, k}, testoA/B, misurati | azione misura
 //                scarpe: nuove, scatola, numero, col, vuota (solo la scatola) · piede: testo, gonfio | azione gonfia
 //                azioni: [{al, vesti, voto, due, lampo: true, testo, set: {…}}]}],
-//     camere: [{al, tipo: largo|figura|mezzoBusto|primoPiano|gruppo|dettaglio|punto, chi, punto:[x,y], alto}] }
+//     camere: [{al, tipo: largo|figura|mezzoBusto|primoPiano|gruppo|dettaglio|punto, chi, punto:[x,y], alto},
+//              {al, tipo: 'quadro', quadro: 'occhi', eventi: [{al, fai, suono}]}] }   quadro = inquadratura a tutto schermo (preset/storia2d/cinema.js)
 import { start } from './common.js';
 import { tempiAtti } from '../preset/regia.js';
 import * as G from '../preset/grafica2d.js';
@@ -23,6 +24,7 @@ import * as C from '../preset/cartoon2d.js';
 import { persona } from '../preset/storia2d/persona.js';
 import { RICETTE } from '../preset/storia2d/ricette.js';
 import { luci } from '../preset/storia2d/festa.js';
+import { quadro, carica } from '../preset/storia2d/cinema.js';
 import { MONDO, PAVIMENTO, fondale, davanti, oggetto, scatolaOggetto } from '../preset/storia2d/fondali.js';
 
 const W = 1080, H = 1920, Y_SOGGETTO = 0.38;     // il soggetto sta nel 38 % alto: sotto (71-82 %) ci sono i sottotitoli
@@ -172,8 +174,9 @@ start({ schede: '', accento: '#ffd23f', formato: 'storia', durata: '8' }, (THREE
     g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(10,4,20,0.38)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
   }
 
+  const quadri = REGIA.some((d) => d.camere.some((c) => c.tipo === 'quadro'));
   return {
-    scene: tela.scene, camera: tela.camera,
+    scene: tela.scene, camera: tela.camera, ...(quadri ? { pronto: carica() } : {}),
     update(t) {
       let i = 0; for (let k = 0; k < S.length; k++) if (t >= inizi[k] - 1e-6) i = k;
       const d = REGIA[i], lt = t - inizi[i];
@@ -182,6 +185,11 @@ start({ schede: '', accento: '#ffd23f', formato: 'storia', durata: '8' }, (THREE
       // ultimi 0,5 s del video: si torna all'inquadratura del fotogramma 0 (loop, regola 12)
       const fine = t > fineTot - 0.5 && S.length > 1;
       const D = fine ? REGIA[0] : d, LT = fine ? 0.01 : lt, CAM = fine ? REGIA[0].camere[0] : cam;
+      if (CAM.tipo === 'quadro') {
+        tela.inizia(); quadro(ctx, CAM, fine ? 0.6 : t, fine ? 0.6 : lt, fine ? 0 : cAl); if (CAM.quadro === 'occhi') ombraSchermo();   // l'effetto film sta solo nel gancio
+        if (cAl > 0 && lt - cAl < 0.12) C.flash(ctx, 0.08 * (1 - (lt - cAl) / 0.12));
+        tela.fine(); return;
+      }
       const stati = D.persone.map((c) => statoPersona(c, LT, t));
       const v = vista(CAM, D, fine ? 0 : lt - cAl, stati);
       tela.inizia();

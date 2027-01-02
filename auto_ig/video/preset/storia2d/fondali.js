@@ -9,6 +9,7 @@ import { aula, aulasupplente, corridoio, banchi, macchinetta } from './scuola.js
 import { pista } from './ghiaccio.js';
 import { istituti, officina, matrimonio, negozio } from './tecnico.js';
 import { italia, milano, vicolo, corso } from './sudnord.js';
+import { coppiesingle, parcogita, festaamico } from './single.js';
 import { ricchipoveri, boutique, mercato, villa } from './ricchi.js';
 import { licei, classico, scientifico, felpasola } from './licei.js';
 import { ufficio, ascensore, areacaffe, scrivanie } from './ufficio.js';
@@ -727,7 +728,7 @@ function tavolinoAlto(ctx, x, t = 0) {
 // --- SUPERMERCATO la sera della Vigilia: scaffali pieni, neon freddi, festoni e palline, cartello OGGI SI CHIUDE,
 // numero della cassa acceso. Davanti: sc.cassa {x, w} nastro con la spesa; sc.panettoni {x} pila di scatole.
 const COL_SPESA = ['#c8232c', '#e9b949', '#2f7a4a', '#2b62c9', '#e8772e', '#7a2440', '#f4ecdc', '#3f9ab0'];
-function supermercato(ctx, t) {
+function supermercato(ctx, t, feste = true) {
   const { w, h } = MONDO, P0 = PAVIMENTO;
   ctx.fillStyle = grad(ctx, 0, P0, [[0, '#d5e6e4'], [1, '#b4cfcd']]); ctx.fillRect(0, 0, w, P0);
   // soffitto coi neon
@@ -766,10 +767,10 @@ function supermercato(ctx, t) {
   ctx.save(); ctx.translate(700, 120); ctx.rotate(Math.sin(t * 1.1) * 0.012);
   ctx.strokeStyle = '#4a6a68'; ctx.lineWidth = 6; for (const x of [-240, 240]) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, 130); ctx.stroke(); }
   riempi(ctx, r(-330, 120, 660, 220, 22), '#c8232c', { ombra: 10, luce: 7, linea: 7 });
-  ctx.fillStyle = '#fff6e4'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = FONT(76); ctx.fillText('VIGILIA', 0, 188); ctx.font = FONT(46); ctx.fillStyle = '#ffd23f'; ctx.fillText('OGGI SI CHIUDE PRESTO', 0, 272); ctx.restore();
+  ctx.fillStyle = '#fff6e4'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = FONT(76); ctx.fillText(feste ? 'VIGILIA' : 'LATTE', 0, 188); ctx.font = FONT(46); ctx.fillStyle = '#ffd23f'; ctx.fillText(feste ? 'OGGI SI CHIUDE PRESTO' : 'FRESCO OGNI MATTINA', 0, 272); ctx.restore();
   // festone verde con luci e palline
   ctx.save(); ctx.lineCap = 'round';
-  for (let s0 = 0; s0 < 4; s0++) {
+  for (let s0 = 0; s0 < (feste ? 4 : 0); s0++) {
     const a = s0 * 350, f = (k) => [a + 350 * k, 430 + Math.sin(k * Math.PI) * 90];
     for (let i = 0; i <= 44; i++) { const [x, y] = f(i / 44); ctx.strokeStyle = i % 2 ? '#2f7a4a' : '#1f5a38'; ctx.lineWidth = 9; ctx.beginPath(); ctx.moveTo(x - 12, y - 16 + (i % 3) * 4); ctx.lineTo(x + 10, y + 17); ctx.stroke(); }
     for (let i = 1; i < 6; i++) { const [x, y] = f(i / 6), on = Math.sin(t * 5 + i * 2 + s0) > -0.2; const p = new Path2D(); p.arc(x, y + 24, i % 2 ? 19 : 11, 0, 7);
@@ -913,7 +914,7 @@ function bagno(ctx, t) {
   const ta = new Path2D(); ta.ellipse(560, P0 + 96, 330, 62, 0, 0, 7); riempi(ctx, ta, '#f7f0e4', { ombra: 9, luce: 5, linea: 6 });
   void t;
 }
-export const FONDALI = { ricchipoveri, boutique, mercato, villa, italia, milano, vicolo, corso, istituti, officina, matrimonio, negozio, licei, classico, scientifico, ufficio, ascensore, areacaffe, pista, aula, aulasupplente, corridoio, festacasa, festamezza, pianerottolo, pranzo, bagno, giuria, laboratorio, salotto, piazza, vigilia, strada, cameretta, camerettamattina, bar, supermercato };
+export const FONDALI = { coppiesingle, parcogita, festaamico, superlatte: (ctx, t) => supermercato(ctx, t, false), ricchipoveri, boutique, mercato, villa, italia, milano, vicolo, corso, istituti, officina, matrimonio, negozio, licei, classico, scientifico, ufficio, ascensore, areacaffe, pista, aula, aulasupplente, corridoio, festacasa, festamezza, pianerottolo, pranzo, bagno, giuria, laboratorio, salotto, piazza, vigilia, strada, cameretta, camerettamattina, bar, supermercato };
 export function fondale(ctx, nome, t) { (FONDALI[nome] || laboratorio)(ctx, t); }
 export function davanti(ctx, nome, t, sc = {}) {
   if (nome === 'pianerottolo') portaCasa(ctx, t);
