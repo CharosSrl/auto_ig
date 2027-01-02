@@ -24,6 +24,7 @@ import { pattino, telefonoCheFilma } from './ghiaccio.js';
 import { tutaLavoro, bandeGambe, unto, untoViso, papillon, tascheLavoro, strappiGambe } from './tecnico.js';
 import { piuminoLungo, manicaLunga, sacchetto } from './sudnord.js';
 import { buchi } from './ricchi.js';
+import { consegna } from './mamme.js';
 import { mezzocuore, latte } from './single.js';
 import { toni } from '../stile2d.js';
 import { lei } from './lei.js';
@@ -752,6 +753,7 @@ export function persona(ctx, x, y, s, def = {}, st = {}) {
   if (def.sudato) gocce(ctx, t, def.sudato);
   if (def.fiato) fiato(ctx, t);
   for (const l of [-1, 1]) if (!dietro(l)) { braccio(ctx, l, l < 0 ? B.s : B.d, manica, colM, pelle, sp, def.sciupata, def.enorme || 0); if (def.piumino) manicaLunga(ctx, l, l < 0 ? B.s : B.d, def.piumino, sp); }
+  if (def.inMano === 'consegna') consegna(ctx, B.d.m, t);
   if (def.inMano === 'latte') latte(ctx, B.d.m, t);
   if (def.inMano === 'sacchetto') sacchetto(ctx, B.d.m, t);
   if (def.inMano === 'telefono') telefonoCheFilma(ctx, B.d.m, t);

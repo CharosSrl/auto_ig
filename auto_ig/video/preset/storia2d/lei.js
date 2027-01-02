@@ -20,6 +20,7 @@
 //   st  = come persona(): { posa, espr, t, passo, sguardo, verso, posa2, k }
 import { cappottoLei } from './sudnord.js';
 import { trama, troppeBorse } from './ricchi.js';
+import { ferro, consegna } from './mamme.js';
 import { mezzocuore } from './single.js';
 import { manate } from './tecnico.js';
 import { riempi, capsula, braccia, ESPR, PELLI, lineaDi, ombraDi, fiato } from './persona.js';
@@ -43,6 +44,7 @@ export function lei(ctx, x, y, s, def = {}, st = {}) {
   const bob = camm ? -Math.abs(Math.sin(passo)) * 14 : Math.sin(t * 1.6 + (def.seme || 0)) * 3;
   const B0 = braccia(posa, st.k ?? 1, st.posa2);
   const B = { ...B0, s: { ...B0.s, g: adatta(B0.s.g), m: adatta(B0.s.m) }, d: { ...B0.d, g: adatta(B0.d.g), m: adatta(B0.d.m) } };
+  if (def.inMano === 'ferro') { const w = Math.sin(t * 3.2) * 34; B.d = { g: [150, -560], m: [72 + w, -512] }; B.s = { g: [-140, -560], m: [-120, -470] }; B.davanti = true; }
   const sp = B.spalle || 0;
   const pelle = def.colPelle || PELLI[def.pelle ?? 1];
   const sopra = def.sopra || 'crop';
@@ -76,6 +78,8 @@ export function lei(ctx, x, y, s, def = {}, st = {}) {
   if (def.fiato) fiato(ctx, t);
   for (const l of [-1, 1]) if (!dietro(l)) braccio(ctx, l, l < 0 ? B.s : B.d, def, pelle, sp);
   if (def.marche) troppeBorse(ctx, B, t);
+  if (def.inMano === 'ferro') ferro(ctx, B.d.m);
+  if (def.inMano === 'consegna') consegna(ctx, B.d.m, t);
   if (def.vassoio) vassoio(ctx, B, t);
   ctx.restore();
 }

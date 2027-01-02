@@ -294,7 +294,7 @@ class RitmoTest(unittest.TestCase):
         # Antonio, 2026-12-31: "questo format funziona… lo devi scolpire nella roccia (quello dei vs)"
         c = copione.modello_vs()
         voci = ["I poveri si vestono meglio dei ricchi, e i ricchi lo sanno benissimo.",
-                "Video sponsorizzato dall'app Cintre, che abbina meglio di loro.", "I ricchi pagano un maglione bucato.",
+                "I ricchi pagano un maglione bucato.",
                 "I poveri invece vanno al mercato.", "Poi una ragazza si copre di marche.", "Una signora la guarda male.",
                 "Le bastava una maglia nera.", "Invialo a quello che fa il ricco, e vediamo se ti offre la cena."]
         for b, v in zip(c["battute"], voci):
@@ -313,11 +313,14 @@ class RitmoTest(unittest.TestCase):
             return " | ".join(copione.controlla(d)[0])
         self.assertIn("{a, b, vince}", errori(vs={"a": "poveri", "b": "ricchi", "vince": "nessuno"}))
         self.assertIn("non nomina 'ricchi'", errori(b0="I poveri si vestono meglio di tutti."))
-        self.assertIn("'poveri' non viene mai", errori(b3="Al mercato si spende poco."))
-        self.assertIn("la battuta 2 è la clip", errori(b1="I ricchi pagano un botto."))
-        self.assertIn("una volta sola", errori(b5="Con Cintre le bastava una maglia nera."))
+        self.assertIn("'poveri' non viene mai", errori(b2="Al mercato si spende poco."))
+        # Antonio, 2027-01-02: "rimuovi per sempre la cta nei video vs"
+        self.assertIn("niente pubblicità", errori(b1="Video sponsorizzato dall'app Cintre, che abbina meglio dei ricchi."))
+        d = json.loads(json.dumps(c))
+        d["battute"][1]["scheda"] = {"scena2d": {"camere": [{"tipo": "quadro", "quadro": "sponsor"}]}}
+        self.assertIn("niente pubblicità", " | ".join(copione.controlla_vs(d)))
         self.assertIn("mai una domanda", errori(b0="Si vestono meglio i poveri o i ricchi?"))
-        self.assertIn("Invialo a", errori(b7="Vestirsi bene si impara."))
+        self.assertIn("Invialo a", errori(b6="Vestirsi bene si impara."))
         self.assertIn("manca 'commento'", errori(commento=""))
 
     def test_formato_appuntamento(self):

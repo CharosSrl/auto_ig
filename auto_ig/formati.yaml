@@ -208,7 +208,6 @@ formati:
     durata: [30, 40]
     struttura:
       - {ruolo: gancio,   guida: "Verdetto secco che nomina le due fazioni: 'I poveri si vestono meglio dei ricchi, e i ricchi lo sanno benissimo.' Mai una domanda."}
-      - {ruolo: attesa,   guida: "Clip dell'app, circa 3 s: 'Video sponsorizzato dall'app Cintre, che…' (quadro sponsor: palco, telefono vero, le due fazioni offese)."}
       - {ruolo: attesa,   guida: "Il pregiudizio sui vestiti di chi perde, poi 'invece' quello su chi vince: le prendono tutte e due."}
       - {ruolo: rehook,   guida: "La svolta a metà: la presa in giro si ribalta ('Solo che…') o lei arriva vestita sbagliata."}
       - {ruolo: attesa,   guida: "La gag più forte con la reazione degli altri, poi l'abbinamento giusto capo per capo addosso a lei."}

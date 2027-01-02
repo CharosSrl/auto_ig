@@ -2,6 +2,7 @@
 // sulle persone, il telefono con la chat e la pentola di lenticchie.
 // Luce d'atmosfera (Antonio, 2026-12-24: il bar piaceva per la luce soffusa, lo sbrilluccichio, il neon): fondo scuro,
 // neon che sfarfalla, lucine, palla a specchi, fuochi veri dietro il vetro, lampada calda.
+import { LUCIMAMME, luciMamme } from './mamme.js';
 import { LUCISINGLE, luciSingle } from './single.js';
 import { riempi } from './persona.js';
 import { luciScuola } from './scuola.js';
@@ -101,6 +102,7 @@ export const festamezza = (ctx, t) => festacasa(ctx, t, true);
 // luci che passano SOPRA le persone: penombra viola, neon da destra, lampada calda, bolli della palla a specchi
 export function luci(ctx, nome, t) {
   const festa = nome === 'festacasa' || nome === 'festamezza';
+  if (LUCIMAMME[nome]) { luciMamme(ctx, nome, t); return; }
   if (LUCISINGLE[nome]) { luciSingle(ctx, nome, t); return; }
   if (LUCIRICCHI[nome]) { luciRicchi(ctx, nome, t); return; }
   if (LUCISUD[nome]) { luciSud(ctx, nome, t); return; }

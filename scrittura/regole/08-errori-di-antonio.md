@@ -185,3 +185,7 @@ scena viva". Lezione: il primo piano da cinema vale per il gancio; dopo, persona
 
 **2027-01-01: l'app si chiama "l'app Cintre".** "Invece di 'Cintre virtual wardrobe' dici 'L'app Cintre'… pure nei commenti".
 Vale per la voce (formato appuntamento) e per il commento da fissare.
+
+**2027-01-02: niente CTA nei vs, per sempre.** "rimuovi per sempre la cta nei video vs". La clip "Video sponsorizzato dall'app
+Cintre" dopo il gancio, provata in un solo reel (single contro fidanzati), è tolta: dopo il verdetto si entra subito nella
+storia. Restano la chiusura "Invialo a…" e il commento da fissare con l'app.

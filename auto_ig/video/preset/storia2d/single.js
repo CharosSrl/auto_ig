@@ -27,11 +27,11 @@ function palloncino(ctx, x, y, s, col, t, i, cuor) {
   const dx = Math.sin(t * 1.1 + i * 1.7) * 16, dy = Math.sin(t * 1.5 + i) * 14; ctx.strokeStyle = 'rgba(255,255,255,0.6)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(x + dx, y + dy + 70 * s); ctx.quadraticCurveTo(x - dx * 2, y + 210 * s, x, y + 380 * s); ctx.stroke();
   con(ctx, x + dx, y + dy, s, () => { riempi(ctx, cuor ? cuoreP(80) : cer(0, 0, 66, 80), col, { ombra: 14, luce: 10, linea: 6 }); riempi(ctx, poli([-12, 92], [12, 92], [0, 74]), col, { ombra: 3, luce: 2, linea: 4 }); ctx.fillStyle = 'rgba(255,255,255,0.75)'; ctx.beginPath(); ctx.ellipse(-28, -32, 11, 20, 0.6, 0, TAU); ctx.fill(); }, dx * 0.006);
 }
-function filo(ctx, x0, y0, x1, y1, giu, n, t) {
+export function filo(ctx, x0, y0, x1, y1, giu, n, t) {
   const f = (k) => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k + giu * 4 * k * (1 - k)]; ctx.strokeStyle = '#1c1430'; ctx.lineWidth = 5; ctx.beginPath(); for (let i = 0; i <= 24; i++) ctx[i ? 'lineTo' : 'moveTo'](...f(i / 24)); ctx.stroke();
   for (let i = 0; i < n; i++) { const [x, y] = f((i + 0.5) / n), a = 0.6 + 0.4 * Math.sin(t * 3 + i * 1.9); alone(ctx, x, y + 14, 74, '255,206,120', 0.5 * a); riempi(ctx, cer(x, y + 16, 12, 16), '#ffe7a8', { ombra: 2, luce: 2, linea: 3 }); }
 }
-function citta(ctx, x0, w, y, t, col = '#2c2a66') {
+export function citta(ctx, x0, w, y, t, col = '#2c2a66') {
   for (let i = 0; i < 9; i++) { const lw = w / 8, x = x0 + i * w / 9 - 10, h = 220 + rnd(i + x0) * 420; ctx.fillStyle = col; ctx.fillRect(x, y - h, lw, h + 10); for (let j = 0; j < h / 62 - 1; j++) for (let k = 0; k < 2; k++) if (rnd(i * 31 + j * 7 + k) > 0.42) { ctx.fillStyle = Math.sin(t * 0.8 + i * 5 + j * 3 + k) > -0.9 ? '#ffd27a' : '#54508c'; ctx.fillRect(x + 16 + k * lw * 0.42, y - h + 28 + j * 62, 20, 28); } }
 }
 

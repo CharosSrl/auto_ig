@@ -1,6 +1,13 @@
 // PRESET storia2d — personaggi pronti (def di persona.js). Nel copione: {chi: 'tu'} oppure {chi: 'x', def: {...}}.
 // `vesti` nella scena cambia solo i capi: {chi: 'tu', vesti: {sopra: 'camicia', economica: false}}.
 export const RICETTE = {
+  // reel mamme contro figlie (2027-01-04): la mamma di lei, un'altra mamma elegante, due figlie in felpa, il cameriere
+  mamma1:       { corpo: 'lei', taglio: 'caschetto', colCapelli: '#4a2a1a', occhi: '#5b3a1c', labbra: '#b8283e', pelle: 1, sopra: 'maglia', colSopra: '#f6ead6', giacca: '#a8284a', perle: true,
+                  sotto: 'gonna', colSotto: '#2c2440', scarpe: 'tacchi', colScarpe: '#a8284a', borsa: '#e0b04a', seme: 140 },
+  mamma2:       { corpo: 'lei', taglio: 'caschetto', colCapelli: '#c8924a', occhi: '#4a6a5a', labbra: '#c8485a', pelle: 0, sopra: 'pois', colSopra: '#1f6a6a', cintura: '#e0b04a', occhiali: '#6b2230', scarpe: 'tacchi', seme: 141 },
+  figlia1:      { capelli: 'coda', colCapelli: '#c8883a', pelle: 0, sopra: 'felpa', colSopra: '#8d93a8', sciupata: true, sotto: 'tuta', colSotto: '#6a7088', scarpe: 'sneaker', seme: 142 },
+  figlia2:      { capelli: 'lunghi', colCapelli: '#1c120c', pelle: 2, sopra: 'felpa', colSopra: '#4fa89a', sotto: 'tuta', colSotto: '#3a3f58', scarpe: 'sneaker', seme: 143 },
+  cameriere:    { capelli: 'ciuffo', colCapelli: '#2a1810', pelle: 2, sopra: 'giacca', colSopra: '#f6f2ea', sotto2: '#ffffff', papillon: '#1e1b24', sotto: 'chino', colSotto: '#1e1b24', scarpe: 'elegante', barba: '#2a1810', seme: 144 },
   // LA PROTAGONISTA FISSA (Antonio, 2026-12-21): bruna, capelli lunghi mossi, street-chic. Il suo look di base:
   // canotta corta a costine, jeans a vita alta a gamba larga, blazer oversize, sneaker bianche, borsetta.
   lei:          { corpo: 'lei', pelle: 1, colCapelli: '#2a1810', occhi: '#5b3a1c', labbra: '#c2384e', sopra: 'crop', colSopra: '#f4efe6',

@@ -98,14 +98,12 @@ con la scaletta e stampa le coppie già fatte. Copione: `formato: vs`, `filone: 
 **Fisso, il build si ferma se manca:**
 1. **Gancio = verdetto secco** che nomina le due fazioni e prende posizione, mai una domanda ("I poveri si vestono meglio
    dei ricchi, e i ricchi lo sanno benissimo.").
-2. **Battuta 2 = la clip dell'app, circa 3 s** (Antonio, 2027-01-02: "subito dopo l'introduzione… prima di cominciare con lo
-   sviluppo", per sempre): "Video sponsorizzato dall'app Cintre, che…" + una battuta che punge le due fazioni, massimo 10 parole ("che abbina meglio di loro" = 3,6 s veri; con 13 parole erano 5).
-   Camera `{tipo: quadro, quadro: sponsor, a: <ricetta>, b: <ricetta>, capi: [2 capi veri], eventi: vola, offesi}`; i due
-   capi che escono dal telefono tornano nell'abbinamento giusto. L'app si nomina solo lì.
-3. **Le prendono tutte e due**: prima chi perde, poi "invece" chi vince, esagerato pure lui.
-4. **Rehook a metà** che ribalta ("Solo che…") o porta lei nel posto con l'outfit sbagliato.
-5. **Chiusura "Invialo a…"** + la fazione presa in giro + "e vediamo se…". Ammessa solo qui; nessun'altra CTA.
-6. **Commento da fissare** con l'app Cintre.
+2. **Le prendono tutte e due**: prima chi perde, poi "invece" chi vince, esagerato pure lui.
+3. **Rehook a metà** che ribalta ("Solo che…") o porta lei nel posto con l'outfit sbagliato.
+4. **Chiusura "Invialo a…"** + la fazione presa in giro + "e vediamo se…". Ammessa solo qui; nessun'altra CTA.
+5. **Commento da fissare** con l'app Cintre.
+6. **Niente pubblicità dell'app nel video**, né voce né quadro `sponsor` (Antonio, 2027-01-02: "rimuovi per sempre la cta nei
+   video vs"): dopo il gancio si entra subito nella storia.
 **Fisso, lo controlla Claude:** l'abbinamento giusto capo per capo addosso a lei prima della chiusura; fotogramma 0 con
 le due fazioni di fronte e lei in mezzo; si scherza solo sui vestiti, mai su corpo, pelle, soldi che mancano o
 intelligenza; corpo stretto (nel primo reel si guardavano 17 s su 39).

@@ -198,8 +198,8 @@ persona al presente; dalla parte 2 niente riassunto: card del voto vinto, ma la 
 ## Il formato vs, le fazioni: scolpito nella roccia (Antonio, 2026-12-31: "questo format funziona… lo devi scolpire nella roccia")
 
 "Gli X si vestono meglio degli Y": due fazioni, un verdetto, tutte e due prese in giro sui vestiti, l'abbinamento giusto
-addosso a lei, chiusura "Invialo a…" (ammessa solo qui) e commento da fissare. **Dal 2027-01-02, per sempre:** la battuta 2, subito dopo il
-gancio, è la clip dell'app di circa 3 s ("Video sponsorizzato dall'app Cintre, che…", quadro `sponsor`). È un **formato a parte** (`formato: vs`,
+addosso a lei, chiusura "Invialo a…" (ammessa solo qui) e commento da fissare. **Niente pubblicità
+dell'app nel video, per sempre** (Antonio, 2027-01-02: "rimuovi per sempre la cta nei video vs"): l'app sta solo nel commento. È un **formato a parte** (`formato: vs`,
 `filone: vs`, `vs: {a, b, vince}`): `reel nuovo "<X> contro <Y>" --formato vs`. La scaletta non si cambia se non lo chiede
 Antonio; cambiano coppia, vincitore, posti e gag. Le parti fisse le blocca `copione controlla`. Regole: `scrittura/BIGINO.md`,
 "Il formato vs". Primo: `richieste/2026-12-28-classico-contro-scientifico-chi-veste-2d`.
@@ -211,7 +211,7 @@ occhi lucidi e telefono (1 s) → foto di Leo → posto assurdo in chat → lei 
 circa 3 s → l'appuntamento (lei sbava, lui occhi a cuore) → finale assurdo. Leo è un personaggio fisso, moro mediterraneo.
 **Effetto film solo nella prima scena** (Antonio, 2026-12-31); le altre sono scene 2D vive: sfondi dettagliati, luci, particellari,
 oggetti in movimento (`preset/storia2d/scenevive.js`). Apre "Sei arrapata su Tinder…", chiude "Invialo a qualcuno che…".
-Solo qui e nella clip dei vs la voce nomina l'app: "l'app Cintre", una volta (Antonio, 2027-01-01: mai più "Cintre Virtual Wardrobe", neanche nel commento da fissare). Regole: `scrittura/BIGINO.md`, "Il formato appuntamento";
+Solo qui la voce nomina l'app: "l'app Cintre", una volta (Antonio, 2027-01-01: mai più "Cintre Virtual Wardrobe", neanche nel commento da fissare). Regole: `scrittura/BIGINO.md`, "Il formato appuntamento";
 primo: `richieste/2027-01-01-primo-appuntamento-paracadute-2d`.
 
 ## Il gioco "metti in pausa": un formato a parte (Antonio, 2026-12-21: "aggiungi il format che ti ho mandato su telegram")

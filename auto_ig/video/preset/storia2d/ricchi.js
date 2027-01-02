@@ -26,7 +26,7 @@ function facciata(ctx, t) {   // la villa vista da fuori, con le colonne e la fo
   for (const x of [84, 286, 488]) for (const [y, h] of [[1240, 240], [1640, 300]]) { if (x === 286 && y === 1640) continue; const f = arco(x, y, 126, h); riempi(ctx, f, '#ffdc8a', o5); alone(ctx, x + 63, y - h / 2, 170, '255,206,110', 0.55); ctx.strokeStyle = '#8a5a3a'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(x + 63, y - h); ctx.lineTo(x + 63, y); ctx.moveTo(x, y - h * 0.5); ctx.lineTo(x + 126, y - h * 0.5); ctx.stroke(); }
   riempi(ctx, arco(276, 1646, 148, 340), '#7a3a2e', O); riempi(ctx, cer(396, 1480, 9), ORO, o5); for (const x of [60, 236, 438, 614]) { riempi(ctx, r(x, 934, 30, 712), '#fff6e4', { ombra: 8, luce: 7, linea: 5 }); riempi(ctx, r(x - 10, 926, 50, 24, 5), '#fff6e4', o5); } siepe(ctx, 60, 1648, 1); siepe(ctx, 640, 1648, 1);
 }
-function capo(ctx, x, y, tipo, col, t, s = 1) {   // capo appeso alla gruccia
+export function capo(ctx, x, y, tipo, col, t, s = 1) {   // capo appeso alla gruccia
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(Math.sin(t * 1.5 + x) * 0.035); ctx.strokeStyle = '#f0d8a8'; ctx.lineWidth = 7; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(0, -22, 14, Math.PI, 7); ctx.moveTo(0, -8); ctx.lineTo(-62, 26); ctx.moveTo(0, -8); ctx.lineTo(62, 26); ctx.stroke();
   const p = new Path2D(); if (tipo === 'abito') { p.moveTo(-46, 14); p.lineTo(-24, 14); p.quadraticCurveTo(0, 54, 24, 14); p.lineTo(46, 14); p.quadraticCurveTo(52, 90, 36, 140); p.quadraticCurveTo(70, 250, 100, 340); p.quadraticCurveTo(0, 366, -100, 340); p.quadraticCurveTo(-70, 250, -36, 140); p.quadraticCurveTo(-52, 90, -46, 14); }
   else if (tipo === 'gonna') { p.moveTo(-54, 24); p.lineTo(54, 24); p.quadraticCurveTo(92, 150, 104, 260); p.quadraticCurveTo(0, 290, -104, 260); p.quadraticCurveTo(-92, 150, -54, 24); }
@@ -70,7 +70,7 @@ export function mercato(ctx, t) {
   [['giacca', '#2f5ab8'], ['abito', '#2fa88a'], ['gonna', '#e0344a'], ['giacca', '#7a3a9a'], ['maglia', '#ffb84a'], ['abito', '#e8588a']].forEach(([k, c], i) => capo(ctx, 172 + i * 211, 984, k, c, t, 0.95)); banco(ctx, 70, 1260, t); tenda(ctx, 40, 800, 1320, 96); for (const x of [48, 1326]) riempi(ctx, r(x, 780, 28, 868, 4), '#7a4430', o5); lucine(ctx, 0, 330, W, 330, 130, 16, t); lucine(ctx, 0, 560, W, 560, 110, 16, t); cartello5(ctx, 700, 660, 1.1, t);
   pavimento(ctx, '#b0664e', '#3a1a40');
 }
-function lampadario(ctx, x, y, s, t) {
+export function lampadario(ctx, x, y, s, t) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(Math.sin(t * 0.9) * 0.02); ctx.strokeStyle = ORO; ctx.lineWidth = 12; ctx.beginPath(); ctx.moveTo(0, -500); ctx.lineTo(0, -60); ctx.stroke();
   for (const [w, yy, n] of [[300, 60, 7], [180, -50, 5]]) { ctx.lineWidth = 14; ctx.strokeStyle = '#8a5a1a'; ctx.beginPath(); ctx.ellipse(0, yy, w, 44, 0, 0, Math.PI); ctx.stroke(); ctx.lineWidth = 8; ctx.strokeStyle = ORO; ctx.stroke(); for (let i = 0; i < n; i++) { const a = Math.PI * i / (n - 1), X = -Math.cos(a) * w, Y = yy + Math.sin(a) * 44; riempi(ctx, r(X - 9, Y - 62, 18, 56, 4), '#fff8e8', { ombra: 3, luce: 3, linea: 4 }); riempi(ctx, poli([X, Y - 98], [X + 11, Y - 70], [X, Y - 60], [X - 11, Y - 70]), '#ffd23f', { ombra: 2, luce: 2, linea: 3 }); alone(ctx, X, Y - 78, 110, '255,214,120', 0.5 + 0.12 * Math.sin(t * 9 + i * 2)); riempi(ctx, poli([X, Y + 14], [X + 13, Y + 38], [X, Y + 66], [X - 13, Y + 38]), '#cfeaff', { ombra: 4, luce: 5, linea: 3 }); } } ctx.restore();
 }

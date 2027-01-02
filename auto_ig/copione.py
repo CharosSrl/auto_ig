@@ -113,14 +113,10 @@ def controlla_vs(c: dict) -> list[str]:
         errs.append("formato vs: il gancio è un verdetto secco che prende posizione, mai una domanda")
     if not re.match(r"invialo a\w*\b", fine.lower()):
         errs.append("formato vs: l'ultima battuta comincia con 'Invialo a…' (solo qui è ammesso)")
-    # la clip dell'app subito dopo l'introduzione (Antonio, 2027-01-02: "sempre breve di 3 secondi prima di cominciare")
-    clip = bt[1]["voce"].lower() if len(bt) > 1 else ""
-    if "l'app cintre" not in clip or "sponsorizzato" not in clip:
-        errs.append("formato vs: la battuta 2 è la clip dell'app, circa 3 s: 'Video sponsorizzato dall'app Cintre, che…'")
-    elif len(clip.split()) > 10:
-        errs.append(f"formato vs: la clip dell'app dura circa 3 s, al massimo 10 parole (ora {len(clip.split())})")
-    if sum("cintre" in b["voce"].lower() for b in bt) > 1:
-        errs.append("formato vs: l'app si nomina una volta sola, nella clip dopo il gancio")
+    # niente clip dell'app (Antonio, 2027-01-02: "rimuovi per sempre la cta nei video vs"): l'app sta solo nel commento
+    if any("cintre" in b["voce"].lower() or "sponsorizzat" in b["voce"].lower() for b in bt) or any(
+            n.get("quadro") == "sponsor" for b in bt for n in _nodi(b.get("scheda") or {})):
+        errs.append("formato vs: niente pubblicità dell'app nel video, né voce né quadro 'sponsor': l'app sta solo nel commento da fissare")
     if "cintre" not in str(c.get("commento") or "").lower():
         errs.append("formato vs: manca 'commento', la frase da fissare che nomina l'app Cintre")
     return errs
@@ -703,7 +699,6 @@ MODELLO = {
 # Formato vs: la scaletta dei quattro reel del 28-31 dicembre 2026 ('guida' resta nel copione, la voce non la legge)
 SCALETTA_VS = (
     ("gancio", "arrabbiata", "verdetto secco con le due fazioni: 'I poveri si vestono meglio dei ricchi, e i ricchi lo sanno benissimo.'"),
-    ("attesa", "sarcastica", "la clip dell'app, circa 3 s: 'Video sponsorizzato dall'app Cintre, che…' (quadro sponsor, sola in questa battuta)"),
     ("attesa", "infastidita", "il pregiudizio sui vestiti di chi perde"),
     ("attesa", "sarcastica", "'invece' chi vince: il suo modo di vestirsi, esagerato pure quello"),
     ("rehook", "infastidita", "la svolta ('Solo che…' o 'Poi una ragazza…'): la presa in giro si ribalta, o lei arriva vestita sbagliata"),

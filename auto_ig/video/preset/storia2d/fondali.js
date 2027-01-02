@@ -10,6 +10,7 @@ import { pista } from './ghiaccio.js';
 import { istituti, officina, matrimonio, negozio } from './tecnico.js';
 import { italia, milano, vicolo, corso } from './sudnord.js';
 import { coppiesingle, parcogita, festaamico } from './single.js';
+import { mammefiglie, stanzafiglia, stireria, ingresso, ristorante, asse, calzini } from './mamme.js';
 import { ricchipoveri, boutique, mercato, villa } from './ricchi.js';
 import { licei, classico, scientifico, felpasola } from './licei.js';
 import { ufficio, ascensore, areacaffe, scrivanie } from './ufficio.js';
@@ -914,7 +915,7 @@ function bagno(ctx, t) {
   const ta = new Path2D(); ta.ellipse(560, P0 + 96, 330, 62, 0, 0, 7); riempi(ctx, ta, '#f7f0e4', { ombra: 9, luce: 5, linea: 6 });
   void t;
 }
-export const FONDALI = { coppiesingle, parcogita, festaamico, superlatte: (ctx, t) => supermercato(ctx, t, false), ricchipoveri, boutique, mercato, villa, italia, milano, vicolo, corso, istituti, officina, matrimonio, negozio, licei, classico, scientifico, ufficio, ascensore, areacaffe, pista, aula, aulasupplente, corridoio, festacasa, festamezza, pianerottolo, pranzo, bagno, giuria, laboratorio, salotto, piazza, vigilia, strada, cameretta, camerettamattina, bar, supermercato };
+export const FONDALI = { mammefiglie, stanzafiglia, stireria, ingresso, ristorante, coppiesingle, parcogita, festaamico, superlatte: (ctx, t) => supermercato(ctx, t, false), ricchipoveri, boutique, mercato, villa, italia, milano, vicolo, corso, istituti, officina, matrimonio, negozio, licei, classico, scientifico, ufficio, ascensore, areacaffe, pista, aula, aulasupplente, corridoio, festacasa, festamezza, pianerottolo, pranzo, bagno, giuria, laboratorio, salotto, piazza, vigilia, strada, cameretta, camerettamattina, bar, supermercato };
 export function fondale(ctx, nome, t) { (FONDALI[nome] || laboratorio)(ctx, t); }
 export function davanti(ctx, nome, t, sc = {}) {
   if (nome === 'pianerottolo') portaCasa(ctx, t);
@@ -1078,7 +1079,7 @@ function polaroid(ctx, o, t, P) {
   ctx.fillStyle = '#7a2440'; ctx.font = 'italic 900 76px "DejaVu Serif", Georgia, serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(o.testo || 'Le gemelle', 0, 306);
   ctx.restore();
 }
-const OGGETTI = { felpasola, macchinetta, telefono, lenticchie, polaroid, monitor, cartello, busta, fuochi, lente, pacco, etichetta, maglioni, scarpe, piede };
+const OGGETTI = { asse, calzini, felpasola, macchinetta, telefono, lenticchie, polaroid, monitor, cartello, busta, fuochi, lente, pacco, etichetta, maglioni, scarpe, piede };
 export function oggetto(ctx, o, t, P) { const f = OGGETTI[o.tipo]; if (f) f(ctx, o, t, P); }
 // scatola dell'oggetto nel mondo (per la camera dettaglio)
 export function scatolaOggetto(o) {
