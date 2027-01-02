@@ -42,11 +42,24 @@ class RegoleTest(unittest.TestCase):
     def test_suoni_voce_durata(self):
         e = regole.errori(reel(audio={"musica": True, "sfx": False}, voce={"modello": "qwen3-vivian", "velocita": 1.2}))
         self.assertEqual(len(e), 3)
-        self.assertIsNotNone(regole.errore_durata(reel(), 26.9))
-        self.assertIsNone(regole.errore_durata(reel(), 24.2))
+
+    def test_durata_massima_per_formato(self):
+        """Antonio, 2026-12-20: reel lunghi (30-40 s) di base, sotto i 45 s; quiz sotto i 25 s, serie fino a 75 s."""
+        for formato, mx in (("quiz", 25), ("curiosita", 45), ("storia", 45), ("vs", 45), ("appuntamento", 45), ("serie", 75)):
+            with self.subTest(formato=formato):
+                self.assertIsNone(regole.errore_durata(reel(formato=formato), mx - 0.5))
+                self.assertIsNotNone(regole.errore_durata(reel(formato=formato), mx + 1.9))
+
+    def test_storia_ha_gli_stessi_controlli(self):
+        """Dal 2027-01-02 anche la storia, il formato di base, si ferma su voce sbagliata, suoni spenti e attacco in ritardo."""
+        s = reel(formato="storia", richiesta="fai un video")
+        self.assertEqual(regole.errori(s), [])
+        self.assertEqual(len(regole.errori({**s, "audio": {"musica": True, "sfx": False}, "voce": {"modello": "qwen3-vivian", "velocita": 1.2}})), 3)
+        self.assertIsNotNone(regole.errore_attacco(s, 0.4))
+        self.assertIsNotNone(regole.errore_attacco(s, 0.05, [(0.1, "impatto")]))
 
     def test_non_si_applica_fuori_dai_reel_2d(self):
-        self.assertEqual(regole.errori({"formato": "storia", "resa": "3d"}), [])
+        self.assertEqual(regole.errori({"formato": "vetrina", "resa": "2d"}), [])
         self.assertEqual(regole.errori({"titolo": "x"}), [])
 
     def test_avviso_varieta(self):

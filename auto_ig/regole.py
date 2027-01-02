@@ -23,7 +23,7 @@ from pathlib import Path
 
 from . import censura
 
-FORMATI_REEL = ("quiz", "curiosita", "serie", "vs", "appuntamento")   # serie a puntate dal 2026-12-15, vs dal 2026-12-31
+FORMATI_REEL = ("quiz", "curiosita", "storia", "serie", "vs", "appuntamento")   # serie a puntate dal 2026-12-15, vs dal 2026-12-31, storia dal 2027-01-02
 MAX_SECONDI = 25.0
 # Antonio, 2026-12-01: "con lui [ElevenLabs] dovrai creare tutti i text to speech". Dal 2026-12-04 una sola
 # configurazione ("sempre e solo questa"): voce Corrado Noventa, eleven_v3, stability 0, similarity 0,8, style 0,6,
@@ -36,7 +36,7 @@ VELOCITA = 1.0          # Antonio, 2026-11-25: "metti la voce a 1x" (a 1.1 lo st
 
 
 def si_applica(data: dict) -> bool:
-    """Le regole dei reel valgono per quiz e curiosità in 2D e nei 3D a blocchi (scena blocchi3d, dal 2026-11-25)."""
+    """Le regole dei reel valgono per i FORMATI_REEL (storia compresa) in 2D e nei 3D a blocchi (scena blocchi3d, dal 2026-11-25)."""
     return data.get("formato") in FORMATI_REEL and (data.get("resa") == "2d" or data.get("scena") == "blocchi3d"
                                                     or (data.get("resa") == "3d" and not data.get("scena")))
 
