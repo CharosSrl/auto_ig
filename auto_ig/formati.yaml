@@ -184,7 +184,7 @@ formati:
     scopo: "Lei e Leo, il match bellissimo che propone sempre un posto assurdo: lei non sa cosa mettersi, l'app risolve, finale assurdo."
     durata: [32, 40]
     struttura:
-      - {ruolo: gancio,   guida: "'Sei arrapata su Tinder…': 1 s lei in primissimo piano con gli occhi lucidi e il telefono davanti alla camera, poi circa 2-3 s di foto di Leo che scorre."}
+      - {ruolo: gancio,   guida: "'Sei arrapata su Tinder, e il finale non te lo aspetterai': 1 s lei in primissimo piano con gli occhi lucidi e il telefono davanti alla camera, poi circa 2-3 s di foto di Leo che scorre."}
       - {ruolo: attesa,   guida: "Leo scrive il posto assurdo in chat; lei esplode di rabbia perché non sa cosa mettersi."}
       - {ruolo: rehook,   guida: "Prova gli outfit e ognuno va storto in quel posto, fatto vedere come se succedesse."}
       - {ruolo: attesa,   guida: "Circa 3 s di app: la voce dice 'l'app Cintre', screenshot veri, i capi escono dallo schermo e le finiscono addosso."}

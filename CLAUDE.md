@@ -69,6 +69,9 @@ Dieci ganci per reel in `ganci_valutati`, si tiene quello che passa la checklist
 di una cosa tua; lo capisce chi non ha mai visto la pagina; un effetto preciso e un solo perché taciuto; il
 fotogramma 0 muto pone già la domanda. `copione controlla` avvisa sui ganci per soli follower e sotto i 10 ganci.
 
+**La frase fissa** (Antonio, 2027-01-02: "mettila in tutti i formati"): ogni gancio finisce con "e il finale non te lo
+aspetterai", e il finale deve sorprendere davvero. `copione controlla` si ferma se manca. Fuori solo `pausa` e `vetrina`.
+
 ## Stile di base: 2D illustrato (Antonio, 2026-12-18: "non mi piace proprio quasi più lo stile Roblox… prova altro")
 
 Scelta di Antonio: 2D illustrato, reel singolo. Scena `storia2d` (`auto_ig/video/scenes/storia2d.html`, preset

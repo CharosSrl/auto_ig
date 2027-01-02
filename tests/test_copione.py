@@ -15,6 +15,11 @@ ESEMPIO = json.loads((ROOT / "scrittura" / "esempi" / "curiosita-prada-nonno.jso
 def buono():
     c = copy.deepcopy(ESEMPIO)
     c.pop("_nota", None)
+    # l'esempio è di novembre: dal 2027-01-02 il gancio ha la frase fissa (Antonio: "mettila in tutti i formati")
+    g = c["battute"][0]["voce"] = "Dei ladri rubano scarpe Prada, vietato venderle, e il finale non te lo aspetterai."
+    for x in c["ganci_valutati"]:
+        if x.get("scelto"):
+            x["testo"] = g
     return c
 
 
@@ -25,6 +30,19 @@ class CopioneTest(unittest.TestCase):
         errs, av = copione.controlla(buono())
         self.assertEqual(errs, [])
         self.assertLess(copione.stima_secondi(buono()), 25)
+
+    def test_frase_fissa_nel_gancio(self):
+        for f in ("curiosita", "quiz", "storia", "serie", "vs", "appuntamento"):
+            c = buono()
+            c["formato"] = f
+            if f == "serie":
+                c["serie"] = {"titolo": "x", "parte": 1, "scelte": {"A": "a", "B": "b"}}
+            self.assertNotIn("manca la frase fissa", " | ".join(copione.controlla(c)[0]), f)
+            c["battute"][0]["voce"] = "Dei ladri rubano scarpe Prada nel deserto."
+            self.assertIn("manca la frase fissa", " | ".join(copione.controlla(c)[0]), f)
+            errs, av = copione.controlla(c, cta_fissa=False)   # video già fatto: solo avviso
+            self.assertNotIn("manca la frase fissa", " | ".join(errs), f)
+            self.assertIn("manca la frase fissa", " | ".join(av), f)
 
     def test_gancio_per_estranei(self):
         # Antonio, 2026-12-18: la parte 2 aperta con "Ha vinto la B:" non l'ha vista nessuno

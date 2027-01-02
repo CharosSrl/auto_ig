@@ -26,6 +26,11 @@ Tutti i nostri reel perdevano il 45-50% del pubblico nei primi 2 s (lezione 3). 
 - **Vivo dal fotogramma 0**: la scheda del gancio ha sempre una `grafica` (contatore, chat, lente, confronto, radar,
   scena2d) o, nei quiz, la foto con le opzioni. Il tipo cambia rispetto agli ultimi 3 reel.
 
+## La frase fissa
+**La frase fissa, in tutti i formati col copione** (Antonio, 2027-01-02: "nell'intro dici 'il finale non te lo aspetterai'", poi
+"mettila in tutti i formati"): il gancio è la scena in circa 8 parole **+ "e il finale non te lo aspetterai"**, massimo 14 parole in tutto
+(20 nella serie). Il finale deve sorprendere davvero, e il gancio non dice quale sorpresa. Fuori: `pausa` (senza voce) e `vetrina`.
+
 ## Schemi che funzionano (skill regia-reel §10, i reel vincenti)
 - **Numerone incredibile**: "Per colorare di viola il bordo di un vestito servivano 12.000 lumache." (Antonio: "alla
   gente piacciono un sacco i numeroni che crescono").

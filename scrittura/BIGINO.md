@@ -114,7 +114,7 @@ la coppia si chiedono ad Antonio se non li dice. Idee dai commenti: linguistico,
 ## Il formato appuntamento: "Primo appuntamento su Tinder" (Antonio 2026-12-31)
 Lei è sempre la protagonista; Leo, il match, è sempre lo stesso ragazzo bellissimo e propone sempre un posto assurdo; lei si
 incazza perché non sa cosa mettersi. `reel nuovo "primo appuntamento <posto>" --formato appuntamento` dà la scaletta. 32-40 s, 2D.
-1. **Gancio** "Sei arrapata su Tinder…" (Antonio 2026-12-31, al posto di "Primo appuntamento su Tinder…", che non è andato bene): 1 s lei in primissimo piano, occhi lucidi, telefono davanti alla camera; poi le foto di Leo.
+1. **Gancio** "Sei arrapata su Tinder, e il finale non te lo aspetterai" (Antonio 2026-12-31, al posto di "Primo appuntamento su Tinder…", che non è andato bene): 1 s lei in primissimo piano, occhi lucidi, telefono davanti alla camera; poi le foto di Leo.
 2. **Leo scrive il posto assurdo** (chat uguale a WhatsApp), lei esplode.
 3. **Due outfit sbagliati**, ognuno va storto proprio in quel posto, e si vede succedere.
 4. **L'app, circa 3 s**: la voce dice "l'app Cintre" (mai "Cintre Virtual Wardrobe": Antonio, 2027-01-01) **una volta sola** (scelta di Antonio, solo in questo formato),
@@ -165,6 +165,9 @@ questo abbigliamento… magari si scocciano di sentire la storia della maglietta
 - **Al massimo 2 domande**; mai domande di 1-3 parole ("I ricchi?": il build si ferma).
 
 ## Il gancio (battuta 1)
+**La frase fissa, in tutti i formati col copione** (Antonio, 2027-01-02: "nell'intro dici 'il finale non te lo aspetterai'", poi
+"mettila in tutti i formati"): il gancio è la scena in circa 8 parole **+ "e il finale non te lo aspetterai"**, massimo 14 parole in tutto
+(20 nella serie). Il finale deve sorprendere davvero, e il gancio non dice quale sorpresa. Fuori: `pausa` (senza voce) e `vetrina`.
 **Checklist "chi scorre si ferma?"** (Antonio 2026-12-18: "devi dire oddio, questo riguarda me… perché una persona
 mentre scorre all'infinito deve fermarsi proprio al mio video"; studio con i paper:
 `scrittura/studi/2026-12-18-perche-ci-si-ferma.md`). Si scrivono **10 ganci** in `ganci_valutati` e si tiene quello

@@ -111,9 +111,6 @@ def controlla_vs(c: dict) -> list[str]:
             errs.append(f"formato vs: '{k}' non viene mai preso in giro nel corpo. Le prendono tutte e due, anche chi vince")
     if g.strip().endswith("?"):
         errs.append("formato vs: il gancio è un verdetto secco che prende posizione, mai una domanda")
-    # Antonio, 2027-01-02: "per le prossime volte nell'intro dici 'il finale non te lo aspetterai'"
-    if "il finale non te lo aspetterai" not in " ".join(re.findall(r"[\w']+", g.lower())):
-        errs.append("formato vs: nel gancio, dopo il verdetto, si dice 'il finale non te lo aspetterai'")
     if not re.match(r"invialo a\w*\b", fine.lower()):
         errs.append("formato vs: l'ultima battuta comincia con 'Invialo a…' (solo qui è ammesso)")
     # niente clip dell'app (Antonio, 2027-01-02: "rimuovi per sempre la cta nei video vs"): l'app sta solo nel commento
@@ -167,6 +164,7 @@ def _nodi(x):
 SCRIVE = {"scrivi", "cerchia"}
 ESTRANEO = re.compile(r"\b(ha vinto|hanno vinto|avete votato|avete scelto|parte \d+|puntata|come vi (dicevo|avevo detto)|vi ricordate|riprendiamo)\b", re.I)
 GANCI_CHECKLIST = 10
+FRASE_INTRO = "il finale non te lo aspetterai"
 REAZIONI = {"lacrime", "risata", "schifata", "sorpresa", "seria", "arrabbiata", "triste"}
 
 
@@ -259,6 +257,9 @@ def controlla(c: dict, cta_fissa: bool = True) -> tuple[list[str], list[str]]:
     g = bt[0]
     if len(g["voce"].split()) > P["gancio_max"]:
         errs.append(f"gancio di {len(g['voce'].split())} parole (max {P['gancio_max']}): si deve dire in 3 s (02-gancio)")
+    # Antonio, 2027-01-02: "nell'intro dici 'il finale non te lo aspetterai'… mettila in tutti i formati" (i video già fatti: solo avviso)
+    if FRASE_INTRO not in " ".join(re.findall(r"[\w']+", g["voce"].lower())):
+        (errs if cta_fissa else av).append(f"nel gancio manca la frase fissa '{FRASE_INTRO}' (02-gancio, Antonio 2027-01-02)")
     # attenzione (09-attenzione, studio 2026-11-22): prima parola = contenuto; scena concreta (numero, nome, anno)
     inizio = re.sub(r"^[\W_]+", "", g["voce"].lower())
     for a in r.get("aperture_vietate", []):
@@ -685,7 +686,7 @@ MODELLO = {
     "ganci_valutati": [{"testo": "", "scelto": True, "perche": ""}, {"testo": "", "scelto": False, "perche": ""},
                        {"testo": "", "scelto": False, "perche": ""}],
     "parola_forte": {"parola": None, "perche": ""},
-    "battute": [{"ruolo": "gancio", "voce": "", "capisce": "", "schermo": "", "evidenzia": "", "fatto": 0, "scheda": {"grafica": {}}},
+    "battute": [{"ruolo": "gancio", "guida": "la scena in 8 parole al massimo, poi 'e il finale non te lo aspetterai'", "voce": "", "capisce": "", "schermo": "", "evidenzia": "", "fatto": 0, "scheda": {"grafica": {}}},
                 {"ruolo": "attesa", "voce": "", "capisce": "", "schermo": "", "fatto": 0, "scheda": {"tipo": "scena2d"}},
                 {"ruolo": "rehook", "voce": "", "capisce": "", "schermo": ""},
                 {"ruolo": "attesa", "voce": "", "capisce": "", "schermo": "", "fatto": 0, "scheda": {"tipo": "scena2d"}},
@@ -722,7 +723,7 @@ def modello_vs() -> dict:
 
 # Formato appuntamento: la scaletta di Antonio (2026-12-31)
 SCALETTA_APP = (
-    ("gancio", "arrabbiata", "'Sei arrapata su Tinder, e…': 1 s quadro occhi, poi quadro foto (Leo) fino al match"),
+    ("gancio", "arrabbiata", "'Sei arrapata su Tinder, e il finale non te lo aspetterai': 1 s quadro occhi, poi quadro foto (Leo) fino al match"),
     ("attesa", "infastidita", "Leo scrive il posto assurdo: quadro chat"),
     ("attesa", "sarcastica", "lei si incazza: non sa cosa mettersi (quadro furia)"),
     ("rehook", "infastidita", "primo outfit sbagliato e cosa succede in QUEL posto"),

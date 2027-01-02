@@ -192,3 +192,4 @@ storia. Restano la chiusura "Invialo a…" e il commento da fissare con l'app.
 
 **2027-01-02: nell'intro dei vs "il finale non te lo aspetterai".** "per le prossime volte nell'intro dici 'il finale non te lo
 aspetterai'". Va nel gancio, dopo il verdetto. La promessa va mantenuta: il finale ribalta qualcosa, se no chi resta si sente preso in giro.
+Lo stesso giorno: "mettila in tutti i formati". Vale per curiosità, quiz, storia, serie, vs e appuntamento (`copione.FRASE_INTRO`).
